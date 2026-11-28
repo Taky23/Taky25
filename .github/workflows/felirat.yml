@@ -1,0 +1,43 @@
+name: Felirat Fordító build
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "felirat-fordito/**"
+      - ".github/workflows/felirat.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Fordítás
+        run: dotnet publish felirat-fordito/FeliratFordito.csproj -c Release -o out
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FeliratFordito
+          path: |
+            out/FeliratFordito.exe
+            felirat-fordito/UTMUTATO.md
+
+      - name: Letölthető kiadás frissítése
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete felirat-fordito --yes --cleanup-tag || true
+          gh release create felirat-fordito out/FeliratFordito.exe felirat-fordito/UTMUTATO.md \
+            --title "Felirat Fordító (Windows)" \
+            --notes "Angol játékfeliratok valós idejű magyar fordítása DeepL-lel. Töltsd le a FeliratFordito.exe fájlt, és olvasd el az UTMUTATO.md-t (vagy a programban a Súgó fület). Build: ${GITHUB_SHA::7}" \
+            --latest=false

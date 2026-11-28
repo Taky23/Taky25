@@ -1,3 +1,14 @@
+# Taky25
+
+Két program van ebben a repóban:
+
+| Program | Mire jó | Letöltés |
+|---|---|---|
+| **GTA Napló** (Android) | Fotónapló és játékidő-mérő a GTA VI mellé | [GTA-Naplo.apk](https://github.com/Taky23/Taky25/releases/download/latest/GTA-Naplo.apk) |
+| **Felirat Fordító** (Windows) | Angol játékfeliratok valós idejű magyar fordítása DeepL-lel, a játék módosítása nélkül | [FeliratFordito.exe](https://github.com/Taky23/Taky25/releases/download/felirat-fordito/FeliratFordito.exe) · [Útmutató](felirat-fordito/UTMUTATO.md) |
+
+---
+
 # GTA Napló
 
 Android app a GTA VI mellé. Két dologra jó:

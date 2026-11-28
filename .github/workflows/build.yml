@@ -3,6 +3,10 @@ name: APK build
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - "felirat-fordito/**"
+      - ".github/workflows/felirat.yml"
+      - "README.md"
   workflow_dispatch:
 
 permissions:
