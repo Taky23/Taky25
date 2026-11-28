@@ -79,7 +79,10 @@ public sealed class MainForm : Form
 
         // 2. Terület
         flow.Controls.Add(Header("2. A felirat helye a képernyőn"));
-        flow.Controls.Add(Row(Btn("Terület kijelölése  (Ctrl+Alt+R)", (_, _) => SelectRegion()), _regionInfo));
+        var gtaBtn = Btn("GTA V Enhanced (sztorimód) – automatikus beállítás", (_, _) => ApplyGtaPreset());
+        gtaBtn.Font = new Font("Segoe UI", 10f, FontStyle.Bold);
+        flow.Controls.Add(Row(gtaBtn));
+        flow.Controls.Add(Row(Btn("Terület kijelölése kézzel  (Ctrl+Alt+R)", (_, _) => SelectRegion()), _regionInfo));
 
         // 3. Megjelenés
         flow.Controls.Add(Header("3. Megjelenés"));
@@ -286,6 +289,33 @@ public sealed class MainForm : Form
             _shown = "";
             if (wasRunning) _timer.Start();
         }
+    }
+
+    /// <summary>
+    /// GTA V (Enhanced és Legacy): a felirat és a küldetés-szöveg alul középen jelenik meg.
+    /// A minitérkép a bal alsó sarokban van, ezért 18%-tól indul a terület.
+    /// </summary>
+    private void ApplyGtaPreset()
+    {
+        var b = Screen.PrimaryScreen!.Bounds;
+        _s.Region = new Rectangle(
+            b.X + (int)(b.Width * 0.18),
+            b.Y + (int)(b.Height * 0.80),
+            (int)(b.Width * 0.64),
+            (int)(b.Height * 0.16));
+        _s.WhiteTextFilter = true;
+        _s.Threshold = 165;
+        _s.Position = "above";
+        _s.Save();
+        _filter.Checked = true;
+        _threshold.Value = 165;
+        _pos.SelectedIndex = 0;
+        _overlay.Apply(_s);
+        UpdateRegionInfo();
+        _candidate = "";
+        _shown = "";
+        SetStatus("GTA V beállítás kész: a program a képernyő alsó közepét figyeli. " +
+                  "Ha egy feliratnál a „Próba egy képpel” nem találja a szöveget, jelöld ki kézzel (Ctrl+Alt+R).");
     }
 
     private async Task CheckKeyAsync()

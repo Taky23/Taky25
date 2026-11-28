@@ -7,6 +7,15 @@
 Mit csinál?  
 A program a képernyőn figyeli a játék angol feliratát, elolvassa, a DeepL-lel lefordítja magyarra, és a magyar szöveget egy sávban kiírja a játék fölé. A játékhoz NEM nyúl: nem módosít fájlt, és nem olvas a játék memóriájából, csak a képernyőt nézi, ugyanúgy, mint egy felvevőprogram.  
 
+## GTA V ENHANCED – GYORS KEZDÉS (5 perc)
+1) DeepL-kulcs beírása (1. lépés lent).  
+2) GTA V: Beállítások → Grafika → Képernyő típusa (Window Mode): „Windowed Borderless”.  
+   Beállítások → Kijelző → Feliratok: Be.  A játék nyelve: English.  
+3) A programban: „GTA V Enhanced (sztorimód) – automatikus beállítás” gomb.  
+4) Játék közben, amikor felirat van a képernyőn: „Próba egy képpel”. Ha működik:  
+5) Ctrl+Alt+T, és mehet a játék. A felirat és a küldetés-utasítások (pl. „Go to…”) is magyarul jelennek meg.  
+A sztorimódban a program a játékhoz nem nyúl, csak a képernyőt olvassa.  
+
 ## 1. LÉPÉS – INGYENES DEEPL-KULCS (egyszer kell)
 1) Nyisd meg böngészőben: deepl.com/pro-api  
 2) Válaszd a „DeepL API Free” csomagot (0 €), és regisztrálj.  
@@ -33,11 +42,9 @@ A) Egyszerű módszer:
    (A megjelenítési nyelvet NEM kell átállítani, maradhat magyar.)  
 B) Gyors módszer (rendszergazdai PowerShell):  
    Start menü → írd be: PowerShell → jobb klikk → Futtatás rendszergazdaként, majd:  
-   
 ```powershell
 Add-WindowsCapability -Online -Name "Language.OCR~~~en-US~0.0.1.0"
 ```
-
 Utána indítsd újra a Felirat Fordítót.  
 
 ## 4. LÉPÉS – A FELIRAT HELYÉNEK KIJELÖLÉSE (egyszer kell)
@@ -47,6 +54,7 @@ Utána indítsd újra a Felirat Fordítót.
    TIPP: legyen kicsit nagyobb, mint a felirat: kb. 2–3 sor magas, és a teljes feliratszélesség.  
    GTA V-ben a felirat alul középen van.  
 4) Kész, a program megjegyzi. Felbontásváltás után jelöld ki újra.  
+GTA V-hez ezt nem kell kézzel csinálni: elég a „GTA V Enhanced (sztorimód) – automatikus beállítás” gomb.  
 
 ## 5. LÉPÉS – PRÓBA ÉS INDÍTÁS
 - „Próba egy képpel”: amikor felirat van a képernyőn, nyomd meg. Megmutatja, mit olvasott, és mi lett belőle magyarul.
