@@ -61,6 +61,7 @@ A versenyzőknek 5 percig kell túlélniük, a rendőröknek mindenkit el kell k
 | `/pont` | Pontállás |
 | `/karakter` | Karakterkészítő (kör közben nem) |
 | `/garazs` | Autók lehívása a saját tuningoddal |
+| `/dv`, `/car <modell>`, `/fix`, `/flip`, `/tpm`, `/heal` | Alap parancsok (körön kívül): autó törlése, lehívása, javítása, visszafordítása, teleport a kijelölt pontra, gyógyulás |
 | `/idojaras nap` | Időjárás mindenkinél (nap, tiszta, felhos, borus, kod, eso, vihar, ho) |
 | `/hp` | Súgó |
 

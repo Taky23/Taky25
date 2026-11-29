@@ -16,6 +16,7 @@ client_scripts {
     'client/handling.lua',
     'client/tuning.lua',
     'client/main.lua',
+    'client/commands.lua',
 }
 
 server_scripts {

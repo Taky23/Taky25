@@ -320,6 +320,7 @@ RegisterCommand('hp', function(src)
     msg(src, '/uldozes – üldözés (kör) indítása,  /stop – leállítás,  /pont – eredmények')
     msg(src, '/karakter – karakterkészítő,  /garazs – autók lehívása a saját tuningoddal')
     msg(src, '/idojaras nap | eso | ... – időjárás mindenkinél')
+    msg(src, '/dv, /car <modell>, /fix, /flip, /tpm, /heal – körön kívül')
     msg(src, 'Tuning: állj be autóval egy tuning-telepre (rózsaszín ikon a térképen), majd E')
 end, false)
 
