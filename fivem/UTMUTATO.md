@@ -59,6 +59,7 @@ A versenyzőknek 5 percig kell túlélniük, a rendőröknek mindenkit el kell k
 | `/start` | Kör indítása |
 | `/stop` | Kör leállítása |
 | `/pont` | Pontállás |
+| `/karakter` | Karakterkészítő (kör közben nem) |
 | `/hp` | Súgó |
 
 **Szabályok:**
@@ -70,6 +71,36 @@ A versenyzőknek 5 percig kell túlélniük, a rendőröknek mindenkit el kell k
 - A kör végén eredményjelző jön, és **20 mp múlva magától indul a következő**.
 
 Minden szám a `hotpursuit/config.lua` elején átállítható (körhossz, késés, távolságok, jelzések gyakorisága, pontok).
+
+## 5/B. Karakterkészítő
+
+A szerver a **fivem-appearance** nevű ingyenes, nyílt forráskódú karakterkészítőt használja.
+
+**Telepítés (egyszer):**
+1. Nyisd meg: **github.com/pedr0fontoura/fivem-appearance** → jobb oldalt **Releases** → a legfrissebb kiadásnál töltsd le a **`.zip`** fájlt a mellékletek (Assets) közül.
+   Ne a zöld „Code → Download ZIP” gombot használd: abban nincs benne a lefordított menü.
+2. Csomagold ki. Egy **`fivem-appearance`** nevű mappát kapsz, benne `fxmanifest.lua` fájllal. Ha más a mappa neve, nevezd át pontosan erre.
+3. Másold be a szerver `resources` mappájába.
+4. A `server.cfg`-ben a `hotpursuit` **elé** írd be:
+   ```
+   setr fivem-appearance:locale "en"
+   ensure fivem-appearance
+   ```
+   Így néz ki a vége:
+   ```
+   setr fivem-appearance:locale "en"
+   ensure fivem-appearance
+   ensure hp_cars
+   ensure hotpursuit
+   ```
+5. txAdmin → **Restart**.
+
+**Használat:**
+- **Első belépéskor magától megnyílik.** Később: **T** → `/karakter`.
+- Nem, arc, haj, smink, ruhák, kiegészítők, tetoválások. A végén **Save** (Mentés).
+- A karakter **a saját gépeden** mentődik, és mindenhol azzal jelensz meg: gyülekezőhelyen, körben, újraéledéskor.
+- Kör közben nem szerkeszthető.
+- Ha a karakterkészítő nincs telepítve, a szerver ugyanúgy működik, csak az alap karakterekkel.
 
 ## 6. Saját autók hozzáadása
 

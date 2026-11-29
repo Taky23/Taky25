@@ -313,6 +313,7 @@ RegisterCommand('hp', function(src)
     msg(src, '/versenyzo vagy /rendor – csapatválasztás')
     msg(src, '/autok – autólista,  /auto <szám> – választás,  /teszt <szám> – kipróbálás körön kívül')
     msg(src, '/start – kör indítása,  /stop – leállítás,  /pont – eredmények')
+    msg(src, '/karakter – karakterkészítő (kör közben nem)')
 end, false)
 
 -- csapat lekérdezése a /teszt parancshoz

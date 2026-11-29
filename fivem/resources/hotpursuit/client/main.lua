@@ -141,11 +141,102 @@ local function setPedModel(model)
     SetPedDefaultComponentVariation(PlayerPedId())
 end
 
+-- ───────────── karakter (fivem-appearance) ─────────────
+
+local APPEARANCE = 'fivem-appearance'
+local KVP_LOOK = 'hp_appearance'
+local creatorOpen = false
+local askedForCharacter = false
+
+local function hasCreator()
+    return GetResourceState(APPEARANCE) == 'started'
+end
+
+local function savedLook()
+    local raw = GetResourceKvpString(KVP_LOOK)
+    if not raw or raw == '' then return nil end
+    local ok, data = pcall(json.decode, raw)
+    if ok and type(data) == 'table' and data.model then return data end
+    return nil
+end
+
+local function lookModel(default)
+    local look = savedLook()
+    if look and hasCreator() then return look.model end
+    return default
+end
+
+-- A mentett karaktert ráteszi a játékosra; ha nincs, az alap modellt kapja.
+local function applyLook(defaultModel)
+    local look = savedLook()
+    if look and hasCreator() then
+        local ok = pcall(function() exports[APPEARANCE]:setPlayerAppearance(look) end)
+        if ok then return true end
+    end
+    if defaultModel and GetEntityModel(PlayerPedId()) ~= GetHashKey(defaultModel) then
+        setPedModel(defaultModel)
+    end
+    return false
+end
+
+local function openCreator()
+    if creatorOpen then return end
+    if not hasCreator() then
+        Notify('A karakterkészítő nincs telepítve a szerveren (fivem-appearance).')
+        return
+    end
+    if inRound then
+        Notify('Kör közben nem lehet karaktert szerkeszteni.')
+        return
+    end
+    creatorOpen = true
+    -- új karakternél a szerkeszthető (freemode) modellel indulunk
+    if not savedLook() then
+        pcall(function() exports[APPEARANCE]:setPlayerModel('mp_m_freemode_01') end)
+        local ped = PlayerPedId()
+        SetPedDefaultComponentVariation(ped)
+        SetPedHeadBlendData(ped, 0, 0, 0, 0, 0, 0, 0.5, 0.5, 0.0, false)
+    end
+    local config = {
+        ped = true, headBlend = true, faceFeatures = true, headOverlays = true,
+        components = true, props = true, tattoos = true,
+    }
+    local ok = pcall(function()
+        exports[APPEARANCE]:startPlayerCustomization(function(appearance)
+            creatorOpen = false
+            if appearance then
+                SetResourceKvp(KVP_LOOK, json.encode(appearance))
+                Notify('Karakter elmentve! Módosítás bármikor: /karakter')
+            else
+                applyLook(Config.LobbyPed)
+                Notify('Karakterkészítés megszakítva.')
+            end
+        end, config)
+    end)
+    if not ok then
+        creatorOpen = false
+        Notify('Nem sikerült megnyitni a karakterkészítőt.')
+    end
+end
+
 local function toLobby()
     deleteMyVeh()
     local L = Config.Lobby
-    exports.spawnmanager:spawnPlayer({ x = L.x, y = L.y, z = L.z, heading = L.heading, model = Config.LobbyPed })
+    exports.spawnmanager:spawnPlayer({ x = L.x, y = L.y, z = L.z, heading = L.heading, model = lookModel(Config.LobbyPed) }, function()
+        applyLook(Config.LobbyPed)
+        if not askedForCharacter and hasCreator() and not savedLook() then
+            askedForCharacter = true
+            SetTimeout(2500, function()
+                if not inRound and not savedLook() then
+                    Notify('Üdv! Készítsd el a karakteredet. Később: /karakter')
+                    openCreator()
+                end
+            end)
+        end
+    end)
 end
+
+RegisterCommand('karakter', function() openCreator() end, false)
 
 -- ───────────── spawnolás ─────────────
 
@@ -170,6 +261,7 @@ AddEventHandler('onClientResourceStart', function(res)
     TriggerEvent('chat:addSuggestion', '/stop', 'Kör leállítása')
     TriggerEvent('chat:addSuggestion', '/pont', 'Pontok')
     TriggerEvent('chat:addSuggestion', '/hp', 'Súgó')
+    TriggerEvent('chat:addSuggestion', '/karakter', 'Karakterkészítő')
 end)
 
 RegisterNetEvent('hp:copRespawnAt', function(d)
@@ -177,7 +269,8 @@ RegisterNetEvent('hp:copRespawnAt', function(d)
         toLobby()
         return
     end
-    exports.spawnmanager:spawnPlayer({ x = d.x, y = d.y, z = d.z, heading = 0.0, model = Config.CopPed }, function()
+    exports.spawnmanager:spawnPlayer({ x = d.x, y = d.y, z = d.z, heading = 0.0, model = lookModel(Config.CopPed) }, function()
+        applyLook(Config.CopPed)
         CreateThread(function()
             local pos, heading = findRoad(d.x, d.y, d.z)
             local veh = spawnCar(carFor('cop', d.car), pos, heading, 'RENDOR')
@@ -203,7 +296,7 @@ RegisterNetEvent('hp:roundStart', function(d)
     CreateThread(function()
         DoScreenFadeOut(300)
         Wait(350)
-        setPedModel(role == 'cop' and Config.CopPed or Config.RacerPed)
+        applyLook(role == 'cop' and Config.CopPed or Config.RacerPed)
         local pos, heading = findRoad(d.spawn.x, d.spawn.y, d.spawn.z)
         local veh = spawnCar(carFor(role, d.car), pos, heading, role == 'cop' and 'RENDOR' or 'HOTPURS')
         if veh then FreezeEntityPosition(veh, true) end
