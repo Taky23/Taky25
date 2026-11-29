@@ -542,3 +542,37 @@ CreateThread(function()
         end
     end
 end)
+
+-- ───────────── rádió tiltása és km/h kijelző ─────────────
+
+CreateThread(function()
+    local lastVeh = 0
+    while true do
+        local ped = PlayerPedId()
+        local veh = GetVehiclePedIsIn(ped, false)
+        if veh ~= 0 then
+            if Config.DisableRadio then
+                if veh ~= lastVeh then
+                    SetVehicleRadioEnabled(veh, false)
+                    SetVehRadioStation(veh, 'OFF')
+                    lastVeh = veh
+                end
+                SetUserRadioControlEnabled(false)
+                DisableControlAction(0, 81, true)  -- következő rádióállomás
+                DisableControlAction(0, 82, true)  -- előző rádióállomás
+                DisableControlAction(0, 85, true)  -- rádiókerék
+                if GetPlayerRadioStationIndex() ~= 255 then SetVehRadioStation(veh, 'OFF') end
+            end
+            if Config.Speedometer then
+                local kmh = math.floor(GetEntitySpeed(veh) * 3.6 + 0.5)
+                DrawRect(0.925, 0.885, 0.105, 0.085, 0, 0, 0, 140)
+                DrawTxt(0.925, 0.845, 0.95, tostring(kmh), 255, 255, 255, 255, true, 7)
+                DrawTxt(0.925, 0.902, 0.38, 'km/h', 200, 200, 200, 255, true, 4)
+            end
+            Wait(0)
+        else
+            lastVeh = 0
+            Wait(250)
+        end
+    end
+end)
