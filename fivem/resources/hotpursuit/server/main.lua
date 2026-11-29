@@ -91,6 +91,7 @@ local function startRound()
 
     msg(-1, ('Új kör! %d versenyző, %d rendőr. Helyszín: %s. Időtartam: %d perc.')
         :format(#racerIds, #copIds, area.name, math.floor(Config.RoundSeconds / 60)))
+    msg(-1, 'Aki autóban ül, azzal az autóval indul (rendőr csak rendőrautóval).')
     return true
 end
 

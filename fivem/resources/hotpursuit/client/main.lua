@@ -50,6 +50,15 @@ local function carFor(r, idx)
     return list[idx] or list[1]
 end
 
+-- Melyik listás autó ez a modell (a saját modellje vagy a tartaléka alapján)?
+local function carByModel(r, hash)
+    local list = r == 'cop' and Config.CopCars or Config.RacerCars
+    for _, car in ipairs(list) do
+        if GetHashKey(car.model) == hash or (car.fallback and GetHashKey(car.fallback) == hash) then return car end
+    end
+    return nil
+end
+
 local function deleteMyVeh()
     if myVeh and DoesEntityExist(myVeh) then
         SetEntityAsMissionEntity(myVeh, true, true)
@@ -333,11 +342,39 @@ RegisterNetEvent('hp:roundStart', function(d)
     roundEndAt = goAt + d.duration * 1000
 
     CreateThread(function()
+        -- Ha a játékos autóban ül (sofőrként), azzal az autóval indul.
+        local startPed = PlayerPedId()
+        local ownVeh = GetVehiclePedIsIn(startPed, false)
+        if ownVeh ~= 0 and (GetPedInVehicleSeat(ownVeh, -1) ~= startPed or IsEntityDead(ownVeh)) then ownVeh = 0 end
+        local ownCar = ownVeh ~= 0 and carByModel(role, GetEntityModel(ownVeh)) or nil
+        if role == 'cop' and not ownCar then ownVeh = 0 end   -- rendőr csak rendőrautóval
+
         DoScreenFadeOut(300)
         Wait(350)
         applyLook(role == 'cop' and Config.CopPed or Config.RacerPed)
         local pos, heading = findRoad(d.spawn.x, d.spawn.y, d.spawn.z)
-        local veh = spawnCar(carFor(role, d.car), pos, heading, role == 'cop' and 'RENDOR' or 'HOTPURS')
+        local veh
+        if ownVeh ~= 0 and DoesEntityExist(ownVeh) then
+            NetworkRequestControlOfEntity(ownVeh)
+            SetEntityAsMissionEntity(ownVeh, true, true)
+            SetEntityCoords(ownVeh, pos.x, pos.y, pos.z + 0.5, false, false, false, false)
+            SetEntityHeading(ownVeh, heading)
+            SetVehicleOnGroundProperly(ownVeh)
+            SetVehicleFixed(ownVeh)
+            SetVehicleEngineHealth(ownVeh, 1000.0)
+            SetVehicleBodyHealth(ownVeh, 1000.0)
+            SetVehicleDirtLevel(ownVeh, 0.0)
+            if ownCar then ApplyHandling(ownVeh, Config.HandlingFor(ownCar)) end
+            local ped = PlayerPedId()
+            FreezeEntityPosition(ped, false)
+            SetPedIntoVehicle(ped, ownVeh, -1)
+            SetVehicleEngineOn(ownVeh, true, true, false)
+            if myVeh and myVeh ~= ownVeh then deleteMyVeh() end
+            myVeh = ownVeh
+            veh = ownVeh
+        else
+            veh = spawnCar(carFor(role, d.car), pos, heading, role == 'cop' and 'RENDOR' or 'HOTPURS')
+        end
         if veh then FreezeEntityPosition(veh, true) end
         SetGameplayCamRelativeHeading(0.0)
         DoScreenFadeIn(600)
