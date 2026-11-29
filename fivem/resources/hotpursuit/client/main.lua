@@ -19,12 +19,20 @@ local pendingTest = nil
 
 -- ───────────── segédfüggvények ─────────────
 
-local function loadModel(m)
+local function loadModel(m, timeoutMs)
     local hash = type(m) == 'string' and GetHashKey(m) or m
     RequestModel(hash)
     local t = GetGameTimer()
-    while not HasModelLoaded(hash) and GetGameTimer() - t < 10000 do Wait(0) end
-    return hash
+    local warned = false
+    while not HasModelLoaded(hash) and GetGameTimer() - t < (timeoutMs or 30000) do
+        RequestModel(hash)
+        if not warned and GetGameTimer() - t > 2000 then
+            warned = true
+            Notify('Autó betöltése… (nagy modellnél pár másodperc)')
+        end
+        Wait(50)
+    end
+    return hash, HasModelLoaded(hash)
 end
 
 local function resolveModel(car)
@@ -88,11 +96,29 @@ local function findRoad(x, y, z)
 end
 
 local function spawnCar(car, pos, heading, plate)
-    local _, hash = resolveModel(car)
-    loadModel(hash)
+    local name, hash = resolveModel(car)
+    local _, ok = loadModel(hash)
+    if not ok and car.fallback and name ~= car.fallback then
+        print(('[hotpursuit] A(z) %s modell nem töltődött be 30 mp alatt, tartalék: %s'):format(name, car.fallback))
+        Notify(('%s nem töltődött be, helyette: %s'):format(car.label, car.fallback))
+        name, hash = car.fallback, GetHashKey(car.fallback)
+        _, ok = loadModel(hash)
+    end
+    if not ok then
+        print(('[hotpursuit] Nem sikerült betölteni: %s'):format(name))
+        Notify(('Nem sikerült betölteni: %s'):format(name))
+        FreezeEntityPosition(PlayerPedId(), false)
+        return nil
+    end
     deleteMyVeh()
     local veh = CreateVehicle(hash, pos.x, pos.y, pos.z + 0.5, heading, true, false)
     SetModelAsNoLongerNeeded(hash)
+    if veh == 0 then
+        print(('[hotpursuit] CreateVehicle sikertelen: %s'):format(name))
+        Notify('Az autót nem sikerült lerakni.')
+        FreezeEntityPosition(PlayerPedId(), false)
+        return nil
+    end
     SetEntityAsMissionEntity(veh, true, true)
     SetVehicleOnGroundProperly(veh)
     SetVehicleNumberPlateText(veh, plate or 'HOTPURS')
@@ -155,7 +181,7 @@ RegisterNetEvent('hp:copRespawnAt', function(d)
         CreateThread(function()
             local pos, heading = findRoad(d.x, d.y, d.z)
             local veh = spawnCar(carFor('cop', d.car), pos, heading, 'RENDOR')
-            SetVehicleSiren(veh, true)
+            if veh then SetVehicleSiren(veh, true) end
             Notify('Újra a nyomukban vagy!')
         end)
     end)
@@ -180,7 +206,7 @@ RegisterNetEvent('hp:roundStart', function(d)
         setPedModel(role == 'cop' and Config.CopPed or Config.RacerPed)
         local pos, heading = findRoad(d.spawn.x, d.spawn.y, d.spawn.z)
         local veh = spawnCar(carFor(role, d.car), pos, heading, role == 'cop' and 'RENDOR' or 'HOTPURS')
-        FreezeEntityPosition(veh, true)
+        if veh then FreezeEntityPosition(veh, true) end
         SetGameplayCamRelativeHeading(0.0)
         DoScreenFadeIn(600)
         if role == 'cop' then
@@ -253,15 +279,18 @@ RegisterNetEvent('hp:youare', function(team, playing)
         return
     end
     local car = carFor(team, idx)
-    local ped = PlayerPedId()
-    local c = GetOffsetFromEntityInWorldCoords(ped, 0.0, 4.0, 0.0)
-    local name = resolveModel(car)
-    spawnCar(car, c, GetEntityHeading(ped), 'TESZT')
-    if name ~= car.model then
-        Notify(('%s: a modell nincs betöltve, helyette: %s (ugyanazzal a handlinggal).'):format(car.label, name))
-    else
-        Notify(('Teszt: %s'):format(car.label))
-    end
+    CreateThread(function()
+        local ped = PlayerPedId()
+        local c = GetOffsetFromEntityInWorldCoords(ped, 0.0, 4.0, 0.0)
+        local name = resolveModel(car)
+        if name ~= car.model then
+            Notify(('%s: a modell (%s) nincs a szerveren, helyette: %s.'):format(car.label, car.model, name))
+        end
+        local veh = spawnCar(car, c, GetEntityHeading(ped), 'TESZT')
+        if veh and name == car.model then
+            Notify(('Teszt: %s'):format(car.label))
+        end
+    end)
 end)
 
 -- ───────────── közeli jelzések (rendőr látja a versenyzőt és fordítva) ─────────────
