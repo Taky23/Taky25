@@ -120,7 +120,7 @@ Config.RacerCars = {
       tune = { fInitialDriveForce = 0.48, fMass = 1240.0, fTractionCurveMax = 3.05, topSpeedKmh = 300.0 } },
     { label = 'McLaren P1 GTR',           model = 'p1gtr',      fallback = 't20',      class = 'hyper',
       tune = { fDriveBiasFront = 0.0, fTractionCurveLateral = 21.5, fTractionCurveMax = 3.0 } },
-    { label = 'Koenigsegg Jesko',         model = 'jesko',      fallback = 'entityxf', class = 'hyper',
+    { label = 'Koenigsegg Jesko',         model = 'jesko2020',  fallback = 'entityxf', class = 'hyper',
       tune = { fDriveBiasFront = 0.0, fInitialDriveMaxFlatVel = 190.0, fTractionCurveMax = 2.85, topSpeedKmh = 305.0 } },
     { label = 'Nissan GT-R R35 Stage 2',  model = 'gtr',        fallback = 'elegy2',   class = 'sport',
       tune = { fInitialDriveForce = 0.41, fDriveBiasFront = 0.45, fTractionCurveMax = 2.85, fLowSpeedTractionLossMult = 0.55 } },
