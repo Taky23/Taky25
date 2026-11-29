@@ -72,6 +72,15 @@ A versenyzőknek 5 percig kell túlélniük, a rendőröknek mindenkit el kell k
 
 Minden szám a `hotpursuit/config.lua` elején átállítható (körhossz, késés, távolságok, jelzések gyakorisága, pontok).
 
+## 5/A. NPC-k kikapcsolása
+
+A Hot Pursuit magától kikapcsolja a gyalogosokat, a forgalmat és az NPC-rendőröket (`Config.NoNPCs`).
+A legtisztább, ha a szerver eleve nem hoz létre NPC-ket. Ehhez a `server.cfg`-be (CFG Editor) írd be ezt a sort is:
+```
+set onesync_population false
+```
+A parkoló autók maradnak. Ha azokat is ki akarod szedni: `config.lua` → `Config.NoParkedCars = true`.
+
 ## 5/B. Karakterkészítő
 
 A szerver a **fivem-appearance** nevű ingyenes, nyílt forráskódú karakterkészítőt használja.

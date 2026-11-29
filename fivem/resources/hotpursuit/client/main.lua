@@ -576,3 +576,40 @@ CreateThread(function()
         end
     end
 end)
+
+-- ───────────── NPC-k (gyalogosok, forgalom) kikapcsolása ─────────────
+
+CreateThread(function()
+    if not Config.NoNPCs then return end
+    SetGarbageTrucks(false)
+    SetRandomBoats(false)
+    SetRandomTrains(false)
+    for i = 1, 15 do EnableDispatchService(i, false) end
+    while true do
+        SetPedDensityMultiplierThisFrame(0.0)
+        SetScenarioPedDensityMultiplierThisFrame(0.0, 0.0)
+        SetVehicleDensityMultiplierThisFrame(0.0)
+        SetRandomVehicleDensityMultiplierThisFrame(0.0)
+        if Config.NoParkedCars then SetParkedVehicleDensityMultiplierThisFrame(0.0) end
+        Wait(0)
+    end
+end)
+
+-- a már kint lévő NPC-k eltakarítása a játékos körül
+CreateThread(function()
+    if not Config.NoNPCs then return end
+    while true do
+        local me = PlayerPedId()
+        local pos = GetEntityCoords(me)
+        ClearAreaOfPeds(pos.x, pos.y, pos.z, 300.0, 1)
+        for _, veh in ipairs(GetGamePool('CVehicle')) do
+            local driver = GetPedInVehicleSeat(veh, -1)
+            if driver ~= 0 and not IsPedAPlayer(driver) and NetworkHasControlOfEntity(veh) then
+                SetEntityAsMissionEntity(veh, true, true)
+                DeleteEntity(driver)
+                DeleteEntity(veh)
+            end
+        end
+        Wait(2000)
+    end
+end)

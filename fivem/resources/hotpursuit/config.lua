@@ -30,6 +30,8 @@ Config.Points = {
 
 Config.DisableRadio = true     -- rádió és zeneválasztó kikapcsolva az autókban
 Config.Speedometer  = true     -- km/h kijelző a képernyő jobb alsó részén
+Config.NoNPCs       = true     -- nincsenek gyalogosok és forgalom
+Config.NoParkedCars = false    -- true = a parkoló autók is eltűnnek
 
 -- Gyülekező hely a körök között (Legion Square)
 Config.Lobby = { x = 215.8, y = -810.1, z = 30.7, heading = 157.0 }
