@@ -7,7 +7,11 @@ description 'Hot Pursuit – hozzáadott autók (modellek a stream/, beállítá
 
 files {
     'data/**/*.meta',
+    'handling/*.meta',
 }
+
+-- Hot Pursuit saját handling (HP_... nevek + a GTA-s tartalék- és rendőrautók felülírása)
+data_file 'HANDLING_FILE'            'handling/*.meta'
 
 data_file 'HANDLING_FILE'            'data/**/handling.meta'
 data_file 'VEHICLE_METADATA_FILE'    'data/**/vehicles.meta'

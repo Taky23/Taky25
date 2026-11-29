@@ -89,7 +89,22 @@ Amíg egy autó modellje nincs betöltve, a szerver a **GTA-s megfelelőjét** a
    ```lua
    { label = 'Bugatti Bolide', model = 'bolide', fallback = 'thrax', class = 'hyper', ... },
    ```
-4. Indítsd újra a szervert (txAdmin → Restart), és a játékban próbáld ki: `/teszt <szám>`.
+4. **A saját handling bekötése:** ugyanebben a `vehicles.meta`-ban keresd meg a `<handlingId>…</handlingId>` sort, és írd át a mi handlingünk nevére:
+
+   | Autó | handlingId |
+   |---|---|
+   | BMW M3 Competition (G80) | `HP_M3G80` |
+   | BMW M5 Touring | `HP_M5TOURING` |
+   | Bugatti Bolide | `HP_BOLIDE` |
+   | McLaren P1 GTR | `HP_P1GTR` |
+   | Koenigsegg Jesko | `HP_JESKO` |
+   | Nissan GT-R R35 Stage 2 | `HP_GTR` |
+   | Audi RS Q3 Mansory | `HP_RSQ3` |
+   | Toyota Supra Mk5 | `HP_SUPRA5` |
+   | Toyota Supra Mk4 | `HP_SUPRA4` |
+
+   Például: `<handlingId>HP_BOLIDE</handlingId>`. A handlingfájlok a `hp_cars/handling/` mappában vannak, ezekhez nem kell nyúlnod.
+5. Indítsd újra a szervert (txAdmin → Restart), és a játékban próbáld ki: `/teszt <szám>`.
 
 Az autómappák már elő vannak készítve: `bmw_m3_g80`, `bmw_m5_touring`, `bugatti_bolide`, `mclaren_p1_gtr`, `koenigsegg_jesko`, `nissan_gtr_r35`, `audi_rsq3_mansory`, `toyota_supra_mk5`, `toyota_supra_mk4`.
 
@@ -97,7 +112,13 @@ Az autómappák már elő vannak készítve: `bmw_m3_g80`, `bmw_m5_touring`, `bu
 
 ## 7. Handling hangolása
 
-A handling **arcade, közepes nehézségű**, kategóriánként (`hyper`, `sport`, `wagon`, `suv`, `cop`), és autónként finomítható a `tune` résszel. A szerver menet közben húzza rá az autókra, ezért a letöltött autók saját handlingja nem számít.
+A handling **arcade, közepes nehézségű**, kategóriánként (`hyper`, `sport`, `wagon`, `suv`, `cop`), és autónként finomítható a `tune` résszel.
+
+Két módon kerül az autókra, ugyanazokkal az értékekkel:
+- a `hp_cars/handling/` mappa **handling.meta fájljaiból** (ehhez kell a `handlingId` átírása, lásd 6. pont);
+- a `hotpursuit` script **menet közben is ráhúzza** minden autóra, amit lerak.
+
+Ha a `config.lua`-ban módosítasz, szólj, és a handling.meta fájlokat is újragenerálom, hogy egyezzenek.
 
 **A legegyszerűbb:** kipróbálod a `/teszt` paranccsal, és megírod, mi a baj („a Supra túl csúszós”, „a Bolide túl lassan gyorsul”), én pedig átírom.
 
