@@ -147,6 +147,8 @@ endRound = function(reason)
         local token = nextRoundToken
         msg(-1, ('Következő kör %d mp múlva. Csapatváltás: /rendor vagy /versenyzo, autó: /autok')
             :format(Config.BetweenRoundsSeconds))
+    elseif reason ~= 'stop' then
+        msg(-1, 'Új üldözés indítása: /uldozes')
         SetTimeout(Config.BetweenRoundsSeconds * 1000, function()
             if token ~= nextRoundToken or state ~= 'lobby' then return end
             local ok, err = startRound()
@@ -280,11 +282,13 @@ RegisterCommand('auto', function(src, args)
     msg(src, ('Kiválasztva: %s (a következő körtől).'):format(list[n].label))
 end, false)
 
-RegisterCommand('start', function(src)
+local function startCmd(src)
     nextRoundToken = nextRoundToken + 1
     local ok, err = startRound()
     if not ok and src ~= 0 then msg(src, err) end
-end, false)
+end
+RegisterCommand('uldozes', startCmd, false)
+RegisterCommand('start', startCmd, false)
 
 RegisterCommand('stop', function(src)
     if state == 'running' then
@@ -312,7 +316,7 @@ RegisterCommand('hp', function(src)
     if src == 0 then return end
     msg(src, '/versenyzo vagy /rendor – csapatválasztás')
     msg(src, '/autok – autólista,  /auto <szám> – választás,  /teszt <szám> – kipróbálás körön kívül')
-    msg(src, '/start – kör indítása,  /stop – leállítás,  /pont – eredmények')
+    msg(src, '/uldozes – üldözés (kör) indítása,  /stop – leállítás,  /pont – eredmények')
     msg(src, '/karakter – karakterkészítő (kör közben nem)')
 end, false)
 

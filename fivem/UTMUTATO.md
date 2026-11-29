@@ -56,7 +56,7 @@ A versenyzőknek 5 percig kell túlélniük, a rendőröknek mindenkit el kell k
 | `/autok` | Autólista |
 | `/auto 3` | A 3. autó választása |
 | `/teszt 3` | A 3. autó kipróbálása kör nélkül (handling teszteléséhez) |
-| `/start` | Kör indítása |
+| `/uldozes` | Üldözés (kör) indítása |
 | `/stop` | Kör leállítása |
 | `/pont` | Pontállás |
 | `/karakter` | Karakterkészítő (kör közben nem) |
@@ -68,7 +68,7 @@ A versenyzőknek 5 percig kell túlélniük, a rendőröknek mindenkit el kell k
 - **BUSTED:** ha a versenyző **3 másodpercig szinte áll** egy rendőr 10 méteres körzetében (a képernyőn piros csík jelzi), elkapták. Ha az autója összetörik, vagy meghal, kiesik.
 - Ha egy rendőr meghal, újraéled a versenyzők közelében egy új autóval.
 - **Pontok:** a versenyző 1 pontot kap minden túlélt másodpercért, és +200-at, ha megússza. A rendőr +150-et kap minden elkapásért, és +100-at, ha mindenkit elkaptak.
-- A kör végén eredményjelző jön, és **20 mp múlva magától indul a következő**.
+- A kör végén eredményjelző jön. Új üldözés: `/uldozes`. (Ha a következő kör magától induljon: `config.lua` → `Config.AutoNextRound = true`.)
 
 Minden szám a `hotpursuit/config.lua` elején átállítható (körhossz, késés, távolságok, jelzések gyakorisága, pontok).
 
@@ -152,7 +152,7 @@ Az autómappák már elő vannak készítve: `bmw_m3_g80`, `bmw_m5_touring`, `bu
 
 ## 7. Handling hangolása
 
-A handling **arcade, közepes nehézségű**, kategóriánként (`hyper`, `sport`, `wagon`, `suv`, `cop`), és autónként finomítható a `tune` résszel.
+A handling **arcade alapú, de realisztikusabb tapadással** (nem csúszkál magától, jól gyorsul), kategóriánként (`hyper`, `sport`, `wagon`, `suv`, `cop`), és autónként finomítható a `tune` résszel.
 
 Két módon kerül az autókra, ugyanazokkal az értékekkel:
 - a `hp_cars/handling/` mappa **handling.meta fájljaiból** (ehhez kell a `handlingId` átírása, lásd 6. pont);
