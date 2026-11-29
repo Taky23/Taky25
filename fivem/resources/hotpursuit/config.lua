@@ -106,6 +106,19 @@ Config.Handling = {
         fAntiRollBarForce = 1.1, fRollCentreHeightFront = 0.35, fRollCentreHeightRear = 0.35,
         topSpeedKmh = 235.0,
     },
+    -- Muscle: nagy nyomaték, hátsókerék-hajtás, gázra kicsit mozog a hátulja
+    muscle = {
+        fMass = 1600.0, fInitialDragCoeff = 8.5, fPercentSubmerged = 85.0,
+        fDriveBiasFront = 0.0, fInitialDriveForce = 0.43, fDriveInertia = 1.0,
+        fInitialDriveMaxFlatVel = 162.0, fClutchChangeRateScaleUpShift = 3.0, fClutchChangeRateScaleDownShift = 3.0,
+        fBrakeForce = 1.05, fBrakeBiasFront = 0.62, fHandBrakeForce = 0.75, fSteeringLock = 40.0,
+        fTractionCurveMax = 2.75, fTractionCurveMin = 2.50, fTractionCurveLateral = 21.5,
+        fTractionSpringDeltaMax = 0.13, fLowSpeedTractionLossMult = 0.75, fCamberStiffnesss = 0.0,
+        fTractionBiasFront = 0.49, fTractionLossMult = 0.75,
+        fSuspensionForce = 2.2, fSuspensionCompDamp = 1.2, fSuspensionReboundDamp = 1.9,
+        fAntiRollBarForce = 0.8, fRollCentreHeightFront = 0.3, fRollCentreHeightRear = 0.3,
+        topSpeedKmh = 250.0,
+    },
     -- Rendőr: gyorsulásban erősebb, végsebességben kicsit gyengébb, nehéz (jól lök)
     cop = {
         fMass = 1800.0, fInitialDragCoeff = 8.0, fPercentSubmerged = 85.0,
@@ -144,6 +157,11 @@ Config.RacerCars = {
       tune = { fDriveBiasFront = 0.0, fLowSpeedTractionLossMult = 0.6 } },
     { label = 'Toyota Supra Mk4',         model = 'supra',      fallback = 'jester3',  class = 'sport',
       tune = { fDriveBiasFront = 0.0, fInitialDriveForce = 0.40, fLowSpeedTractionLossMult = 0.65 } },
+    { label = 'Ford Mustang Boss',        model = 'mustangboss', fallback = 'dominator3', class = 'muscle' },
+    { label = 'Porsche 911 GT3 RS',       model = 'gt3rs',      fallback = 'comet6',   class = 'sport',
+      tune = { fInitialDriveForce = 0.45, fDriveBiasFront = 0.0, fMass = 1450.0, fInitialDriveMaxFlatVel = 172.0,
+               fTractionCurveMax = 3.15, fTractionCurveMin = 2.90, fTractionCurveLateral = 20.5,
+               fBrakeForce = 1.4, fSteeringLock = 40.0, fLowSpeedTractionLossMult = 0.4, topSpeedKmh = 280.0 } },
 }
 
 Config.CopCars = {
