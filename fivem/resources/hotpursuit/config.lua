@@ -33,6 +33,16 @@ Config.Speedometer  = true     -- km/h kijelző a képernyő jobb alsó részén
 Config.NoNPCs       = true     -- nincsenek gyalogosok és forgalom
 Config.NoParkedCars = false    -- true = a parkoló autók is eltűnnek
 
+-- Tuning-telepek (csak külső tuning; körön kívül használható)
+Config.TuningShops = {
+    { name = 'LS Customs – Burton',  x = -337.4,  y = -136.9,  z = 39.0 },
+    { name = 'LS Customs – La Mesa', x = 731.8,   y = -1088.9, z = 22.2 },
+    { name = 'LS Customs – reptér',  x = -1155.0, y = -2007.0, z = 13.2 },
+    { name = 'Benny\'s',             x = -205.6,  y = -1312.6, z = 31.3 },
+    { name = 'Paleto Bay',           x = 110.8,   y = 6626.4,  z = 31.8 },
+    { name = 'Harmony',              x = 1175.3,  y = 2640.0,  z = 37.8 },
+}
+
 -- Gyülekező hely a körök között (Legion Square)
 Config.Lobby = { x = 215.8, y = -810.1, z = 30.7, heading = 157.0 }
 Config.LobbyPed  = 'a_m_y_motox_01'

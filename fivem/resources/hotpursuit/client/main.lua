@@ -126,6 +126,7 @@ local function spawnCar(car, pos, heading, plate)
     ToggleVehicleMod(veh, 18, true) -- turbó
     SetVehicleDirtLevel(veh, 0.0)
     ApplyHandling(veh, Config.HandlingFor(car))
+    ApplyCosmetics(veh, HPTunes[tostring(hash)])
     local ped = PlayerPedId()
     FreezeEntityPosition(ped, false)
     SetPedIntoVehicle(ped, veh, -1)
@@ -238,6 +239,42 @@ end
 
 RegisterCommand('karakter', function() openCreator() end, false)
 
+function HP_InRound() return inRound end
+
+-- ───────────── garázs ─────────────
+
+local function garageItems(list, title)
+    local items = { { label = '— ' .. title .. ' —' } }
+    for _, car in ipairs(list) do
+        items[#items + 1] = {
+            label = car.label,
+            value = function()
+                local _, h = resolveModel(car)
+                return HPTunes[tostring(h)] and 'tuningolt' or 'gyári'
+            end,
+            select = function()
+                MenuClose()
+                if inRound then Notify('Kör közben nem lehet garázsból lehívni.') return end
+                CreateThread(function()
+                    local ped = PlayerPedId()
+                    local c = GetOffsetFromEntityInWorldCoords(ped, 0.0, 4.0, 0.0)
+                    if spawnCar(car, c, GetEntityHeading(ped), 'GARAZS') then
+                        Notify(('Lehívva: %s. Tuning-telep a térképen (rózsaszín ikon).'):format(car.label))
+                    end
+                end)
+            end,
+        }
+    end
+    return items
+end
+
+RegisterCommand('garazs', function()
+    if inRound then Notify('Kör közben nem lehet a garázst használni.') return end
+    local items = garageItems(Config.RacerCars, 'Versenyautók')
+    for _, it in ipairs(garageItems(Config.CopCars, 'Rendőrautók')) do items[#items + 1] = it end
+    MenuOpen('GARÁZS', items)
+end, false)
+
 -- ───────────── spawnolás ─────────────
 
 AddEventHandler('onClientResourceStart', function(res)
@@ -262,6 +299,7 @@ AddEventHandler('onClientResourceStart', function(res)
     TriggerEvent('chat:addSuggestion', '/pont', 'Pontok')
     TriggerEvent('chat:addSuggestion', '/hp', 'Súgó')
     TriggerEvent('chat:addSuggestion', '/karakter', 'Karakterkészítő')
+    TriggerEvent('chat:addSuggestion', '/garazs', 'Garázs: autók lehívása a saját tuningoddal')
 end)
 
 RegisterNetEvent('hp:copRespawnAt', function(d)

@@ -317,7 +317,8 @@ RegisterCommand('hp', function(src)
     msg(src, '/versenyzo vagy /rendor – csapatválasztás')
     msg(src, '/autok – autólista,  /auto <szám> – választás,  /teszt <szám> – kipróbálás körön kívül')
     msg(src, '/uldozes – üldözés (kör) indítása,  /stop – leállítás,  /pont – eredmények')
-    msg(src, '/karakter – karakterkészítő (kör közben nem)')
+    msg(src, '/karakter – karakterkészítő,  /garazs – autók lehívása a saját tuningoddal')
+    msg(src, 'Tuning: állj be autóval egy tuning-telepre (rózsaszín ikon a térképen), majd E')
 end, false)
 
 -- csapat lekérdezése a /teszt parancshoz
@@ -325,4 +326,42 @@ RegisterNetEvent('hp:whoami', function()
     local src = source
     TriggerClientEvent('hp:youare', src, getP(src).team, state == 'running' and round ~= nil
         and (round.racers[src] ~= nil or round.cops[src] ~= nil))
+end)
+
+-- ───────────── tuning mentése (játékosonként, autótípusonként) ─────────────
+
+local function license(src)
+    for _, id in ipairs(GetPlayerIdentifiers(src)) do
+        if id:sub(1, 8) == 'license:' then return id:sub(9) end
+    end
+    return nil
+end
+
+RegisterNetEvent('hp:tunes:get', function()
+    local src = source
+    local lic = license(src)
+    local all = {}
+    if lic then
+        local prefix = 'tune:' .. lic .. ':'
+        local h = StartFindKvp(prefix)
+        if h ~= -1 then
+            while true do
+                local k = FindKvp(h)
+                if not k then break end
+                local ok, data = pcall(json.decode, GetResourceKvpString(k) or '')
+                if ok and type(data) == 'table' then all[k:sub(#prefix + 1)] = data end
+            end
+            EndFindKvp(h)
+        end
+    end
+    TriggerClientEvent('hp:tunes:all', src, all)
+end)
+
+RegisterNetEvent('hp:tunes:save', function(key, t)
+    local src = source
+    local lic = license(src)
+    if not lic or type(key) ~= 'string' or #key > 20 or type(t) ~= 'table' then return end
+    local enc = json.encode(t)
+    if #enc > 4000 then return end
+    SetResourceKvp('tune:' .. lic .. ':' .. key, enc)
 end)

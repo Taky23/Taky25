@@ -60,6 +60,7 @@ A versenyzőknek 5 percig kell túlélniük, a rendőröknek mindenkit el kell k
 | `/stop` | Kör leállítása |
 | `/pont` | Pontállás |
 | `/karakter` | Karakterkészítő (kör közben nem) |
+| `/garazs` | Autók lehívása a saját tuningoddal |
 | `/hp` | Súgó |
 
 **Szabályok:**
@@ -110,6 +111,18 @@ A szerver a **fivem-appearance** nevű ingyenes, nyílt forráskódú karakterk�
 - A karakter **a saját gépeden** mentődik, és mindenhol azzal jelensz meg: gyülekezőhelyen, körben, újraéledéskor.
 - Kör közben nem szerkeszthető.
 - Ha a karakterkészítő nincs telepítve, a szerver ugyanúgy működik, csak az alap karakterekkel.
+
+## 5/C. Tuning-telep és garázs
+
+**Tuning (csak külső, a teljesítményhez nem nyúl):**
+- A térképen **rózsaszín autó ikon** jelzi a tuning-telepeket (LS Customs Burton, La Mesa, reptér, Benny's, Paleto Bay, Harmony).
+- Állj be autóval a jelölőbe, és nyomd meg az **E** gombot.
+- Menü: **Fel/Le** választás, **Bal/Jobb** módosítás (élőben látod), **Enter** OK, **Backspace** kilépés mentés nélkül.
+- Fényezés (típus, fő és másodlagos szín), felnik (típus, minta, szín), spoiler, lökhárítók, küszöb, kipufogó, hűtőrács, motorháztető, sárvédő, tető, matrica, ablaksötétítés, neon (be/ki, szín), xenon (szín), rendszám.
+- **MENTÉS ÉS KILÉPÉS:** a tuning az autótípushoz mentődik a szerveren, és **mindig így kapod meg**: körben, `/teszt`-nél és a garázsból is.
+- Kör közben nem lehet tuningolni.
+
+**Garázs:** **T** → `/garazs` → válassz autót → lehívja a saját tuningoddal (körön kívül).
 
 ## 6. Saját autók hozzáadása
 

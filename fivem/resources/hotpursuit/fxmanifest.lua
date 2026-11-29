@@ -14,6 +14,7 @@ shared_scripts {
 client_scripts {
     'client/hud.lua',
     'client/handling.lua',
+    'client/tuning.lua',
     'client/main.lua',
 }
 
