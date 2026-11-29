@@ -8,6 +8,8 @@ on:
       - ".github/workflows/felirat.yml"
       - "README.md"
       - "fivem/**"
+      - "kepjavito/**"
+      - ".github/workflows/kepjavito.yml"
   workflow_dispatch:
 
 permissions:
