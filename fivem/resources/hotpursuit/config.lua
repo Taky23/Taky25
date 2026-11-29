@@ -30,6 +30,7 @@ Config.Points = {
 
 Config.DisableRadio = true     -- rádió és zeneválasztó kikapcsolva az autókban
 Config.Speedometer  = true     -- km/h kijelző a képernyő jobb alsó részén
+Config.Weather      = 'EXTRASUNNY' -- alap időjárás (eső nélkül); /idojaras paranccsal állítható
 Config.NoNPCs       = true     -- nincsenek gyalogosok és forgalom
 Config.NoParkedCars = false    -- true = a parkoló autók is eltűnnek
 

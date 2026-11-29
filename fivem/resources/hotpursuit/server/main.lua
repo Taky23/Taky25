@@ -318,6 +318,7 @@ RegisterCommand('hp', function(src)
     msg(src, '/autok – autólista,  /auto <szám> – választás,  /teszt <szám> – kipróbálás körön kívül')
     msg(src, '/uldozes – üldözés (kör) indítása,  /stop – leállítás,  /pont – eredmények')
     msg(src, '/karakter – karakterkészítő,  /garazs – autók lehívása a saját tuningoddal')
+    msg(src, '/idojaras nap | eso | ... – időjárás mindenkinél')
     msg(src, 'Tuning: állj be autóval egy tuning-telepre (rózsaszín ikon a térképen), majd E')
 end, false)
 
@@ -365,3 +366,26 @@ RegisterNetEvent('hp:tunes:save', function(key, t)
     if #enc > 4000 then return end
     SetResourceKvp('tune:' .. lic .. ':' .. key, enc)
 end)
+
+-- ───────────── időjárás (mindenkinél ugyanaz) ─────────────
+
+local WEATHERS = {
+    nap = 'EXTRASUNNY', tiszta = 'CLEAR', felhos = 'CLOUDS', borus = 'OVERCAST',
+    kod = 'FOGGY', eso = 'RAIN', vihar = 'THUNDER', ho = 'XMAS',
+}
+local currentWeather = Config.Weather or 'EXTRASUNNY'
+
+RegisterNetEvent('hp:weather:get', function()
+    TriggerClientEvent('hp:weather:set', source, currentWeather)
+end)
+
+RegisterCommand('idojaras', function(src, args)
+    local w = WEATHERS[(args[1] or ''):lower()]
+    if not w then
+        if src ~= 0 then msg(src, 'Használat: /idojaras nap | tiszta | felhos | borus | kod | eso | vihar | ho') end
+        return
+    end
+    currentWeather = w
+    TriggerClientEvent('hp:weather:set', -1, w)
+    msg(-1, ('Időjárás átállítva: %s'):format(args[1]:lower()))
+end, false)

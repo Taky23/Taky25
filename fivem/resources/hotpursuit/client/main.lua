@@ -299,6 +299,7 @@ AddEventHandler('onClientResourceStart', function(res)
     TriggerEvent('chat:addSuggestion', '/pont', 'Pontok')
     TriggerEvent('chat:addSuggestion', '/hp', 'Súgó')
     TriggerEvent('chat:addSuggestion', '/karakter', 'Karakterkészítő')
+    TriggerEvent('chat:addSuggestion', '/idojaras', 'Időjárás mindenkinél', { { name = 'típus', help = 'nap, tiszta, felhos, borus, kod, eso, vihar, ho' } })
     TriggerEvent('chat:addSuggestion', '/garazs', 'Garázs: autók lehívása a saját tuningoddal')
 end)
 
@@ -649,5 +650,30 @@ CreateThread(function()
             end
         end
         Wait(2000)
+    end
+end)
+
+-- ───────────── időjárás rögzítése ─────────────
+
+local weather = Config.Weather or 'EXTRASUNNY'
+
+RegisterNetEvent('hp:weather:set', function(w)
+    weather = w
+    ClearOverrideWeather()
+    ClearWeatherTypePersist()
+    SetWeatherTypeOvertimePersist(w, 10.0)
+end)
+
+CreateThread(function()
+    TriggerServerEvent('hp:weather:get')
+    while true do
+        SetWeatherTypeNowPersist(weather)
+        SetWeatherTypePersist(weather)
+        SetOverrideWeather(weather)
+        if weather ~= 'XMAS' then
+            SetForceVehicleTrails(false)
+            SetForcePedFootstepsTracks(false)
+        end
+        Wait(5000)
     end
 end)
