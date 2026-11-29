@@ -1,0 +1,126 @@
+# Hot Pursuit FiveM-szerver – útmutató
+
+**Versenyzők vs. rendőrök**, 5 perces körökben, a teljes térképen, véletlen kezdőpontokkal.
+A versenyzőknek 5 percig kell túlélniük, a rendőröknek mindenkit el kell kapniuk.
+
+---
+
+## 1. Ami kell hozzá (minden ingyenes)
+
+- **GTA V Legacy** a PC-n. A FiveM jelenleg a GTA V **Legacy** verzióján fut. Steamen ez külön tétel („Grand Theft Auto V Legacy”). Ha csak az Enhanced van fent, telepítsd mellé a Legacy-t is.
+- **FiveM kliens:** fivem.net → Download. Ezzel csatlakoztok a szerverhez (te is és a haverok is).
+- **Cfx.re-fiók és szerverkulcs:** portal.cfx.re → bejelentkezés → **Server Registration Keys** → új kulcs. Ingyenes.
+- **7-Zip** a szerverfájlok kicsomagolásához.
+
+## 2. A szerver telepítése a gépedre
+
+1. Hozz létre egy mappát, pl. `C:\FiveM\server`.
+2. Töltsd le a Windowsos szerverfájlokat: keresd rá a „FiveM server artifacts windows” kifejezésre, vagy nyisd meg a `runtime.fivem.net/artifacts/fivem/build_server_windows/master/` oldalt, és töltsd le a **legfrissebb ajánlott** (recommended) verzió `server.7z` fájlját.
+3. Csomagold ki a `C:\FiveM\server` mappába.
+4. Indítsd el az **FXServer.exe**-t. Megnyílik egy fekete ablak és a böngészőben a **txAdmin** (ha nem nyílik meg: `http://localhost:40120`).
+5. A txAdminban:
+   - írd be a fekete ablakban látható **PIN-kódot**, és lépj be a Cfx.re-fiókoddal;
+   - adj nevet a szervernek;
+   - **Popular Recipes → CFX Default**;
+   - illeszd be a **szerverkulcsot** (1. pont);
+   - nyomd végig a telepítést, a végén a szerver elindul.
+6. A txAdmin megmutatja, hova telepítette a szerver adatait (pl. `C:\FiveM\txData\CFXDefault_xxxx\`). **Ez a szervermappa.**
+
+## 3. A Hot Pursuit telepítése
+
+1. A repó `fivem/resources/` mappájából másold be a **`hotpursuit`** és a **`hp_cars`** mappát a szervermappa `resources` mappájába.
+2. Nyisd meg a szervermappában a **`server.cfg`** fájlt (Jegyzettömbbel), és a többi `ensure` sor **után** írd be:
+   ```
+   ensure hp_cars
+   ensure hotpursuit
+   ```
+3. A txAdminban: **Restart Server**.
+4. Indítsd el a FiveM-et → **F8** → írd be: `connect localhost` → Enter.
+
+## 4. A haverok csatlakozása
+
+**A) Portnyitás (a legjobb):**
+1. Nézd meg a géped helyi IP-címét: Start → `cmd` → `ipconfig` → IPv4-cím (pl. `192.168.1.50`).
+2. A router beállításaiban (általában `192.168.1.1` vagy `192.168.0.1`, a jelszó a router alján van) a **Port Forwarding / Porttovábbítás** menüben irányítsd a **30120**-as portot (**TCP és UDP**) erre a címre.
+3. A Windows tűzfal első indításkor rákérdez az FXServerre: engedélyezd.
+4. Nézd meg a nyilvános IP-címedet (pl. a whatismyip.com oldalon), és küldd el a haveroknak.
+5. A haverok a FiveM-ben: **F8** → `connect A_TE_IP_CÍMED:30120`.
+
+**B) Ha a portnyitás nem megy** (pl. a szolgáltató nem engedi): az ingyenes **Radmin VPN** vagy **ZeroTier** program egy közös virtuális hálózatot csinál. Mindenki felteszi, belép ugyanabba a hálózatba, és a haverok a te VPN-es IP-címedre csatlakoznak (`connect VPN_IP:30120`).
+
+## 5. Játék
+
+| Parancs (chat: **T**) | Mit csinál |
+|---|---|
+| `/versenyzo` vagy `/rendor` | Csapatválasztás (a következő körtől) |
+| `/autok` | Autólista |
+| `/auto 3` | A 3. autó választása |
+| `/teszt 3` | A 3. autó kipróbálása kör nélkül (handling teszteléséhez) |
+| `/start` | Kör indítása |
+| `/stop` | Kör leállítása |
+| `/pont` | Pontállás |
+| `/hp` | Súgó |
+
+**Szabályok:**
+- A versenyzők egy véletlen helyen kezdenek. A rendőrök 450–800 méterrel arrébb, és **15 mp-cel később** indulhatnak.
+- A versenyzők helye **30 másodpercenként felvillan** a rendőrök térképén, **180 m-en belül** pedig folyamatosan látszik. A versenyzők is látják a közeli rendőröket.
+- **BUSTED:** ha a versenyző **3 másodpercig szinte áll** egy rendőr 10 méteres körzetében (a képernyőn piros csík jelzi), elkapták. Ha az autója összetörik, vagy meghal, kiesik.
+- Ha egy rendőr meghal, újraéled a versenyzők közelében egy új autóval.
+- **Pontok:** a versenyző 1 pontot kap minden túlélt másodpercért, és +200-at, ha megússza. A rendőr +150-et kap minden elkapásért, és +100-at, ha mindenkit elkaptak.
+- A kör végén eredményjelző jön, és **20 mp múlva magától indul a következő**.
+
+Minden szám a `hotpursuit/config.lua` elején átállítható (körhossz, késés, távolságok, jelzések gyakorisága, pontok).
+
+## 6. Saját autók hozzáadása
+
+Amíg egy autó modellje nincs betöltve, a szerver a **GTA-s megfelelőjét** adja helyette ugyanazzal a handlinggal (pl. Bolide → Truffade Thrax). Így minden azonnal működik.
+
+**Egy letöltött autó betöltése:**
+
+1. **Ha a letöltésben van „FiveM” mappa** (`stream` és `data` mappákkal):
+   - a `stream` mappa tartalmát (`.yft`, `.ytd` fájlok) másold a `hp_cars/stream/<autó>/` mappába;
+   - a `data` mappa `.meta` fájljait a `hp_cars/data/<autó>/` mappába.
+2. **Ha csak egyjátékos `dlc.rpf` van benne:**
+   - telepítsd az ingyenes **OpenIV**-t, és nyisd meg vele a `dlc.rpf`-et;
+   - a `x64 → … → vehicles.rpf` belsejéből a `.yft` és `.ytd` fájlokat → `hp_cars/stream/<autó>/`;
+   - a `common → data` mappából a `.meta` fájlokat (`vehicles.meta`, `handling.meta`, `carvariations.meta`, `carcols.meta`) → `hp_cars/data/<autó>/`.
+3. **A spawn-név beállítása:** nyisd meg a `vehicles.meta`-t, és keresd meg ezt a sort: `<modelName>valami</modelName>`. A `valami` a spawn-név.
+   A `hotpursuit/config.lua`-ban az autó sorában írd át erre a `model = '...'` részt. Például:
+   ```lua
+   { label = 'Bugatti Bolide', model = 'bolide', fallback = 'thrax', class = 'hyper', ... },
+   ```
+4. Indítsd újra a szervert (txAdmin → Restart), és a játékban próbáld ki: `/teszt <szám>`.
+
+Az autómappák már elő vannak készítve: `bmw_m3_g80`, `bmw_m5_touring`, `bugatti_bolide`, `mclaren_p1_gtr`, `koenigsegg_jesko`, `nissan_gtr_r35`, `audi_rsq3_mansory`, `toyota_supra_mk5`, `toyota_supra_mk4`.
+
+**Új autó felvétele a listára:** a `config.lua` `Config.RacerCars` listájába írj be egy új sort ugyanígy, vagy szólj, és megírom a handlingjával együtt.
+
+## 7. Handling hangolása
+
+A handling **arcade, közepes nehézségű**, kategóriánként (`hyper`, `sport`, `wagon`, `suv`, `cop`), és autónként finomítható a `tune` résszel. A szerver menet közben húzza rá az autókra, ezért a letöltött autók saját handlingja nem számít.
+
+**A legegyszerűbb:** kipróbálod a `/teszt` paranccsal, és megírod, mi a baj („a Supra túl csúszós”, „a Bolide túl lassan gyorsul”), én pedig átírom.
+
+**Ha magad állítanád**, a legfontosabb értékek:
+
+| Érték | Mit állít | Több = |
+|---|---|---|
+| `fInitialDriveForce` | Gyorsulás | gyorsabban gyorsul |
+| `fInitialDriveMaxFlatVel` + `topSpeedKmh` | Végsebesség | gyorsabb |
+| `fTractionCurveMax` / `Min` | Tapadás | jobban tapad, kevésbé csúszik |
+| `fLowSpeedTractionLossMult` | Kipörgés induláskor | jobban kipörög |
+| `fHandBrakeForce` | Kézifék (driftelés) | élesebben becsúszik |
+| `fBrakeForce` | Fék | erősebben fékez |
+| `fSteeringLock` | Kormányzás szöge | élesebben fordul |
+| `fMass` | Súly | nehezebb, jobban lök |
+| `fDriveBiasFront` | Hajtás: 0 = hátsó, 1 = első, 0,3–0,5 = összkerék | |
+
+Módosítás után a txAdmin konzoljába írd be: `restart hotpursuit`, és a játékban `/teszt` paranccsal kérj új autót.
+
+## 8. Gyakori gondok
+
+- **„Couldn't load resource hotpursuit”** → a mappa nem a `resources` mappában van, vagy elírtad a nevét a `server.cfg`-ben.
+- **A haverok nem tudnak csatlakozni** → ellenőrizd a portnyitást (TCP **és** UDP 30120) és a tűzfalat, vagy használjatok Radmin VPN-t.
+- **Egy letöltött autó nem jelenik meg** (helyette a GTA-s jön) → rossz a spawn-név a `config.lua`-ban, vagy a fájlok nem a megfelelő mappában vannak. A szerver konzolja kiírja a hibákat.
+- **Láthatatlan vagy hiányos autó** → hiányzik egy `.ytd` (textúra) fájl a `stream` mappából.
+- Bármilyen hibánál másold be ide a szerver konzoljának vagy az F8-as konzolnak a hibaüzenetét, és kijavítom.

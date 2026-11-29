@@ -1,0 +1,179 @@
+Config = {}
+
+-- ═══════════════════════════════════════════════════════════════
+--  KÖR BEÁLLÍTÁSOK
+-- ═══════════════════════════════════════════════════════════════
+Config.RoundSeconds        = 300   -- egy kör hossza (5 perc)
+Config.CountdownSeconds    = 5     -- visszaszámlálás a kör elején
+Config.CopDelaySeconds     = 15    -- ennyivel később indulhatnak a rendőrök
+Config.BetweenRoundsSeconds = 20   -- szünet két kör között
+Config.AutoNextRound       = true  -- a kör végén magától induljon a következő
+
+Config.CopSpawnMin         = 450   -- rendőrök kezdő távolsága a versenyzőktől (méter)
+Config.CopSpawnMax         = 800
+Config.CopRespawnMin       = 350   -- ha egy rendőr meghal, ilyen messze éled újra
+Config.CopRespawnMax       = 600
+
+Config.PingSeconds         = 30    -- ennyi másodpercenként villan fel a versenyzők helye a rendőröknél
+Config.CopNearRange        = 180.0 -- ennyi méteren belül a rendőr folyamatosan látja a versenyzőt a térképen
+
+-- Lebukás (BUSTED): ha a versenyző a rendőr közelében szinte áll, ennyi idő alatt elkapják
+Config.BustRadius          = 10.0  -- méter
+Config.BustSpeed           = 4.0   -- m/s (kb. 14 km/h) alatt számít „állónak”
+Config.BustSeconds         = 3.0
+
+Config.Points = {
+    Bust   = 150,  -- rendőr: egy elkapásért
+    Escape = 200,  -- versenyző: ha túléli a kört (plusz 1 pont / túlélt mp)
+    CopWin = 100,  -- minden rendőr kapja, ha mindenkit elkaptak
+}
+
+-- Gyülekező hely a körök között (Legion Square)
+Config.Lobby = { x = 215.8, y = -810.1, z = 30.7, heading = 157.0 }
+Config.LobbyPed  = 'a_m_y_motox_01'
+Config.RacerPed  = 'a_m_y_motox_01'
+Config.CopPed    = 's_m_y_hwaycop_01'
+
+-- ═══════════════════════════════════════════════════════════════
+--  HANDLING – arcade, közepes nehézség
+--  Kategóriánként, autónként a `tune` mezővel finomítható.
+-- ═══════════════════════════════════════════════════════════════
+Config.Handling = {
+    -- Hiperautók: brutális gyorsulás és végsebesség, de figyelni kell rájuk
+    hyper = {
+        fMass = 1350.0, fInitialDragCoeff = 7.5, fPercentSubmerged = 85.0,
+        fDriveBiasFront = 0.35, fInitialDriveForce = 0.46, fDriveInertia = 1.0,
+        fInitialDriveMaxFlatVel = 185.0, fClutchChangeRateScaleUpShift = 4.0, fClutchChangeRateScaleDownShift = 4.0,
+        fBrakeForce = 1.35, fBrakeBiasFront = 0.6, fHandBrakeForce = 0.75, fSteeringLock = 40.0,
+        fTractionCurveMax = 2.95, fTractionCurveMin = 2.65, fTractionCurveLateral = 22.5,
+        fTractionSpringDeltaMax = 0.15, fLowSpeedTractionLossMult = 0.55, fCamberStiffnesss = 0.0,
+        fTractionBiasFront = 0.485, fTractionLossMult = 0.8,
+        fSuspensionForce = 2.8, fSuspensionCompDamp = 1.4, fSuspensionReboundDamp = 2.2,
+        fAntiRollBarForce = 1.0, fRollCentreHeightFront = 0.2, fRollCentreHeightRear = 0.2,
+        topSpeedKmh = 290.0,
+    },
+    -- Sportautók: kiegyensúlyozott, jól driftel kézifékkel
+    sport = {
+        fMass = 1500.0, fInitialDragCoeff = 8.0, fPercentSubmerged = 85.0,
+        fDriveBiasFront = 0.2, fInitialDriveForce = 0.38, fDriveInertia = 1.0,
+        fInitialDriveMaxFlatVel = 165.0, fClutchChangeRateScaleUpShift = 3.5, fClutchChangeRateScaleDownShift = 3.5,
+        fBrakeForce = 1.2, fBrakeBiasFront = 0.6, fHandBrakeForce = 0.85, fSteeringLock = 42.0,
+        fTractionCurveMax = 2.75, fTractionCurveMin = 2.45, fTractionCurveLateral = 22.0,
+        fTractionSpringDeltaMax = 0.15, fLowSpeedTractionLossMult = 0.75, fCamberStiffnesss = 0.0,
+        fTractionBiasFront = 0.48, fTractionLossMult = 0.9,
+        fSuspensionForce = 2.5, fSuspensionCompDamp = 1.3, fSuspensionReboundDamp = 2.0,
+        fAntiRollBarForce = 0.9, fRollCentreHeightFront = 0.25, fRollCentreHeightRear = 0.25,
+        topSpeedKmh = 255.0,
+    },
+    -- Kombi / limuzin: erős, de nehezebb
+    wagon = {
+        fMass = 1850.0, fInitialDragCoeff = 8.5, fPercentSubmerged = 85.0,
+        fDriveBiasFront = 0.3, fInitialDriveForce = 0.37, fDriveInertia = 1.0,
+        fInitialDriveMaxFlatVel = 160.0, fClutchChangeRateScaleUpShift = 3.5, fClutchChangeRateScaleDownShift = 3.5,
+        fBrakeForce = 1.15, fBrakeBiasFront = 0.62, fHandBrakeForce = 0.8, fSteeringLock = 40.0,
+        fTractionCurveMax = 2.7, fTractionCurveMin = 2.4, fTractionCurveLateral = 22.5,
+        fTractionSpringDeltaMax = 0.15, fLowSpeedTractionLossMult = 0.7, fCamberStiffnesss = 0.0,
+        fTractionBiasFront = 0.49, fTractionLossMult = 0.9,
+        fSuspensionForce = 2.3, fSuspensionCompDamp = 1.3, fSuspensionReboundDamp = 2.0,
+        fAntiRollBarForce = 0.9, fRollCentreHeightFront = 0.3, fRollCentreHeightRear = 0.3,
+        topSpeedKmh = 245.0,
+    },
+    -- Sport-SUV: jó gyorsulás, magasabb súlypont, erős lökés
+    suv = {
+        fMass = 2000.0, fInitialDragCoeff = 9.0, fPercentSubmerged = 85.0,
+        fDriveBiasFront = 0.45, fInitialDriveForce = 0.35, fDriveInertia = 1.0,
+        fInitialDriveMaxFlatVel = 155.0, fClutchChangeRateScaleUpShift = 3.0, fClutchChangeRateScaleDownShift = 3.0,
+        fBrakeForce = 1.1, fBrakeBiasFront = 0.62, fHandBrakeForce = 0.7, fSteeringLock = 38.0,
+        fTractionCurveMax = 2.6, fTractionCurveMin = 2.35, fTractionCurveLateral = 22.5,
+        fTractionSpringDeltaMax = 0.17, fLowSpeedTractionLossMult = 0.6, fCamberStiffnesss = 0.0,
+        fTractionBiasFront = 0.5, fTractionLossMult = 0.85,
+        fSuspensionForce = 2.2, fSuspensionCompDamp = 1.4, fSuspensionReboundDamp = 2.1,
+        fAntiRollBarForce = 1.1, fRollCentreHeightFront = 0.35, fRollCentreHeightRear = 0.35,
+        topSpeedKmh = 235.0,
+    },
+    -- Rendőr: gyorsulásban erősebb, végsebességben kicsit gyengébb, nehéz (jól lök)
+    cop = {
+        fMass = 1800.0, fInitialDragCoeff = 8.0, fPercentSubmerged = 85.0,
+        fDriveBiasFront = 0.4, fInitialDriveForce = 0.44, fDriveInertia = 1.0,
+        fInitialDriveMaxFlatVel = 168.0, fClutchChangeRateScaleUpShift = 4.0, fClutchChangeRateScaleDownShift = 4.0,
+        fBrakeForce = 1.3, fBrakeBiasFront = 0.6, fHandBrakeForce = 0.85, fSteeringLock = 42.0,
+        fTractionCurveMax = 2.85, fTractionCurveMin = 2.55, fTractionCurveLateral = 22.0,
+        fTractionSpringDeltaMax = 0.15, fLowSpeedTractionLossMult = 0.6, fCamberStiffnesss = 0.0,
+        fTractionBiasFront = 0.49, fTractionLossMult = 0.85,
+        fSuspensionForce = 2.6, fSuspensionCompDamp = 1.4, fSuspensionReboundDamp = 2.2,
+        fAntiRollBarForce = 1.0, fRollCentreHeightFront = 0.25, fRollCentreHeightRear = 0.25,
+        topSpeedKmh = 250.0,
+    },
+}
+
+-- ═══════════════════════════════════════════════════════════════
+--  AUTÓK
+--  model    = a letöltött autó spawn-neve (a vehicles.meta-ban a <modelName> értéke)
+--  fallback = GTA-s autó, ha a modell nincs betöltve
+--  class    = handling kategória (lásd fent), tune = autóra szabott eltérések
+-- ═══════════════════════════════════════════════════════════════
+Config.RacerCars = {
+    { label = 'BMW M3 Competition (G80)', model = 'm3g80',      fallback = 'cypher',   class = 'sport',
+      tune = { fInitialDriveForce = 0.39, fDriveBiasFront = 0.0, fLowSpeedTractionLossMult = 0.85 } },
+    { label = 'BMW M5 Touring',           model = 'm5touring',  fallback = 'rhinehart', class = 'wagon' },
+    { label = 'Bugatti Bolide',           model = 'bolide',     fallback = 'thrax',    class = 'hyper',
+      tune = { fInitialDriveForce = 0.48, fMass = 1240.0, fTractionCurveMax = 3.05, topSpeedKmh = 300.0 } },
+    { label = 'McLaren P1 GTR',           model = 'p1gtr',      fallback = 't20',      class = 'hyper',
+      tune = { fDriveBiasFront = 0.0, fTractionCurveLateral = 21.5, fTractionCurveMax = 3.0 } },
+    { label = 'Koenigsegg Jesko',         model = 'jesko',      fallback = 'entityxf', class = 'hyper',
+      tune = { fDriveBiasFront = 0.0, fInitialDriveMaxFlatVel = 190.0, fTractionCurveMax = 2.85, topSpeedKmh = 305.0 } },
+    { label = 'Nissan GT-R R35 Stage 2',  model = 'gtr',        fallback = 'elegy2',   class = 'sport',
+      tune = { fInitialDriveForce = 0.41, fDriveBiasFront = 0.45, fTractionCurveMax = 2.85, fLowSpeedTractionLossMult = 0.55 } },
+    { label = 'Audi RS Q3 Mansory',       model = 'rsq3',       fallback = 'rocoto',   class = 'suv' },
+    { label = 'Toyota Supra Mk5',         model = 'a90',        fallback = 'jester4',  class = 'sport',
+      tune = { fDriveBiasFront = 0.0, fLowSpeedTractionLossMult = 0.9 } },
+    { label = 'Toyota Supra Mk4',         model = 'supra',      fallback = 'jester3',  class = 'sport',
+      tune = { fDriveBiasFront = 0.0, fInitialDriveForce = 0.37, fLowSpeedTractionLossMult = 0.95 } },
+}
+
+Config.CopCars = {
+    { label = 'Interceptor',        model = 'police3', class = 'cop' },
+    { label = 'Buffalo (rendőr)',   model = 'police2', class = 'cop', tune = { fInitialDriveForce = 0.42 } },
+    { label = 'FIB Buffalo',        model = 'fbi',     class = 'cop', tune = { fInitialDriveForce = 0.43 } },
+}
+
+-- Összefésüli a kategória handlingját az autó saját `tune` beállításaival.
+function Config.HandlingFor(car)
+    local base = Config.Handling[car.class] or Config.Handling.sport
+    local h = {}
+    for k, v in pairs(base) do h[k] = v end
+    if car.tune then for k, v in pairs(car.tune) do h[k] = v end end
+    return h
+end
+
+-- ═══════════════════════════════════════════════════════════════
+--  KEZDŐHELYEK (a teljes térképen; a játék a legközelebbi útra igazítja)
+-- ═══════════════════════════════════════════════════════════════
+Config.Areas = {
+    { name = 'Legion Square',          x = 215.0,   y = -860.0,  z = 30.0 },
+    { name = 'Los Santos reptér',      x = -1030.0, y = -2730.0, z = 20.0 },
+    { name = 'Vespucci Beach',         x = -1180.0, y = -1500.0, z = 4.0 },
+    { name = 'Del Perro',              x = -1380.0, y = -560.0,  z = 30.0 },
+    { name = 'Rockford Hills',         x = -800.0,  y = -100.0,  z = 37.0 },
+    { name = 'Vinewood Boulevard',     x = 300.0,   y = 190.0,   z = 104.0 },
+    { name = 'Mirror Park',            x = 1080.0,  y = -500.0,  z = 64.0 },
+    { name = 'La Mesa',                x = 800.0,   y = -1000.0, z = 26.0 },
+    { name = 'Kikötő',                 x = -100.0,  y = -2500.0, z = 6.0 },
+    { name = 'Grove Street',           x = -100.0,  y = -1600.0, z = 31.0 },
+    { name = 'Downtown Vinewood',      x = 640.0,   y = 0.0,     z = 82.0 },
+    { name = 'Richman',                x = -1500.0, y = 50.0,    z = 54.0 },
+    { name = 'Pacific Bluffs',         x = -2050.0, y = -380.0,  z = 11.0 },
+    { name = 'Banham Canyon',          x = -3000.0, y = 300.0,   z = 15.0 },
+    { name = 'Chumash',                x = -3150.0, y = 1100.0,  z = 20.0 },
+    { name = 'Zancudo híd',            x = -2550.0, y = 2300.0,  z = 33.0 },
+    { name = 'Harmony',                x = 560.0,   y = 2700.0,  z = 42.0 },
+    { name = 'Route 68',               x = 1200.0,  y = 2650.0,  z = 38.0 },
+    { name = 'Sandy Shores',           x = 1900.0,  y = 3700.0,  z = 32.0 },
+    { name = 'Alamo-tó keleti part',   x = 2450.0,  y = 4100.0,  z = 38.0 },
+    { name = 'Grapeseed',              x = 1700.0,  y = 4900.0,  z = 42.0 },
+    { name = 'Paleto Bay',             x = -150.0,  y = 6350.0,  z = 31.0 },
+    { name = 'Paleto erdő',            x = 1600.0,  y = 6400.0,  z = 25.0 },
+    { name = 'Senora autópálya',       x = 2600.0,  y = 3000.0,  z = 44.0 },
+    { name = 'Tataviam autópálya',     x = 2500.0,  y = -400.0,  z = 93.0 },
+    { name = 'Vinewood Hills',         x = 0.0,     y = 650.0,   z = 205.0 },
+}

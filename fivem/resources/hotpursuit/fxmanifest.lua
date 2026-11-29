@@ -1,0 +1,27 @@
+fx_version 'cerulean'
+game 'gta5'
+lua54 'yes'
+
+name 'hotpursuit'
+author 'Taky25'
+description 'Hot Pursuit: versenyzők vs. rendőrök, 5 perces körök a teljes térképen'
+version '1.0.0'
+
+shared_scripts {
+    'config.lua',
+}
+
+client_scripts {
+    'client/hud.lua',
+    'client/handling.lua',
+    'client/main.lua',
+}
+
+server_scripts {
+    'server/main.lua',
+}
+
+dependencies {
+    'spawnmanager',
+    'chat',
+}

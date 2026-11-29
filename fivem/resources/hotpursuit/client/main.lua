@@ -1,0 +1,422 @@
+-- Hot Pursuit – kliens oldal: kezdés, autó, lebukás, HUD, térképjelzések
+
+local role        = nil     -- 'racer' | 'cop' | nil
+local inRound     = false
+local busted      = false
+local bustedAt    = 0
+local bustProg    = 0.0
+local goAt        = 0       -- GetGameTimer() ms: indulás
+local releaseAt   = 0       -- rendőröknél későbbi indulás
+local roundEndAt  = 0
+local released    = false
+local myVeh       = nil
+local racers, cops = {}, {}
+local outRacers   = {}
+local nearBlips   = {}
+local pingBlips   = {}
+local endScreen   = nil
+local pendingTest = nil
+
+-- ───────────── segédfüggvények ─────────────
+
+local function loadModel(m)
+    local hash = type(m) == 'string' and GetHashKey(m) or m
+    RequestModel(hash)
+    local t = GetGameTimer()
+    while not HasModelLoaded(hash) and GetGameTimer() - t < 10000 do Wait(0) end
+    return hash
+end
+
+local function resolveModel(car)
+    local h = GetHashKey(car.model)
+    if IsModelInCdimage(h) and IsModelAVehicle(h) then return car.model, h end
+    if car.fallback then
+        local f = GetHashKey(car.fallback)
+        if IsModelInCdimage(f) and IsModelAVehicle(f) then return car.fallback, f end
+    end
+    return 'sultan', GetHashKey('sultan')
+end
+
+local function carFor(r, idx)
+    local list = r == 'cop' and Config.CopCars or Config.RacerCars
+    return list[idx] or list[1]
+end
+
+local function deleteMyVeh()
+    if myVeh and DoesEntityExist(myVeh) then
+        SetEntityAsMissionEntity(myVeh, true, true)
+        DeleteEntity(myVeh)
+    end
+    myVeh = nil
+end
+
+local function removeBlips(tbl)
+    for k, b in pairs(tbl) do
+        if DoesBlipExist(b) then RemoveBlip(b) end
+        tbl[k] = nil
+    end
+end
+
+local function nthNode(x, y, z, n)
+    local ok, found, pos, heading = pcall(GetNthClosestVehicleNodeWithHeading, x, y, z, n, 1, 3.0, 0)
+    if ok and found then return pos, heading end
+    if n == 1 then
+        local found2, pos2, heading2 = GetClosestVehicleNodeWithHeading(x, y, z, 1, 3.0, 0)
+        if found2 then return pos2, heading2 end
+    end
+    return nil
+end
+
+-- A megadott pont közelében keres egy szabad útszakaszt.
+local function findRoad(x, y, z)
+    local ped = PlayerPedId()
+    FreezeEntityPosition(ped, true)
+    SetEntityCoordsNoOffset(ped, x, y, z + 1.0, false, false, false)
+    local t = GetGameTimer()
+    while not HasCollisionLoadedAroundEntity(ped) and GetGameTimer() - t < 6000 do
+        RequestCollisionAtCoord(x, y, z)
+        Wait(0)
+    end
+    Wait(600)
+    for n = 1, 25 do
+        local pos, heading = nthNode(x, y, z, n)
+        if pos and not IsAnyVehicleNearPoint(pos.x, pos.y, pos.z, 4.0) then return pos, heading end
+        Wait(0)
+    end
+    local ok, gz = GetGroundZFor_3dCoord(x, y, 1000.0, false)
+    return vector3(x, y, ok and gz or z), 0.0
+end
+
+local function spawnCar(car, pos, heading, plate)
+    local _, hash = resolveModel(car)
+    loadModel(hash)
+    deleteMyVeh()
+    local veh = CreateVehicle(hash, pos.x, pos.y, pos.z + 0.5, heading, true, false)
+    SetModelAsNoLongerNeeded(hash)
+    SetEntityAsMissionEntity(veh, true, true)
+    SetVehicleOnGroundProperly(veh)
+    SetVehicleNumberPlateText(veh, plate or 'HOTPURS')
+    SetVehicleModKit(veh, 0)
+    ToggleVehicleMod(veh, 18, true) -- turbó
+    SetVehicleDirtLevel(veh, 0.0)
+    ApplyHandling(veh, Config.HandlingFor(car))
+    local ped = PlayerPedId()
+    FreezeEntityPosition(ped, false)
+    SetPedIntoVehicle(ped, veh, -1)
+    SetVehicleEngineOn(veh, true, true, false)
+    myVeh = veh
+    return veh
+end
+
+local function setPedModel(model)
+    local hash = loadModel(model)
+    SetPlayerModel(PlayerId(), hash)
+    SetModelAsNoLongerNeeded(hash)
+    SetPedDefaultComponentVariation(PlayerPedId())
+end
+
+local function toLobby()
+    deleteMyVeh()
+    local L = Config.Lobby
+    exports.spawnmanager:spawnPlayer({ x = L.x, y = L.y, z = L.z, heading = L.heading, model = Config.LobbyPed })
+end
+
+-- ───────────── spawnolás ─────────────
+
+AddEventHandler('onClientResourceStart', function(res)
+    if res ~= GetCurrentResourceName() then return end
+    exports.spawnmanager:setAutoSpawnCallback(function()
+        if inRound and role == 'cop' then
+            TriggerServerEvent('hp:copRespawn')
+        else
+            toLobby()
+        end
+    end)
+    exports.spawnmanager:setAutoSpawn(true)
+    exports.spawnmanager:forceRespawn()
+
+    TriggerEvent('chat:addSuggestion', '/versenyzo', 'Versenyző csapat')
+    TriggerEvent('chat:addSuggestion', '/rendor', 'Rendőr csapat')
+    TriggerEvent('chat:addSuggestion', '/autok', 'Autólista')
+    TriggerEvent('chat:addSuggestion', '/auto', 'Autó választása', { { name = 'szám', help = 'a /autok listából' } })
+    TriggerEvent('chat:addSuggestion', '/teszt', 'Autó kipróbálása körön kívül', { { name = 'szám', help = 'a /autok listából' } })
+    TriggerEvent('chat:addSuggestion', '/start', 'Kör indítása')
+    TriggerEvent('chat:addSuggestion', '/stop', 'Kör leállítása')
+    TriggerEvent('chat:addSuggestion', '/pont', 'Pontok')
+    TriggerEvent('chat:addSuggestion', '/hp', 'Súgó')
+end)
+
+RegisterNetEvent('hp:copRespawnAt', function(d)
+    if not d or not inRound or role ~= 'cop' then
+        toLobby()
+        return
+    end
+    exports.spawnmanager:spawnPlayer({ x = d.x, y = d.y, z = d.z, heading = 0.0, model = Config.CopPed }, function()
+        CreateThread(function()
+            local pos, heading = findRoad(d.x, d.y, d.z)
+            local veh = spawnCar(carFor('cop', d.car), pos, heading, 'RENDOR')
+            SetVehicleSiren(veh, true)
+            Notify('Újra a nyomukban vagy!')
+        end)
+    end)
+end)
+
+-- ───────────── kör eleje / vége ─────────────
+
+RegisterNetEvent('hp:roundStart', function(d)
+    role, racers, cops = d.role, d.racers or {}, d.cops or {}
+    outRacers, busted, bustProg, endScreen, released = {}, false, 0.0, nil, false
+    removeBlips(nearBlips)
+    removeBlips(pingBlips)
+    inRound = true
+    local now = GetGameTimer()
+    goAt = now + d.countdown * 1000
+    releaseAt = goAt + d.release * 1000
+    roundEndAt = goAt + d.duration * 1000
+
+    CreateThread(function()
+        DoScreenFadeOut(300)
+        Wait(350)
+        setPedModel(role == 'cop' and Config.CopPed or Config.RacerPed)
+        local pos, heading = findRoad(d.spawn.x, d.spawn.y, d.spawn.z)
+        local veh = spawnCar(carFor(role, d.car), pos, heading, role == 'cop' and 'RENDOR' or 'HOTPURS')
+        FreezeEntityPosition(veh, true)
+        SetGameplayCamRelativeHeading(0.0)
+        DoScreenFadeIn(600)
+        if role == 'cop' then
+            Notify(('RENDŐR vagy. %d mp múlva indulhatsz. Kapd el a versenyzőket!'):format(d.countdown + d.release))
+        else
+            Notify('VERSENYZŐ vagy. Bírd ki 5 percig, és ne hagyd, hogy elkapjanak!')
+        end
+    end)
+end)
+
+RegisterNetEvent('hp:roundEnd', function(d)
+    inRound = false
+    removeBlips(nearBlips)
+    removeBlips(pingBlips)
+    endScreen = { data = d, untilT = GetGameTimer() + 12000 }
+    if myVeh and DoesEntityExist(myVeh) then FreezeEntityPosition(myVeh, true) end
+    SetTimeout(4000, function()
+        if not inRound then
+            role = nil
+            toLobby()
+        end
+    end)
+end)
+
+RegisterNetEvent('hp:racerOut', function(id)
+    outRacers[id] = true
+    if nearBlips[id] and DoesBlipExist(nearBlips[id]) then RemoveBlip(nearBlips[id]) end
+    nearBlips[id] = nil
+end)
+
+RegisterNetEvent('hp:ping', function(list)
+    if not inRound or role ~= 'cop' then return end
+    removeBlips(pingBlips)
+    for i, p in ipairs(list) do
+        local area = AddBlipForRadius(p.x, p.y, p.z, 120.0)
+        SetBlipColour(area, 1)
+        SetBlipAlpha(area, 110)
+        local b = AddBlipForCoord(p.x, p.y, p.z)
+        SetBlipSprite(b, 326)
+        SetBlipColour(b, 1)
+        BeginTextCommandSetBlipName('STRING')
+        AddTextComponentSubstringPlayerName(HuFix('Versenyző: ' .. (p.name or '?')))
+        EndTextCommandSetBlipName(b)
+        pingBlips[#pingBlips + 1] = area
+        pingBlips[#pingBlips + 1] = b
+    end
+    if #list > 0 then
+        Notify('Versenyzők helye frissítve a térképen!')
+        PlaySoundFrontend(-1, 'TIMER_STOP', 'HUD_MINI_GAME_SOUNDSET', true)
+    end
+    local mine = pingBlips
+    SetTimeout(9000, function()
+        if mine == pingBlips then removeBlips(pingBlips) end
+    end)
+end)
+
+-- ───────────── /teszt ─────────────
+
+RegisterCommand('teszt', function(_, args)
+    pendingTest = tonumber(args[1]) or 1
+    TriggerServerEvent('hp:whoami')
+end, false)
+
+RegisterNetEvent('hp:youare', function(team, playing)
+    local idx = pendingTest
+    pendingTest = nil
+    if not idx then return end
+    if inRound or playing then
+        Notify('Kör közben nem lehet tesztelni.')
+        return
+    end
+    local car = carFor(team, idx)
+    local ped = PlayerPedId()
+    local c = GetOffsetFromEntityInWorldCoords(ped, 0.0, 4.0, 0.0)
+    local name = resolveModel(car)
+    spawnCar(car, c, GetEntityHeading(ped), 'TESZT')
+    if name ~= car.model then
+        Notify(('%s: a modell nincs betöltve, helyette: %s (ugyanazzal a handlinggal).'):format(car.label, name))
+    else
+        Notify(('Teszt: %s'):format(car.label))
+    end
+end)
+
+-- ───────────── közeli jelzések (rendőr látja a versenyzőt és fordítva) ─────────────
+
+CreateThread(function()
+    while true do
+        Wait(500)
+        if inRound and role then
+            local me = GetEntityCoords(PlayerPedId())
+            local targets = role == 'cop' and racers or cops
+            for _, id in ipairs(targets) do
+                local show = false
+                local pl = GetPlayerFromServerId(id)
+                if pl ~= -1 and not outRacers[id] and id ~= GetPlayerServerId(PlayerId()) then
+                    local ped = GetPlayerPed(pl)
+                    if DoesEntityExist(ped) and #(GetEntityCoords(ped) - me) < Config.CopNearRange then
+                        show = true
+                        if not nearBlips[id] or not DoesBlipExist(nearBlips[id]) then
+                            local b = AddBlipForEntity(ped)
+                            SetBlipColour(b, role == 'cop' and 1 or 3)
+                            SetBlipScale(b, 1.0)
+                            if role == 'racer' then SetBlipSprite(b, 56) end
+                            nearBlips[id] = b
+                        end
+                    end
+                end
+                if not show and nearBlips[id] then
+                    if DoesBlipExist(nearBlips[id]) then RemoveBlip(nearBlips[id]) end
+                    nearBlips[id] = nil
+                end
+            end
+        end
+    end
+end)
+
+-- ───────────── fő ciklus: HUD, indulás, lebukás ─────────────
+
+CreateThread(function()
+    SetMaxWantedLevel(0)
+    for i = 1, 15 do EnableDispatchService(i, false) end
+    SetCreateRandomCops(false)
+    SetCreateRandomCopsNotOnScenarios(false)
+    SetCreateRandomCopsOnScenarios(false)
+
+    while true do
+        Wait(0)
+        local now = GetGameTimer()
+        local pid = PlayerId()
+        if GetPlayerWantedLevel(pid) > 0 then
+            ClearPlayerWantedLevel(pid)
+        end
+
+        if inRound and role then
+            local ped = PlayerPedId()
+            local startAt = role == 'cop' and releaseAt or goAt
+
+            -- indulás előtt áll az autó
+            if myVeh and DoesEntityExist(myVeh) then
+                if now < startAt then
+                    FreezeEntityPosition(myVeh, true)
+                elseif not released then
+                    released = true
+                    FreezeEntityPosition(myVeh, false)
+                    if role == 'cop' then SetVehicleSiren(myVeh, true) end
+                    PlaySoundFrontend(-1, 'GO', 'HUD_MINI_GAME_SOUNDSET', true)
+                end
+            end
+
+            -- visszaszámlálás
+            if now < goAt then
+                DrawTxt(0.5, 0.35, 2.0, tostring(math.ceil((goAt - now) / 1000)), 255, 200, 0, 255, true, 7)
+            elseif now < goAt + 1200 then
+                DrawTxt(0.5, 0.35, 1.6, 'INDULJ!', 80, 255, 120, 255, true, 7)
+            end
+            if role == 'cop' and now >= goAt and now < releaseAt then
+                DrawTxt(0.5, 0.42, 0.8, ('Indulás: %d mp'):format(math.ceil((releaseAt - now) / 1000)), 120, 180, 255, 255, true)
+            end
+
+            -- felső sáv
+            local alive = 0
+            for _, id in ipairs(racers) do if not outRacers[id] then alive = alive + 1 end end
+            DrawTxt(0.5, 0.02, 0.7, FormatTime(roundEndAt - math.max(now, goAt)), 255, 255, 255, 255, true, 7)
+            if role == 'cop' then
+                DrawTxt(0.015, 0.02, 0.55, 'RENDŐR', 90, 160, 255, 255, false, 4)
+            else
+                DrawTxt(0.015, 0.02, 0.55, 'VERSENYZŐ', 255, 120, 60, 255, false, 4)
+            end
+            DrawTxt(0.015, 0.055, 0.42, ('Versenyzők szabadon: %d / %d'):format(alive, #racers), 255, 255, 255, 220, false, 4)
+
+            -- lebukás figyelése (csak a versenyzőnél)
+            if role == 'racer' and not busted and now >= goAt then
+                local dt = GetFrameTime()
+                local dead = IsEntityDead(ped)
+                local wrecked = myVeh and DoesEntityExist(myVeh)
+                    and (IsEntityDead(myVeh) or GetVehicleEngineHealth(myVeh) <= 0.0)
+                if dead or wrecked then
+                    busted, bustedAt = true, now
+                    TriggerServerEvent('hp:busted', nil, 'wrecked')
+                else
+                    local me = GetEntityCoords(ped)
+                    local speed = IsPedInAnyVehicle(ped, false) and GetEntitySpeed(GetVehiclePedIsIn(ped, false)) or GetEntitySpeed(ped)
+                    local nearest, nearestId = 9999.0, nil
+                    for _, id in ipairs(cops) do
+                        local pl = GetPlayerFromServerId(id)
+                        if pl ~= -1 then
+                            local cped = GetPlayerPed(pl)
+                            if DoesEntityExist(cped) and not IsEntityDead(cped) then
+                                local d = #(GetEntityCoords(cped) - me)
+                                if d < nearest then nearest, nearestId = d, id end
+                            end
+                        end
+                    end
+                    if nearest < Config.BustRadius and speed < Config.BustSpeed then
+                        bustProg = bustProg + dt / Config.BustSeconds
+                    else
+                        bustProg = math.max(0.0, bustProg - dt * 0.6)
+                    end
+                    if bustProg > 0.0 then
+                        DrawTxt(0.5, 0.80, 0.6, 'MENEKÜLJ! A rendőr elkap!', 255, 60, 60, 255, true, 4)
+                        DrawBar(0.5, 0.845, 0.22, 0.018, bustProg, 255, 50, 50)
+                    end
+                    if bustProg >= 1.0 then
+                        busted, bustedAt = true, now
+                        TriggerServerEvent('hp:busted', nearestId, 'bust')
+                        PlaySoundFrontend(-1, 'LOSER', 'HUD_AWARDS', true)
+                    end
+                end
+            end
+
+            if busted then
+                DrawTxt(0.5, 0.38, 2.2, 'BUSTED', 255, 40, 40, 255, true, 7)
+                if now - bustedAt > 4000 then
+                    inRound = false
+                    role = nil
+                    if not IsEntityDead(ped) then toLobby() end
+                end
+            end
+        end
+
+        -- kör végi eredmény
+        if endScreen and now < endScreen.untilT then
+            local d = endScreen.data
+            local title, r, g, b = 'A KÖR VÉGET ÉRT', 255, 255, 255
+            if d.winner == 'racers' then title, r, g, b = 'A VERSENYZŐK NYERTEK!', 255, 140, 60
+            elseif d.winner == 'cops' then title, r, g, b = 'A RENDŐRÖK NYERTEK!', 90, 160, 255 end
+            DrawRect(0.5, 0.42, 0.42, 0.42, 0, 0, 0, 170)
+            DrawTxt(0.5, 0.24, 0.9, title, r, g, b, 255, true, 7)
+            for i, row in ipairs(d.board or {}) do
+                if i > 8 then break end
+                DrawTxt(0.5, 0.31 + i * 0.035, 0.45,
+                    ('%d. %s – %d pont   (elkapás: %d, megúszás: %d)'):format(i, row.name, row.points, row.busts, row.escapes),
+                    255, 255, 255, 255, true, 4)
+            end
+        elseif endScreen then
+            endScreen = nil
+        end
+    end
+end)
