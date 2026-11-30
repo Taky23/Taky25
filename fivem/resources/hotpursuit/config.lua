@@ -175,18 +175,18 @@ Config.Handling = {
         fAntiRollBarForce = 0.8, fRollCentreHeightFront = 0.3, fRollCentreHeightRear = 0.3,
         topSpeedKmh = 260.0,
     },
-    -- Rendőr: gyorsulásban erősebb, végsebességben kicsit gyengébb, nehéz (jól lök)
+    -- Rendőr: ugyanaz a handling, mint a versenyautóké (sport), csak kicsit nehezebb (jobban lök)
     cop = {
-        fMass = 1800.0, fInitialDragCoeff = 8.0, fPercentSubmerged = 85.0,
-        fDriveBiasFront = 0.4, fInitialDriveForce = 0.503, fDriveInertia = 1.0,
-        fInitialDriveMaxFlatVel = 174.0, fClutchChangeRateScaleUpShift = 4.0, fClutchChangeRateScaleDownShift = 4.0,
-        fBrakeForce = 1.59, fBrakeBiasFront = 0.6, fHandBrakeForce = 0.7, fSteeringLock = 42.0,
-        fTractionCurveMax = 3.00, fTractionCurveMin = 2.75, fTractionCurveLateral = 21.0,
-        fTractionSpringDeltaMax = 0.12, fLowSpeedTractionLossMult = 0.4, fCamberStiffnesss = 0.0,
-        fTractionBiasFront = 0.49, fTractionLossMult = 0.65,
-        fSuspensionForce = 2.6, fSuspensionCompDamp = 1.4, fSuspensionReboundDamp = 2.2,
-        fAntiRollBarForce = 1.0, fRollCentreHeightFront = 0.25, fRollCentreHeightRear = 0.25,
-        topSpeedKmh = 260.0,
+        fMass = 1700.0, fInitialDragCoeff = 8.0, fPercentSubmerged = 85.0,
+        fDriveBiasFront = 0.2, fInitialDriveForce = 0.439, fDriveInertia = 1.0,
+        fInitialDriveMaxFlatVel = 171.0, fClutchChangeRateScaleUpShift = 3.5, fClutchChangeRateScaleDownShift = 3.5,
+        fBrakeForce = 1.46, fBrakeBiasFront = 0.6, fHandBrakeForce = 0.7, fSteeringLock = 42.0,
+        fTractionCurveMax = 2.95, fTractionCurveMin = 2.70, fTractionCurveLateral = 21.0,
+        fTractionSpringDeltaMax = 0.12, fLowSpeedTractionLossMult = 0.5, fCamberStiffnesss = 0.0,
+        fTractionBiasFront = 0.48, fTractionLossMult = 0.7,
+        fSuspensionForce = 2.5, fSuspensionCompDamp = 1.3, fSuspensionReboundDamp = 2.0,
+        fAntiRollBarForce = 0.9, fRollCentreHeightFront = 0.25, fRollCentreHeightRear = 0.25,
+        topSpeedKmh = 265.0,
     },
 }
 
@@ -291,8 +291,8 @@ Config.Containers = {
 
 Config.CopCars = {
     { label = 'Interceptor',        model = 'police3', class = 'cop' },
-    { label = 'Buffalo (rendőr)',   model = 'police2', class = 'cop', tune = { fInitialDriveForce = 0.482 } },
-    { label = 'FIB Buffalo',        model = 'fbi',     class = 'cop', tune = { fInitialDriveForce = 0.492 } },
+    { label = 'Buffalo (rendőr)',   model = 'police2', class = 'cop' },
+    { label = 'FIB Buffalo',        model = 'fbi',     class = 'cop' },
 }
 
 -- A rendőrök a versenyautók közül is választhatnak (a rendőrautók után, 4-től).
