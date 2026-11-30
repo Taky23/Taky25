@@ -11,6 +11,7 @@ ui_page 'html/tuning.html'
 
 files {
     'html/tuning.html',
+    'html/sounds/*',
 }
 
 shared_scripts {

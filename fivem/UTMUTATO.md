@@ -69,7 +69,7 @@ A versenyzőknek 5 percig kell túlélniük, a rendőröknek mindenkit el kell k
 | `/kiszall` | Kiszállás a versenyből |
 | **U** (nyomva tartva) | ID-k a fejek fölött + a fent lévők listája (a gomb a FiveM beállításaiban átállítható) |
 | `/id` | Saját és a fent lévők ID-ja a chatben |
-| `/antilag` | Antilag be/ki: gázelvételkor pukkan és lángot köp a kipufogó (mindenki látja) |
+| `/antilag` | Antilag be/ki: gázelvételkor pukkan és lángot köp a kipufogó (mindenki látja/hallja). Saját hang: `hotpursuit/html/sounds/antilag.ogg` (vagy .mp3/.wav) |
 | `/idojaras nap` | Időjárás mindenkinél (nap, tiszta, felhos, borus, kod, eso, vihar, ho) |
 | `/hp` | Súgó |
 

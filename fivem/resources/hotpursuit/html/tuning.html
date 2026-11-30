@@ -145,28 +145,63 @@
     }
   }
 
-  // ───── antilag durranás (szintetizált hang, nem kell hozzá fájl) ─────
+  // ───── antilag durranás ─────
+  // 1) saját hangfájl (html/sounds/antilag.ogg|mp3|wav), ha van; 2) különben generált hang
+  let fileUrl = null;
+  (async () => {
+    for (const src of ['sounds/antilag.ogg', 'sounds/antilag.mp3', 'sounds/antilag.wav']) {
+      try { const r = await fetch(src); if (r.ok) { fileUrl = src; break; } } catch (e) {}
+    }
+  })();
   let actx = null;
+  function distortion(amount) {
+    const n = 2048, curve = new Float32Array(n);
+    for (let i = 0; i < n; i++) { const x = i * 2 / n - 1; curve[i] = Math.tanh(x * amount); }
+    const ws = actx.createWaveShaper(); ws.curve = curve; ws.oversample = '4x'; return ws;
+  }
+  function noiseBuf(sec, decayPow) {
+    const len = Math.floor(actx.sampleRate * sec), buf = actx.createBuffer(1, len, actx.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, decayPow);
+    return buf;
+  }
+  function synthPop(v) {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === 'suspended') actx.resume();
+    const t0 = actx.currentTime;
+    const master = actx.createGain(); master.gain.value = 1.1 * v;
+    const shaper = distortion(5); shaper.connect(master); master.connect(actx.destination);
+    // 2-4 gyors, ropogós csattanás (a valódi durranás „többes” jellegű)
+    const cracks = 2 + Math.floor(Math.random() * 3);
+    for (let c = 0; c < cracks; c++) {
+      const t = t0 + c * (0.008 + Math.random() * 0.02);
+      const src = actx.createBufferSource(); src.buffer = noiseBuf(0.05, 4);
+      const bp = actx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 350 + Math.random() * 500; bp.Q.value = 1.2;
+      const g = actx.createGain(); g.gain.value = (c === 0 ? 2.2 : 1.4) * (0.7 + Math.random() * 0.3);
+      src.connect(bp).connect(g).connect(shaper); src.start(t);
+    }
+    // mély „bwap” test
+    const osc = actx.createOscillator(); osc.type = 'triangle';
+    const f0 = 55 + Math.random() * 25;
+    osc.frequency.setValueAtTime(f0 * 2.6, t0); osc.frequency.exponentialRampToValueAtTime(f0, t0 + 0.07);
+    const og = actx.createGain(); og.gain.setValueAtTime(1.8, t0); og.gain.exponentialRampToValueAtTime(0.001, t0 + 0.14);
+    osc.connect(og).connect(shaper); osc.start(t0); osc.stop(t0 + 0.16);
+    // rövid kipufogó-utózengés
+    const tail = actx.createBufferSource(); tail.buffer = noiseBuf(0.3, 2.5);
+    const lp = actx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 700;
+    const tg = actx.createGain(); tg.gain.value = 0.35;
+    tail.connect(lp).connect(tg).connect(master); tail.start(t0 + 0.01);
+  }
   function popSound(volume) {
+    const v = Math.max(0, Math.min(1, volume || 1));
     try {
-      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
-      if (actx.state === 'suspended') actx.resume();
-      const t = actx.currentTime, v = Math.max(0, Math.min(1, volume || 1));
-      const master = actx.createGain(); master.gain.value = 0.9 * v; master.connect(actx.destination);
-      // éles csattanás: zajlöket
-      const len = Math.floor(actx.sampleRate * 0.14);
-      const buf = actx.createBuffer(1, len, actx.sampleRate), data = buf.getChannelData(0);
-      for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3);
-      const noise = actx.createBufferSource(); noise.buffer = buf;
-      const bp = actx.createBiquadFilter(); bp.type = 'lowpass'; bp.frequency.value = 1400 + Math.random() * 900;
-      const ng = actx.createGain(); ng.gain.setValueAtTime(1.6, t); ng.gain.exponentialRampToValueAtTime(0.001, t + 0.13);
-      noise.connect(bp).connect(ng).connect(master); noise.start(t);
-      // mély dörrenés
-      const osc = actx.createOscillator(); osc.type = 'sine';
-      const f0 = 70 + Math.random() * 30;
-      osc.frequency.setValueAtTime(f0 * 2.2, t); osc.frequency.exponentialRampToValueAtTime(f0, t + 0.08);
-      const og = actx.createGain(); og.gain.setValueAtTime(1.4, t); og.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
-      osc.connect(og).connect(master); osc.start(t); osc.stop(t + 0.18);
+      if (fileUrl) {
+        const a = new Audio(fileUrl);
+        a.volume = v;
+        a.playbackRate = 0.9 + Math.random() * 0.2;
+        a.play().catch(() => synthPop(v));
+      } else {
+        synthPop(v);
+      }
     } catch (err) {}
   }
 

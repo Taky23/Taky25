@@ -1,0 +1,10 @@
+SAJÁT ANTILAG-HANG
+==================
+Tegyél ide egy hangfájlt PONTOSAN ezen nevek egyikével:
+   antilag.ogg   vagy   antilag.mp3   vagy   antilag.wav
+
+Tipp: egy rövid (0,1–0,5 mp-es), egyetlen durranást tartalmazó hang a legjobb,
+mert a szerver több durranást játszik le egymás után. Ha a fájl hosszabb
+(pl. egy egész durrogó sorozat), az is működik, csak akkor egyszerre többször szól.
+
+Utána: txAdmin -> Restart. Ha nincs fájl, a beépített (generált) hang szól.
