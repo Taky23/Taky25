@@ -947,3 +947,34 @@ CreateThread(function()
         end
     end
 end)
+
+-- ───────────── zene kikapcsolása az épületekben és a világban ─────────────
+
+local STATIC_EMITTERS = {
+    'LOS_SANTOS_VANILLA_UNICORN_01_STAGE', 'LOS_SANTOS_VANILLA_UNICORN_02_MAIN_ROOM',
+    'LOS_SANTOS_VANILLA_UNICORN_03_BACK_ROOM', 'LOS_SANTOS_AMMUNATION_GUN_RANGE',
+    'SE_LS_DOCKS_RADIO_01', 'SE_LS_DOCKS_RADIO_02', 'SE_LS_DOCKS_RADIO_03', 'SE_LS_DOCKS_RADIO_04',
+    'SE_LS_DOCKS_RADIO_05', 'SE_LS_DOCKS_RADIO_06', 'SE_LS_DOCKS_RADIO_07', 'SE_LS_DOCKS_RADIO_08',
+    'SE_DLC_APT_YACHT_BAR', 'SE_DLC_APT_YACHT_BEDROOM', 'SE_DLC_APT_YACHT_BRIDGE',
+    'SE_DLC_BIKER_TEQUILALA', 'SE_DLC_BIKER_TEQUILALA_STAGE',
+    'SE_MP_AP_RAD_v_apart_midspaz_lounge', 'SE_ba_dlc_club_exterior', 'SE_ba_dlc_int_01_Bogs',
+    'SE_ba_dlc_int_01_Entry_Hall', 'SE_ba_dlc_int_01_Entry_Stairs', 'SE_ba_dlc_int_01_main_area',
+    'SE_ba_dlc_int_01_main_area_2', 'SE_ba_dlc_int_01_office', 'SE_ba_dlc_int_01_rear_L_corridor',
+    'COUNTRYSIDE_ALTRUIST_CULT_01', 'DLC_IE_Office_Garage_Radio_01',
+}
+
+CreateThread(function()
+    if not Config.DisableWorldMusic then return end
+    SetAudioFlag('DisableFlightMusic', true)
+    SetAudioFlag('PoliceScannerDisabled', true)
+    SetAudioFlag('WantedMusicDisabled', true)
+    for _, e in ipairs(STATIC_EMITTERS) do SetStaticEmitterEnabled(e, false) end
+    while true do
+        -- a játékban elhelyezett rádiók (boltok, bárok, lakások) némítása
+        if not IsAudioSceneActive('MP_POSITIONED_RADIO_MUTE_SCENE') then
+            StartAudioScene('MP_POSITIONED_RADIO_MUTE_SCENE')
+        end
+        for _, e in ipairs(STATIC_EMITTERS) do SetStaticEmitterEnabled(e, false) end
+        Wait(5000)
+    end
+end)
