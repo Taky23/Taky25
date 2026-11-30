@@ -26,6 +26,7 @@ client_scripts {
     'client/garage.lua',
     'client/extras.lua',
     'client/containers.lua',
+    'client/ids.lua',
 }
 
 server_scripts {

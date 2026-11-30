@@ -67,6 +67,8 @@ A versenyzőknek 5 percig kell túlélniük, a rendőröknek mindenkit el kell k
 | `/palyak`, `/verseny <név>` | Pályák, verseny indítása |
 | `/palya uj/cp/visszavon/mentes/megse` | Pályaépítés |
 | `/kiszall` | Kiszállás a versenyből |
+| **U** (nyomva tartva) | ID-k a fejek fölött + a fent lévők listája (a gomb a FiveM beállításaiban átállítható) |
+| `/id` | Saját és a fent lévők ID-ja a chatben |
 | `/idojaras nap` | Időjárás mindenkinél (nap, tiszta, felhos, borus, kod, eso, vihar, ho) |
 | `/hp` | Súgó |
 

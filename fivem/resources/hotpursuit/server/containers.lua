@@ -187,3 +187,13 @@ RegisterCommand('id', function(src)
     for _, id in ipairs(GetPlayers()) do list[#list + 1] = ('%s: %s'):format(id, GetPlayerName(id) or '?') end
     msg(src, 'Fent vannak: ' .. table.concat(list, ',  '))
 end, false)
+
+-- ID-lista az ID-rendszerhez
+RegisterNetEvent('hp:ids:get', function()
+    local out = {}
+    for _, id in ipairs(GetPlayers()) do
+        out[#out + 1] = { id = tonumber(id), name = GetPlayerName(id) or '?' }
+    end
+    table.sort(out, function(a, b) return a.id < b.id end)
+    TriggerClientEvent('hp:ids:list', source, out)
+end)
