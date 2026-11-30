@@ -19,14 +19,17 @@ local function addTarget(i, g)
     targeted[i] = ok and garagePeds[i] or nil
 end
 
+-- A /koord állva a test közepét adja (kb. 1 m-rel a talaj fölött). A talajt a megadott
+-- magasságból lefelé keressük (így tető vagy tornác nem zavar be); ha nem talál, z - 1.0.
 local function groundZ(x, y, z)
+    local want = z - 1.0
     for _ = 1, 20 do
         RequestCollisionAtCoord(x, y, z)
-        local ok, gz = GetGroundZFor_3dCoord(x, y, z + 2.0, false)
-        if ok then return gz end
+        local ok, gz = GetGroundZFor_3dCoord(x, y, z + 0.3, false)
+        if ok and math.abs(gz - want) < 1.5 then return gz end
         Wait(50)
     end
-    return z
+    return want
 end
 
 local function hasTarget()

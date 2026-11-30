@@ -283,7 +283,7 @@ local function garageItems(list, title, spawnAt)
                     local ped = PlayerPedId()
                     local pos, heading
                     if spawnAt then
-                        pos = vector3(spawnAt.x, spawnAt.y, spawnAt.z)
+                        pos = vector3(spawnAt.x, spawnAt.y, spawnAt.z - 0.4)
                         heading = spawnAt.heading
                         if IsAnyVehicleNearPoint(pos.x, pos.y, pos.z, 3.0) then
                             Notify('A kiállóhely foglalt, az autó melletted jelenik meg.')

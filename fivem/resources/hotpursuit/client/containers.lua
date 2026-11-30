@@ -177,7 +177,15 @@ CreateThread(function()
                 RequestModel(hash)
                 local t = GetGameTimer()
                 while not HasModelLoaded(hash) and GetGameTimer() - t < 5000 do Wait(20) end
-                local z = groundZ(l.x, l.y, l.z + 8.0)
+                -- a te helyeidnél (van megadott kiálló) a /koord magassága számít; a többinél a talajt keressük
+                local z
+                if l.spawn then
+                    z = l.z - 1.0
+                    local ok, gz = GetGroundZFor_3dCoord(l.x, l.y, l.z + 0.3, false)
+                    if ok and math.abs(gz - z) < 1.5 then z = gz end
+                else
+                    z = groundZ(l.x, l.y, l.z + 8.0)
+                end
                 local obj = CreateObject(hash, l.x, l.y, z, false, false, false)
                 SetEntityHeading(obj, l.heading or 0.0)
                 PlaceObjectOnGroundProperly(obj)
