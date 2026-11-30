@@ -21,6 +21,7 @@ AUTÓK
 /dv                       Autó törlése
 /fix                      Autó javítása
 /flip                     Felborult autó visszafordítása
+/antilag                  Antilag be/ki (pukkanó, lángot köpő kipufogó; mentődik)
 
 VERSENY
 -------
