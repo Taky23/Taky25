@@ -250,9 +250,9 @@ Config.ContainerCars = {
 }
 
 -- Stabilizátor (a stabilizer = true autóknál)
-Config.StabDownforce = 0.02    -- extra gravitáció km/h-nként 60 km/h felett (9.8 az alap)
-Config.StabMaxGravity = 13.0   -- ennél erősebben nem nyomja le
-Config.StabRollDamp  = 0.4     -- a billenés hány %-át fogja vissza képkockánként (0-1)
+Config.StabDownforce = 0.028   -- extra gravitáció km/h-nként 60 km/h felett (9.8 az alap)
+Config.StabMaxGravity = 14.5   -- ennél erősebben nem nyomja le
+Config.StabRollDamp  = 0.5     -- a billenés hány %-át fogja vissza képkockánként (0-1)
 
 Config.ContainerCooldown = 900   -- feltörés után ennyi mp-ig zárva marad a konténer mindenkinek (15 perc)
 Config.ContainerProp     = 'prop_container_03a'
