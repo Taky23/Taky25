@@ -25,11 +25,13 @@ client_scripts {
     'client/commands.lua',
     'client/garage.lua',
     'client/extras.lua',
+    'client/containers.lua',
 }
 
 server_scripts {
     'server/main.lua',
     'server/extras.lua',
+    'server/containers.lua',
 }
 
 dependencies {

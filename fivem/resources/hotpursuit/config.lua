@@ -218,10 +218,35 @@ Config.RacerCars = {
                fBrakeForce = 1.71, fSteeringLock = 40.0, fLowSpeedTractionLossMult = 0.4, topSpeedKmh = 290.0 } },
     { label = 'Ford Mustang Mach 1 (1971)', model = 'gx71mach1', fallback = 'dominator3', class = 'muscle',
       tune = { fMass = 1650.0 } },
-    { label = 'Ramp Buggy',               model = 'dune4',      fallback = 'dune5',    class = 'sport',
-      tune = { fMass = 1900.0, fDriveBiasFront = 0.45, fInitialDriveMaxFlatVel = 165.0, topSpeedKmh = 245.0,
-               fSuspensionForce = 2.2, fSuspensionCompDamp = 1.5, fSuspensionReboundDamp = 2.3,
-               fRollCentreHeightFront = 0.35, fRollCentreHeightRear = 0.35, fAntiRollBarForce = 1.2 } },
+}
+
+-- ═══════════════════════════════════════════════════════════════
+--  KONTÉNERES (EXKLUZÍV) AUTÓK – csak feltöréssel szerezhetők meg,
+--  játékosonként mindegyikből egy, és csak a megszerző garázsában jelennek meg.
+-- ═══════════════════════════════════════════════════════════════
+Config.ContainerCars = {
+    rampbuggy = { label = 'Ramp Buggy',    model = 'dune4',     class = 'sport',
+        tune = { fMass = 1900.0, fDriveBiasFront = 0.45, fInitialDriveMaxFlatVel = 165.0, topSpeedKmh = 245.0,
+                 fSuspensionForce = 2.2, fSuspensionCompDamp = 1.5, fSuspensionReboundDamp = 2.3,
+                 fRollCentreHeightFront = 0.35, fRollCentreHeightRear = 0.35, fAntiRollBarForce = 1.2 } },
+    zentorno  = { label = 'Zentorno',      model = 'zentorno',  class = 'hyper',
+        tune = { fInitialDriveForce = 0.52, topSpeedKmh = 295.0 } },
+    voltic2   = { label = 'Rocket Voltic', model = 'voltic2',   class = 'sport',
+        tune = { fInitialDriveForce = 0.46, topSpeedKmh = 270.0, fDriveBiasFront = 0.0 } },
+    vigilante = { label = 'Vigilante',     model = 'vigilante', class = 'sport',
+        tune = { fMass = 2600.0, fInitialDriveForce = 0.47, topSpeedKmh = 280.0, fBrakeForce = 1.6 } },
+    ruiner2   = { label = 'Ruiner 2000',   model = 'ruiner2',   class = 'muscle',
+        tune = { topSpeedKmh = 265.0 } },
+}
+
+Config.ContainerCooldown = 900   -- feltörés után ennyi mp-ig zárva marad a konténer mindenkinek (15 perc)
+Config.ContainerProp     = 'prop_container_03a'
+
+-- A konténerek helye (a /koord paranccsal kiolvasva):
+--   car   = melyik autó van benne (a fenti listából: rampbuggy, zentorno, voltic2, vigilante, ruiner2)
+--   x, y, z, heading = a konténer helye;  spawn = hova áll ki az autó feltörés után
+Config.Containers = {
+    -- { car = 'zentorno', x = 0.0, y = 0.0, z = 0.0, heading = 0.0, spawn = { x = 0.0, y = 0.0, z = 0.0, heading = 0.0 } },
 }
 
 Config.CopCars = {

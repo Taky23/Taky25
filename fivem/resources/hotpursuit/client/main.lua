@@ -64,6 +64,11 @@ local function carByModel(r, hash)
             if GetHashKey(m) == hash then return car end
         end
     end
+    if r == 'racer' or Config.CopsCanUseRacerCars then
+        for _, car in pairs(Config.ContainerCars or {}) do
+            if GetHashKey(car.model) == hash then return car end
+        end
+    end
     return nil
 end
 
@@ -151,6 +156,8 @@ local function spawnCar(car, pos, heading, plate)
     myVeh = veh
     return veh
 end
+
+function HP_SpawnCar(car, pos, heading, plate) return spawnCar(car, pos, heading, plate) end
 
 local function setPedModel(model)
     local hash = loadModel(model)
@@ -309,6 +316,14 @@ function HP_OpenGarage(spawnAt)
     local policeOnly = {}
     for _, car in ipairs(Config.CopCars) do if car.class == 'cop' then policeOnly[#policeOnly + 1] = car end end
     for _, it in ipairs(garageItems(policeOnly, 'Rendőrautók', spawnAt)) do items[#items + 1] = it end
+    local mine = {}
+    for key, car in pairs(Config.ContainerCars or {}) do
+        if HP_Owned and HP_Owned[key] then mine[#mine + 1] = car end
+    end
+    table.sort(mine, function(a, b) return a.label < b.label end)
+    if #mine > 0 then
+        for _, it in ipairs(garageItems(mine, 'Saját konténeres autók', spawnAt)) do items[#items + 1] = it end
+    end
     MenuOpen('GARÁZS', items)
 end
 
@@ -675,6 +690,9 @@ CreateThread(function()
                 DisableControlAction(0, 82, true)  -- előző rádióállomás
                 DisableControlAction(0, 85, true)  -- rádiókerék
                 if GetPlayerRadioStationIndex() ~= 255 then SetVehRadioStation(veh, 'OFF') end
+            end
+            if DoesVehicleHaveWeapons(veh) then
+                for _, ctl in ipairs({ 68, 69, 70, 91, 92, 114, 331 }) do DisableControlAction(0, ctl, true) end
             end
             if Config.Speedometer then
                 local kmh = math.floor(GetEntitySpeed(veh) * 3.6 + 0.5)

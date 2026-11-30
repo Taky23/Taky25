@@ -48,6 +48,12 @@ RegisterCommand('car', function(_, args)
     local model = args[1]
     if not model then Notify('Használat: /car <modell>, pl. /car adder') return end
     local hash = GetHashKey(model)
+    for _, car in pairs(Config.ContainerCars or {}) do
+        if GetHashKey(car.model) == hash then
+            Notify(('%s: konténeres autó, csak feltöréssel szerezhető meg (utána a garázsban).'):format(car.label))
+            return
+        end
+    end
     if not IsModelInCdimage(hash) or not IsModelAVehicle(hash) then
         Notify(('Nincs ilyen autó: %s'):format(model))
         return
