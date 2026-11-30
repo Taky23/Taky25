@@ -126,8 +126,10 @@ A szerver a **fivem-appearance** nevű ingyenes, nyílt forráskódú karakterk�
 **Tuning (csak külső, a teljesítményhez nem nyúl):**
 - A térképen **rózsaszín autó ikon** jelzi a tuning-telepeket (a földön nincs jelölő kör, beállsz, és megjelenik az „E: Tuning” felirat) (LS Customs Burton, La Mesa, reptér, Benny's, Paleto Bay, Harmony).
 - Állj be autóval a jelölőbe, és nyomd meg az **E** gombot.
-- Menü: **Fel/Le** választás, **Bal/Jobb** módosítás (élőben látod), **Enter** OK, **Backspace** kilépés mentés nélkül.
-- Fényezés (típus, fő és másodlagos szín), felnik (típus, minta, szín), spoiler, lökhárítók, küszöb, kipufogó, hűtőrács, motorháztető, sárvédő, tető, matrica, ablaksötétítés, neon (be/ki, szín), xenon (szín), rendszám.
+- **Modern, egérrel kezelhető felület** fülekkel: **Fényezés**, **Felnik**, **Karosszéria**, **Világítás**, **Egyéb**.
+- **Felnik kategóriánként:** Sport, Muscle, Lowrider, SUV, Terep, Tuner, Prémium, Benny's eredeti/egyedi, Open Wheel, Utcai, Pálya; a kategórián belül a felnik nevükkel listázva; egyedi gumi; felniszín.
+- Színválasztó színes négyzetekkel, élő előnézet, **egérhúzással forgatható kamera**.
+- Gombok: **Mentés**, **Mégse** (vagy Esc), **Gyári**.
 - **MENTÉS ÉS KILÉPÉS:** a tuning az autótípushoz mentődik a szerveren, és **mindig így kapod meg**: körben, `/teszt`-nél és a garázsból is.
 - Kör közben nem lehet tuningolni.
 

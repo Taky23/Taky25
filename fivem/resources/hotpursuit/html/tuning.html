@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<style>
+  :root { --bg: rgba(12, 14, 20, .92); --line: rgba(255,255,255,.08); --ink: #eef2f6; --dim: #8c97a5;
+          --accent: #ff2e7e; --accent2: #2ec5ff; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; background: transparent; overflow: hidden;
+    font-family: "Segoe UI", Roboto, Arial, sans-serif; color: var(--ink); user-select: none; }
+  #app[hidden] { display: none; }
+  #drag { position: fixed; inset: 0; cursor: grab; }
+  #drag:active { cursor: grabbing; }
+  .panel { position: fixed; left: 2.5vw; top: 6vh; bottom: 6vh; width: 440px; display: flex; flex-direction: column;
+    background: var(--bg); border: 1px solid var(--line); border-radius: 14px; overflow: hidden;
+    box-shadow: 0 20px 60px rgba(0,0,0,.5); }
+  header { padding: 18px 20px 12px; border-bottom: 1px solid var(--line); }
+  header small { display: block; font-size: 11px; letter-spacing: .25em; color: var(--accent); font-weight: 700; }
+  header h1 { font-size: 22px; font-weight: 800; margin-top: 4px; }
+  nav { display: flex; gap: 4px; padding: 10px 12px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+  nav button { flex: 1 1 auto; padding: 8px 10px; border-radius: 8px; border: 1px solid transparent;
+    background: transparent; color: var(--dim); font: 600 13px inherit; cursor: pointer; }
+  nav button:hover { color: var(--ink); background: rgba(255,255,255,.04); }
+  nav button.on { color: #fff; background: rgba(255,46,126,.16); border-color: rgba(255,46,126,.5); }
+  .content { flex: 1; overflow-y: auto; padding: 14px 16px 20px; display: flex; flex-direction: column; gap: 18px; }
+  .content::-webkit-scrollbar { width: 6px; } .content::-webkit-scrollbar-thumb { background: rgba(255,255,255,.15); border-radius: 3px; }
+  .item h3 { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--dim); font-weight: 700; margin-bottom: 8px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chips button, .list button { border: 1px solid var(--line); background: rgba(255,255,255,.03); color: var(--ink);
+    font: 500 13px inherit; cursor: pointer; border-radius: 8px; }
+  .chips button { padding: 7px 11px; }
+  .chips button:hover, .list button:hover { border-color: rgba(255,255,255,.25); }
+  .chips button.on, .list button.on { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 700; }
+  .list { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; max-height: 330px; overflow-y: auto; padding-right: 4px; }
+  .list::-webkit-scrollbar { width: 6px; } .list::-webkit-scrollbar-thumb { background: rgba(255,255,255,.15); border-radius: 3px; }
+  .list button { padding: 9px 10px; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .swatches { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; }
+  .swatches button { aspect-ratio: 1; border-radius: 50%; border: 2px solid rgba(255,255,255,.15); cursor: pointer; position: relative; }
+  .swatches button.stock { background: repeating-linear-gradient(45deg, #333 0 4px, #222 4px 8px) !important; }
+  .swatches button.on { border-color: #fff; box-shadow: 0 0 0 3px var(--accent); }
+  .toggle { width: 52px; height: 28px; border-radius: 14px; border: 1px solid var(--line); background: rgba(255,255,255,.08);
+    position: relative; cursor: pointer; }
+  .toggle::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%;
+    background: #fff; transition: left .15s; }
+  .toggle.on { background: var(--accent); border-color: var(--accent); } .toggle.on::after { left: 27px; }
+  .row { display: flex; align-items: center; justify-content: space-between; }
+  .info { color: var(--dim); font-size: 13px; }
+  .count { font-size: 11px; color: var(--dim); font-weight: 600; letter-spacing: 0; text-transform: none; margin-left: 6px; }
+  footer { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; padding: 12px 14px; border-top: 1px solid var(--line); }
+  footer button { padding: 12px; border-radius: 10px; font: 700 14px inherit; cursor: pointer; border: 1px solid var(--line);
+    background: rgba(255,255,255,.04); color: var(--ink); }
+  footer .save { background: var(--accent); border-color: var(--accent); color: #fff; grid-column: span 1; }
+  footer button:hover { filter: brightness(1.15); }
+  .hint { position: fixed; right: 2.5vw; bottom: 6vh; padding: 10px 14px; border-radius: 10px; background: var(--bg);
+    border: 1px solid var(--line); font-size: 13px; color: var(--dim); pointer-events: none; }
+  .hint b { color: var(--ink); }
+</style>
+</head>
+<body>
+<div id="app" hidden>
+  <div id="drag"></div>
+  <div class="panel">
+    <header><small>TUNING</small><h1 id="title">Autó</h1></header>
+    <nav id="tabs"></nav>
+    <div class="content" id="content"></div>
+    <footer>
+      <button id="reset">Gyári</button>
+      <button id="cancel">Mégse</button>
+      <button class="save" id="save">Mentés</button>
+    </footer>
+  </div>
+  <div class="hint"><b>Egér húzása</b>: autó forgatása &nbsp;·&nbsp; <b>Esc</b>: kilépés mentés nélkül</div>
+</div>
+<script>
+  const RES = (typeof GetParentResourceName === 'function') ? GetParentResourceName() : 'hotpursuit';
+  function post(name, data) {
+    return fetch(`https://${RES}/${name}`, { method: 'POST', headers: { 'Content-Type': 'application/json; charset=UTF-8' },
+      body: JSON.stringify(data || {}) }).then(r => r.json()).catch(() => ({}));
+  }
+  const app = document.getElementById('app');
+  const tabs = document.getElementById('tabs');
+  const content = document.getElementById('content');
+  let cats = [], catIdx = 0;
+
+  function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function findItem(id) { for (const c of cats) for (const it of c.items) if (it.id === id) return it; return null; }
+
+  function setValue(item, value) {
+    item.value = value;
+    post('set', { id: item.id, value }).then(r => {
+      if (r && r.wheelOptions) {
+        const w = findItem('wheel');
+        if (w) { w.options = r.wheelOptions; w.value = -1; }
+      }
+      renderContent();
+    });
+    renderContent();
+  }
+
+  function renderTabs() {
+    tabs.innerHTML = '';
+    cats.forEach((c, i) => {
+      const b = el('button', i === catIdx ? 'on' : '', c.label);
+      b.onclick = () => { catIdx = i; renderTabs(); renderContent(); content.scrollTop = 0; };
+      tabs.appendChild(b);
+    });
+  }
+
+  function renderContent() {
+    const cat = cats[catIdx];
+    content.innerHTML = '';
+    if (!cat) return;
+    for (const item of cat.items) {
+      const box = el('div', 'item');
+      if (item.kind === 'info') { box.appendChild(el('div', 'info', item.label)); content.appendChild(box); continue; }
+      const h = el('h3', null, item.label);
+      if (item.kind === 'list') h.appendChild(el('span', 'count', `(${Math.max(0, item.options.length - 1)} db)`));
+      if (item.kind === 'toggle') {
+        const row = el('div', 'row'); row.appendChild(h);
+        const t = el('div', 'toggle' + (item.value === 1 ? ' on' : ''));
+        t.onclick = () => setValue(item, item.value === 1 ? 0 : 1);
+        row.appendChild(t); box.appendChild(row); content.appendChild(box); continue;
+      }
+      box.appendChild(h);
+      let wrap;
+      if (item.kind === 'colors') {
+        wrap = el('div', 'swatches');
+        for (const o of item.options) {
+          const b = el('button', (o.value === 0 ? 'stock' : '') + (o.value === item.value ? ' on' : ''));
+          b.title = o.label; if (o.rgb) b.style.background = o.rgb;
+          b.onclick = () => setValue(item, o.value);
+          wrap.appendChild(b);
+        }
+      } else {
+        wrap = el('div', item.kind === 'chips' ? 'chips' : 'list');
+        for (const o of item.options) {
+          const b = el('button', o.value === item.value ? 'on' : '', o.label);
+          b.title = o.label;
+          b.onclick = () => setValue(item, o.value);
+          wrap.appendChild(b);
+        }
+      }
+      box.appendChild(wrap);
+      content.appendChild(box);
+    }
+  }
+
+  window.addEventListener('message', (e) => {
+    const d = e.data || {};
+    if (d.action === 'open') {
+      cats = d.cats || []; catIdx = 0;
+      document.getElementById('title').textContent = d.title || 'Autó';
+      app.hidden = false; renderTabs(); renderContent();
+    } else if (d.action === 'close') {
+      app.hidden = true;
+    }
+  });
+
+  document.getElementById('save').onclick = () => post('save');
+  document.getElementById('cancel').onclick = () => post('cancel');
+  document.getElementById('reset').onclick = () => post('reset').then(r => { if (r && r.cats) { cats = r.cats; renderTabs(); renderContent(); } });
+  window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !app.hidden) post('cancel'); });
+
+  // autó forgatása egérhúzással
+  const drag = document.getElementById('drag');
+  let dragging = false, lastX = 0, pending = 0, timer = null;
+  drag.addEventListener('mousedown', (e) => { dragging = true; lastX = e.clientX; });
+  window.addEventListener('mouseup', () => { dragging = false; });
+  window.addEventListener('mousemove', (e) => {
+    if (!dragging) return;
+    pending += e.clientX - lastX; lastX = e.clientX;
+    if (!timer) timer = setTimeout(() => { post('rotate', { dx: pending }); pending = 0; timer = null; }, 30);
+  });
+</script>
+</body>
+</html>

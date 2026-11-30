@@ -13,7 +13,8 @@ local COLORS = {
     { 'Sötétkék', 10, 20, 70 },     { 'Lila', 110, 40, 170 },     { 'Rózsaszín', 255, 60, 160 },
     { 'Barna', 90, 55, 30 },        { 'Bézs', 200, 180, 140 },
 }
-local WHEEL_TYPES = { { 0, 'Sport' }, { 1, 'Muscle' }, { 2, 'Lowrider' }, { 3, 'SUV' }, { 4, 'Terep' }, { 5, 'Tuner' }, { 7, 'Prémium' } }
+local WHEEL_TYPES = { { 0, 'Sport' }, { 1, 'Muscle' }, { 2, 'Lowrider' }, { 3, 'SUV' }, { 4, 'Terep' }, { 5, 'Tuner' }, { 7, 'Prémium' },
+    { 8, "Benny's eredeti" }, { 9, "Benny's egyedi" }, { 10, 'Open Wheel' }, { 11, 'Utcai' }, { 12, 'Pálya' } }
 local WHEEL_COLORS = { { 0, 'Fekete' }, { 120, 'Króm' }, { 111, 'Fehér' }, { 4, 'Ezüst' }, { 27, 'Piros' }, { 64, 'Kék' }, { 37, 'Arany' }, { 92, 'Lime' } }
 local TINTS = { { 0, 'Nincs' }, { 3, 'Világos füst' }, { 2, 'Sötét füst' }, { 5, 'Limuzin' }, { 1, 'Teljesen fekete' } }
 local XENON = { { -2, 'Ki' }, { -1, 'Fehér' }, { 1, 'Kék' }, { 2, 'Elektromos kék' }, { 3, 'Menta' }, { 4, 'Lime' },
@@ -51,7 +52,11 @@ function ApplyCosmetics(veh, t)
     if c1 then SetVehicleCustomPrimaryColour(veh, c1[2], c1[3], c1[4]) end
     if c2 then SetVehicleCustomSecondaryColour(veh, c2[2], c2[3], c2[4]) end
     if t.wheelType and WHEEL_TYPES[t.wheelType] then SetVehicleWheelType(veh, WHEEL_TYPES[t.wheelType][1]) end
-    if t.wheel then SetVehicleMod(veh, 23, t.wheel, false) end
+    if t.wheel then
+        SetVehicleMod(veh, 23, t.wheel, t.customTires or false)
+    elseif t.customTires then
+        SetVehicleMod(veh, 23, GetVehicleMod(veh, 23), true)
+    end
     if t.wheelColor and WHEEL_COLORS[t.wheelColor] then
         local pearl = GetVehicleExtraColours(veh)
         SetVehicleExtraColours(veh, pearl, WHEEL_COLORS[t.wheelColor][1])
@@ -154,21 +159,13 @@ CreateThread(function()
     end
 end)
 
--- ───────────── tuning menü ─────────────
+-- ───────────── modern tuning-felület (NUI) ─────────────
 
-local function listItem(label, list, getIdx, setIdx, nameOf, allowNil)
-    local min = allowNil and 0 or 1
-    return {
-        label = label,
-        value = function()
-            local i = getIdx()
-            if not i or i == 0 then return 'Gyári' end
-            return nameOf(list[i])
-        end,
-        left = function() setIdx(cycle(getIdx() or 0, min, #list, -1)) end,
-        right = function() setIdx(cycle(getIdx() or 0, min, #list, 1)) end,
-    }
-end
+local cur = nil          -- { veh, key, t, saved, origWheelType }
+local cam = nil
+local camAngle = 0.0
+
+function HP_TuningOpen() return cur ~= nil end
 
 local function modLabel(veh, modType, v)
     if v < 0 then return 'Gyári' end
@@ -178,96 +175,193 @@ local function modLabel(veh, modType, v)
     return txt
 end
 
-function OpenTuningMenu(veh, onSaved)
-    local key = tostring(GetEntityModel(veh))
-    local saved = HPTunes[key]
-    local t = json.decode(json.encode(saved or {}))
-    local function apply() ApplyCosmetics(veh, t) end
-    SetVehicleModKit(veh, 0)
-    FreezeEntityPosition(veh, true)
+local function modOptions(veh, modType)
+    local opts = { { label = 'Gyári', value = -1 } }
+    for i = 0, GetNumVehicleMods(veh, modType) - 1 do
+        opts[#opts + 1] = { label = modLabel(veh, modType, i), value = i }
+    end
+    return opts
+end
 
-    local items = {}
-    local function name1(e) return e end
-    items[#items + 1] = listItem('Fényezés típusa', PAINT_TYPES, function() return t.paint end,
-        function(i) t.paint = i ~= 0 and i or nil apply() end, name1, true)
-    items[#items + 1] = listItem('Fő szín', COLORS, function() return t.c1 end,
-        function(i) t.c1 = i ~= 0 and i or nil apply() end, function(e) return e[1] end, true)
-    items[#items + 1] = listItem('Másodlagos szín', COLORS, function() return t.c2 end,
-        function(i) t.c2 = i ~= 0 and i or nil apply() end, function(e) return e[1] end, true)
-    items[#items + 1] = listItem('Felni típusa', WHEEL_TYPES, function() return t.wheelType end,
-        function(i) t.wheelType = i ~= 0 and i or nil t.wheel = -1 apply() end, function(e) return e[2] end, true)
-    items[#items + 1] = {
-        label = 'Felni',
-        value = function() return modLabel(veh, 23, t.wheel or -1) end,
-        left = function() t.wheel = cycle(t.wheel or -1, -1, GetNumVehicleMods(veh, 23) - 1, -1) apply() end,
-        right = function() t.wheel = cycle(t.wheel or -1, -1, GetNumVehicleMods(veh, 23) - 1, 1) apply() end,
-    }
-    items[#items + 1] = listItem('Felni színe', WHEEL_COLORS, function() return t.wheelColor end,
-        function(i) t.wheelColor = i ~= 0 and i or nil apply() end, function(e) return e[2] end, true)
+local function listOptions(list, nameOf)
+    local opts = { { label = 'Gyári', value = 0 } }
+    for i, e in ipairs(list) do opts[#opts + 1] = { label = nameOf(e), value = i } end
+    return opts
+end
+
+local function colorOptions()
+    local opts = { { label = 'Gyári', value = 0, rgb = 'transparent' } }
+    for i, c in ipairs(COLORS) do
+        opts[#opts + 1] = { label = c[1], value = i, rgb = ('rgb(%d,%d,%d)'):format(c[2], c[3], c[4]) }
+    end
+    return opts
+end
+
+local WHEEL_RGB = { [0] = 'rgb(15,15,15)', [120] = 'rgb(220,220,230)', [111] = 'rgb(245,245,245)', [4] = 'rgb(170,170,175)',
+    [27] = 'rgb(190,20,25)', [64] = 'rgb(30,70,200)', [37] = 'rgb(200,160,60)', [92] = 'rgb(140,220,40)' }
+
+local function wheelColorOptions()
+    local opts = { { label = 'Gyári', value = 0, rgb = 'transparent' } }
+    for i, w in ipairs(WHEEL_COLORS) do opts[#opts + 1] = { label = w[2], value = i, rgb = WHEEL_RGB[w[1]] or 'gray' } end
+    return opts
+end
+
+local function resetCosmetics(veh)
+    SetVehicleModKit(veh, 0)
+    for _, bm in ipairs(BODY_MODS) do SetVehicleMod(veh, bm[1], -1, false) end
+    SetVehicleWheelType(veh, cur and cur.origWheelType or GetVehicleWheelType(veh))
+    SetVehicleMod(veh, 23, -1, false)
+    for i = 0, 3 do SetVehicleNeonLightEnabled(veh, i, false) end
+    ToggleVehicleMod(veh, 22, false)
+    SetVehicleWindowTint(veh, 0)
+    ClearVehicleCustomPrimaryColour(veh)
+    ClearVehicleCustomSecondaryColour(veh)
+end
+
+local function applyCur()
+    local veh, t = cur.veh, cur.t
+    if not t.wheelType then SetVehicleWheelType(veh, cur.origWheelType) end
+    ApplyCosmetics(veh, t)
+end
+
+local function buildCats()
+    local veh, t = cur.veh, cur.t
+    local colors = colorOptions()
+    local body = {}
     for _, bm in ipairs(BODY_MODS) do
-        local modType, label = bm[1], bm[2]
-        local count = GetNumVehicleMods(veh, modType)
-        if count > 0 then
-            items[#items + 1] = {
-                label = label,
-                value = function() return modLabel(veh, modType, getMod(t, modType)) end,
-                left = function() setMod(t, modType, cycle(getMod(t, modType), -1, count - 1, -1)) apply() end,
-                right = function() setMod(t, modType, cycle(getMod(t, modType), -1, count - 1, 1)) apply() end,
-            }
+        if GetNumVehicleMods(veh, bm[1]) > 0 then
+            body[#body + 1] = { id = 'mod_' .. bm[1], label = bm[2], kind = 'list',
+                options = modOptions(veh, bm[1]), value = getMod(t, bm[1]) }
         end
     end
-    items[#items + 1] = listItem('Ablaksötétítés', TINTS, function() return t.tint end,
-        function(i) t.tint = i ~= 0 and i or nil apply() end, function(e) return e[2] end, true)
-    items[#items + 1] = {
-        label = 'Neon',
-        value = function() return t.neon and 'Be' or 'Ki' end,
-        left = function() t.neon = not t.neon apply() end,
-        right = function() t.neon = not t.neon apply() end,
+    if #body == 0 then body[1] = { id = 'none', label = 'Ehhez az autóhoz nincs karosszéria-elem.', kind = 'info' } end
+    return {
+        { id = 'paint', label = 'Fényezés', items = {
+            { id = 'paint', label = 'Fényezés típusa', kind = 'chips', options = listOptions(PAINT_TYPES, function(e) return e end), value = t.paint or 0 },
+            { id = 'c1', label = 'Fő szín', kind = 'colors', options = colors, value = t.c1 or 0 },
+            { id = 'c2', label = 'Másodlagos szín', kind = 'colors', options = colors, value = t.c2 or 0 },
+        } },
+        { id = 'wheels', label = 'Felnik', items = {
+            { id = 'wheelType', label = 'Felni kategória', kind = 'chips', options = listOptions(WHEEL_TYPES, function(e) return e[2] end), value = t.wheelType or 0 },
+            { id = 'wheel', label = 'Felni', kind = 'list', options = modOptions(veh, 23), value = t.wheel or -1 },
+            { id = 'customTires', label = 'Egyedi gumi', kind = 'toggle', value = t.customTires and 1 or 0 },
+            { id = 'wheelColor', label = 'Felni színe', kind = 'colors', options = wheelColorOptions(), value = t.wheelColor or 0 },
+        } },
+        { id = 'body', label = 'Karosszéria', items = body },
+        { id = 'lights', label = 'Világítás', items = {
+            { id = 'xenon', label = 'Xenon fényszóró', kind = 'chips', options = listOptions(XENON, function(e) return e[2] end), value = t.xenon or 0 },
+            { id = 'neon', label = 'Neon', kind = 'toggle', value = t.neon and 1 or 0 },
+            { id = 'neonColor', label = 'Neon színe', kind = 'colors', options = colors, value = t.neonColor or 0 },
+        } },
+        { id = 'other', label = 'Egyéb', items = {
+            { id = 'tint', label = 'Ablaksötétítés', kind = 'chips', options = listOptions(TINTS, function(e) return e[2] end), value = t.tint or 0 },
+            { id = 'plate', label = 'Rendszám', kind = 'chips', options = listOptions(PLATES, function(e) return e[2] end), value = t.plate or 0 },
+        } },
     }
-    items[#items + 1] = listItem('Neon színe', COLORS, function() return t.neonColor end,
-        function(i) t.neonColor = i ~= 0 and i or nil apply() end, function(e) return e[1] end, true)
-    items[#items + 1] = listItem('Xenon fényszóró', XENON, function() return t.xenon end,
-        function(i) t.xenon = i ~= 0 and i or nil apply() end, function(e) return e[2] end, true)
-    items[#items + 1] = listItem('Rendszám', PLATES, function() return t.plate end,
-        function(i) t.plate = i ~= 0 and i or nil apply() end, function(e) return e[2] end, true)
-
-    local function finish()
-        FreezeEntityPosition(veh, false)
-    end
-    items[#items + 1] = {
-        label = '>> MENTÉS ÉS KILÉPÉS',
-        select = function()
-            HPTunes[key] = t
-            TriggerServerEvent('hp:tunes:save', key, t)
-            Notify('Tuning elmentve! Ezzel az autóval mindig így jelensz meg.')
-            MenuClose()
-            finish()
-            if onSaved then onSaved() end
-        end,
-    }
-    items[#items + 1] = {
-        label = '>> Minden gyárira',
-        select = function()
-            t = {}
-            SetVehicleModKit(veh, 0)
-            for _, bm in ipairs(BODY_MODS) do SetVehicleMod(veh, bm[1], -1, false) end
-            SetVehicleMod(veh, 23, -1, false)
-            for i = 0, 3 do SetVehicleNeonLightEnabled(veh, i, false) end
-            ToggleVehicleMod(veh, 22, false)
-            SetVehicleWindowTint(veh, 0)
-            ClearVehicleCustomPrimaryColour(veh)
-            ClearVehicleCustomSecondaryColour(veh)
-            Notify('Visszaállítva gyárira (mentéshez: MENTÉS ÉS KILÉPÉS).')
-        end,
-    }
-
-    MenuOpen('TUNING', items, function()
-        -- kilépés mentés nélkül: vissza a mentett állapotra
-        if saved then ApplyCosmetics(veh, saved) end
-        finish()
-        Notify('Kilépés mentés nélkül.')
-    end)
 end
+
+local function updateCam()
+    if not cam or not cur then return end
+    local c = GetEntityCoords(cur.veh)
+    local a = math.rad(GetEntityHeading(cur.veh) + 90.0 + camAngle)
+    local r = 6.5
+    SetCamCoord(cam, c.x + math.cos(a) * r, c.y + math.sin(a) * r, c.z + 1.5)
+    PointCamAtCoord(cam, c.x, c.y, c.z + 0.2)
+end
+
+local function closeTuning()
+    if not cur then return end
+    SetNuiFocus(false, false)
+    SendNUIMessage({ action = 'close' })
+    if cam then
+        RenderScriptCams(false, true, 400, true, true)
+        DestroyCam(cam, false)
+        cam = nil
+    end
+    FreezeEntityPosition(cur.veh, false)
+    cur = nil
+end
+
+function OpenTuningMenu(veh)
+    if cur then return end
+    local key = tostring(GetEntityModel(veh))
+    local saved = HPTunes[key]
+    cur = { veh = veh, key = key, saved = saved, t = json.decode(json.encode(saved or {})),
+            origWheelType = GetVehicleWheelType(veh) }
+    SetVehicleModKit(veh, 0)
+    FreezeEntityPosition(veh, true)
+    camAngle = 35.0
+    cam = CreateCam('DEFAULT_SCRIPTED_CAMERA', true)
+    SetCamFov(cam, 50.0)
+    updateCam()
+    RenderScriptCams(true, true, 500, true, true)
+    local name = GetLabelText(GetDisplayNameFromVehicleModel(GetEntityModel(veh)))
+    if not name or name == 'NULL' then name = 'Autó' end
+    SendNUIMessage({ action = 'open', title = name, cats = buildCats() })
+    SetNuiFocus(true, true)
+end
+
+RegisterNUICallback('set', function(d, cb)
+    if not cur then cb({}) return end
+    local t, veh = cur.t, cur.veh
+    local id, v = d.id, tonumber(d.value) or 0
+    local reply = { ok = true }
+    if id == 'paint' then t.paint = v ~= 0 and v or nil
+    elseif id == 'c1' then t.c1 = v ~= 0 and v or nil
+    elseif id == 'c2' then t.c2 = v ~= 0 and v or nil
+    elseif id == 'wheelType' then
+        t.wheelType = v ~= 0 and v or nil
+        t.wheel = -1
+        applyCur()
+        reply.wheelOptions = modOptions(veh, 23)
+    elseif id == 'wheel' then t.wheel = v
+    elseif id == 'customTires' then t.customTires = v == 1 or nil
+    elseif id == 'wheelColor' then t.wheelColor = v ~= 0 and v or nil
+    elseif id == 'xenon' then t.xenon = v ~= 0 and v or nil
+    elseif id == 'neon' then t.neon = v == 1
+    elseif id == 'neonColor' then t.neonColor = v ~= 0 and v or nil
+    elseif id == 'tint' then t.tint = v ~= 0 and v or nil
+    elseif id == 'plate' then t.plate = v ~= 0 and v or nil
+    elseif id:sub(1, 4) == 'mod_' then setMod(t, tonumber(id:sub(5)), v)
+    end
+    applyCur()
+    cb(reply)
+end)
+
+RegisterNUICallback('rotate', function(d, cb)
+    camAngle = camAngle + (tonumber(d.dx) or 0) * 0.35
+    updateCam()
+    cb({})
+end)
+
+RegisterNUICallback('reset', function(_, cb)
+    if not cur then cb({}) return end
+    cur.t = {}
+    resetCosmetics(cur.veh)
+    cb({ cats = buildCats() })
+end)
+
+RegisterNUICallback('save', function(_, cb)
+    if not cur then cb({}) return end
+    HPTunes[cur.key] = cur.t
+    TriggerServerEvent('hp:tunes:save', cur.key, cur.t)
+    Notify('Tuning elmentve! Ezzel az autóval mindig így jelensz meg.')
+    closeTuning()
+    cb({})
+end)
+
+RegisterNUICallback('cancel', function(_, cb)
+    if not cur then cb({}) return end
+    resetCosmetics(cur.veh)
+    if cur.saved then ApplyCosmetics(cur.veh, cur.saved) end
+    Notify('Kilépés mentés nélkül.')
+    closeTuning()
+    cb({})
+end)
+
+AddEventHandler('onResourceStop', function(res)
+    if res == GetCurrentResourceName() and cur then closeTuning() end
+end)
 
 -- ───────────── tuning-telepek ─────────────
 
@@ -286,7 +380,7 @@ CreateThread(function()
         local sleep = 500
         local ped = PlayerPedId()
         local veh = GetVehiclePedIsIn(ped, false)
-        if veh ~= 0 and GetPedInVehicleSeat(veh, -1) == ped and not MenuIsOpen() and not HP_InRound() then
+        if veh ~= 0 and GetPedInVehicleSeat(veh, -1) == ped and not MenuIsOpen() and not HP_TuningOpen() and not HP_InRound() then
             local p = GetEntityCoords(veh)
             for _, s in ipairs(Config.TuningShops) do
                 local d = #(p - vector3(s.x, s.y, s.z))

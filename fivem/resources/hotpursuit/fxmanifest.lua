@@ -7,6 +7,12 @@ author 'Taky25'
 description 'Hot Pursuit: versenyzők vs. rendőrök, 5 perces körök a teljes térképen'
 version '1.0.0'
 
+ui_page 'html/tuning.html'
+
+files {
+    'html/tuning.html',
+}
+
 shared_scripts {
     'config.lua',
 }
