@@ -234,12 +234,12 @@ Config.ContainerCars = {
                  fSuspensionForce = 2.2, fSuspensionCompDamp = 1.5, fSuspensionReboundDamp = 2.3,
                  fRollCentreHeightFront = 0.35, fRollCentreHeightRear = 0.35, fAntiRollBarForce = 1.2 } },
     zentorno  = { label = 'Zentorno',      model = 'zentorno',  class = 'hyper',
-        -- borulás ellen: alacsony súlypont, erős stabilizátor, magasabb dőlésközéppont, kicsit kevesebb tapadás
+        -- borulás ellen: alacsony súlypont, erős stabilizátor, magasabb dőlésközéppont (a tapadás a hyper alap)
         tune = { fInitialDriveForce = 0.52, topSpeedKmh = 295.0,
                  vecCentreOfMassOffset = { 0.0, 0.0, -0.45 }, fAntiRollBarForce = 2.2,
                  fRollCentreHeightFront = 0.5, fRollCentreHeightRear = 0.5,
                  fSuspensionForce = 3.2, fSuspensionCompDamp = 1.6, fSuspensionReboundDamp = 2.8,
-                 fTractionCurveMax = 2.75, fTractionCurveMin = 2.55, fTractionCurveLateral = 20.0 } },
+                 fTractionCurveMax = 3.1, fTractionCurveMin = 2.9, fTractionCurveLateral = 21.5, fSteeringLock = 42.0 } },
     voltic2   = { label = 'Rocket Voltic', model = 'voltic2',   class = 'sport',
         tune = { fInitialDriveForce = 0.46, topSpeedKmh = 270.0, fDriveBiasFront = 0.0 } },
     vigilante = { label = 'Vigilante',     model = 'vigilante', class = 'sport',
