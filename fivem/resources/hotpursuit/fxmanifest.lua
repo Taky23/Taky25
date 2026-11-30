@@ -29,6 +29,7 @@ client_scripts {
     'client/containers.lua',
     'client/ids.lua',
     'client/antilag.lua',
+    'client/sounds.lua',
 }
 
 server_scripts {

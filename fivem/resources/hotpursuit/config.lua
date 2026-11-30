@@ -29,6 +29,7 @@ Config.Points = {
 }
 
 Config.DisableRadio = true     -- rádió és zeneválasztó kikapcsolva az autókban
+Config.CarSounds    = true     -- az autók a configban megadott motorhangot kapják
 Config.DisableWorldMusic = true -- épületekben szóló rádiók, klubzene, repülési és körözési zene kikapcsolva
 Config.IdKey        = 'U'      -- ezt nyomva tartva látszanak az ID-k (a FiveM beállításaiban átállítható)
 Config.ShowOwnId    = true     -- a saját ID mindig látszik a jobb felső sarokban
@@ -193,32 +194,33 @@ Config.Handling = {
 --  AUTÓK
 --  model    = a letöltött autó spawn-neve (a vehicles.meta-ban a <modelName> értéke)
 --  alt      = (nem kötelező) további lehetséges spawn-nevek; az első létező lesz használva
+--  sound    = (nem kötelező) motorhang egy GTA-s autótól (mindenki ezt hallja)
 --  fallback = GTA-s autó, ha a modell nincs betöltve
 --  class    = handling kategória (lásd fent), tune = autóra szabott eltérések
 -- ═══════════════════════════════════════════════════════════════
 Config.RacerCars = {
-    { label = 'BMW M3 Competition (G80)', model = 'pbbmwm3',      fallback = 'cypher',   class = 'sport',
+    { label = 'BMW M3 Competition (G80)', model = 'pbbmwm3', sound = 'cypher',      fallback = 'cypher',   class = 'sport',
       tune = { fInitialDriveForce = 0.449, fDriveBiasFront = 0.0, fLowSpeedTractionLossMult = 0.6 } },
-    { label = 'BMW M5 Touring',           model = 'bmwm5touring',  fallback = 'rhinehart', class = 'wagon' },
-    { label = 'Bugatti Bolide',           model = 'bolide',     fallback = 'thrax',    class = 'hyper',
+    { label = 'BMW M5 Touring',           model = 'bmwm5touring', sound = 'rhinehart',  fallback = 'rhinehart', class = 'wagon' },
+    { label = 'Bugatti Bolide',           model = 'bolide', sound = 'thrax',     fallback = 'thrax',    class = 'hyper',
       tune = { fInitialDriveForce = 0.556, fMass = 1240.0, fTractionCurveMax = 3.25, topSpeedKmh = 310.0 } },
-    { label = 'McLaren P1 GTR',           model = 'p1gtr',        fallback = 't20',      class = 'hyper',
+    { label = 'McLaren P1 GTR',           model = 'p1gtr', sound = 't20',        fallback = 't20',      class = 'hyper',
       tune = { fDriveBiasFront = 0.0, fTractionCurveLateral = 21.0, fTractionCurveMax = 3.2 } },
-    { label = 'Koenigsegg Jesko',         model = 'jesko2020',  fallback = 'entityxf', class = 'hyper',
+    { label = 'Koenigsegg Jesko',         model = 'jesko2020', sound = 'entityxf',  fallback = 'entityxf', class = 'hyper',
       tune = { fDriveBiasFront = 0.0, fInitialDriveMaxFlatVel = 196.0, fTractionCurveMax = 3.1, topSpeedKmh = 315.0 } },
-    { label = 'Nissan GT-R R35 Stage 2',  model = 'gtr', alt = { 'r35', 'gtr35', 'r35gtr', 'nissangtr', 'gtrr35', 'gtr2017', 'gtrnismo', 'nismor35', 'skyline' },        fallback = 'elegy2',   class = 'sport',
+    { label = 'Nissan GT-R R35 Stage 2',  model = 'gtr', sound = 'elegy2', alt = { 'r35', 'gtr35', 'r35gtr', 'nissangtr', 'gtrr35', 'gtr2017', 'gtrnismo', 'nismor35', 'skyline' },        fallback = 'elegy2',   class = 'sport',
       tune = { fInitialDriveForce = 0.471, fDriveBiasFront = 0.45, fTractionCurveMax = 3.05, fLowSpeedTractionLossMult = 0.35 } },
-    { label = 'Audi RS Q3 Mansory',       model = 'mansoryrsq3',       fallback = 'rocoto',   class = 'suv' },
-    { label = 'Toyota Supra Mk5',         model = 'pbmk5',        fallback = 'jester4',  class = 'sport',
+    { label = 'Audi RS Q3 Mansory',       model = 'mansoryrsq3', sound = 'rocoto',       fallback = 'rocoto',   class = 'suv' },
+    { label = 'Toyota Supra Mk5',         model = 'pbmk5', sound = 'jester4',        fallback = 'jester4',  class = 'sport',
       tune = { fDriveBiasFront = 0.0, fLowSpeedTractionLossMult = 0.6 } },
-    { label = 'Toyota Supra Mk4',         model = 'supra94ff',      fallback = 'jester3',  class = 'sport',
+    { label = 'Toyota Supra Mk4',         model = 'supra94ff', sound = 'jester3',      fallback = 'jester3',  class = 'sport',
       tune = { fDriveBiasFront = 0.0, fInitialDriveForce = 0.428, fLowSpeedTractionLossMult = 0.65 } },
-    { label = 'Ford Mustang Boss (1969)',        model = 'gx69boss', fallback = 'dominator3', class = 'muscle' },
-    { label = 'Porsche 911 GT3 RS',       model = 'comet2',      fallback = 'comet6',   class = 'sport',
+    { label = 'Ford Mustang Boss (1969)',        model = 'gx69boss', sound = 'dominator3', fallback = 'dominator3', class = 'muscle' },
+    { label = 'Porsche 911 GT3 RS',       model = 'comet2', sound = 'comet6',      fallback = 'comet6',   class = 'sport',
       tune = { fInitialDriveForce = 0.482, fDriveBiasFront = 0.0, fMass = 1450.0, fInitialDriveMaxFlatVel = 178.0,
                fTractionCurveMax = 3.15, fTractionCurveMin = 2.90, fTractionCurveLateral = 20.5,
                fBrakeForce = 1.71, fSteeringLock = 40.0, fLowSpeedTractionLossMult = 0.4, topSpeedKmh = 290.0 } },
-    { label = 'Ford Mustang Mach 1 (1971)', model = 'gx71mach1', fallback = 'dominator3', class = 'muscle',
+    { label = 'Ford Mustang Mach 1 (1971)', model = 'gx71mach1', sound = 'gauntlet3', fallback = 'dominator3', class = 'muscle',
       tune = { fMass = 1650.0 } },
 }
 
