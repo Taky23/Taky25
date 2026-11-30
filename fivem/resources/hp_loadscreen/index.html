@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<title>Hot Pursuit</title>
+<style>
+  :root { --red: #ff2a3d; --blue: #2a7bff; --ink: #f2f5f8; --dim: #9aa6b2; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #07090c; color: var(--ink);
+    font-family: "Segoe UI", Roboto, Arial, sans-serif; user-select: none; }
+  .bg { position: fixed; inset: 0;
+    background:
+      linear-gradient(180deg, rgba(7,9,12,.35) 0%, rgba(7,9,12,.55) 55%, rgba(7,9,12,.95) 100%),
+      url("hatter/hatter.jpg") center / cover no-repeat,
+      radial-gradient(ellipse at 20% 30%, #1b2a44 0%, transparent 55%),
+      radial-gradient(ellipse at 80% 70%, #3a1420 0%, transparent 55%),
+      #07090c; }
+  .lights { position: fixed; left: 0; right: 0; top: 0; height: 6px; display: flex; }
+  .lights span { flex: 1; animation: flash 0.9s infinite; }
+  .lights span:nth-child(1) { background: var(--red); }
+  .lights span:nth-child(2) { background: var(--blue); animation-delay: .45s; }
+  @keyframes flash { 0%, 49% { opacity: 1; box-shadow: 0 0 40px currentColor; } 50%, 100% { opacity: .15; } }
+  .wrap { position: fixed; left: 6vw; right: 6vw; bottom: 8vh; }
+  h1 { font-size: 9vh; font-weight: 900; letter-spacing: .04em; line-height: .95; text-transform: uppercase;
+    font-style: italic; text-shadow: 0 6px 30px rgba(0,0,0,.6); }
+  h1 .hot { color: var(--red); }
+  .sub { margin-top: 1.2vh; font-size: 2.2vh; letter-spacing: .4em; color: var(--dim); text-transform: uppercase; }
+  .tip { margin-top: 4vh; font-size: 2.3vh; min-height: 3.2vh; color: var(--ink); opacity: .92; transition: opacity .4s; }
+  .tip b { color: var(--blue); }
+  .bar { margin-top: 2.2vh; height: 1vh; background: rgba(255,255,255,.12); border-radius: 1vh; overflow: hidden; }
+  .bar i { display: block; height: 100%; width: 0%; border-radius: 1vh;
+    background: linear-gradient(90deg, var(--blue), var(--red)); transition: width .3s ease-out; }
+  .row { display: flex; justify-content: space-between; margin-top: 1vh; font-size: 1.7vh; color: var(--dim);
+    font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+  <div class="bg"></div>
+  <div class="lights"><span></span><span></span></div>
+  <div class="wrap">
+    <h1><span class="hot">Hot</span> Pursuit</h1>
+    <div class="sub">by Taky</div>
+    <div class="tip" id="tip"></div>
+    <div class="bar"><i id="fill"></i></div>
+    <div class="row"><span id="state">Betöltés…</span><span id="pct">0%</span></div>
+  </div>
+<script>
+  const tips = [
+    'Üldözés indítása: <b>/uldozes</b>',
+    'Csapatválasztás: <b>/versenyzo</b> vagy <b>/rendor</b>',
+    'Ha a kör indulásakor autóban ülsz, <b>azzal az autóval</b> indulsz.',
+    'Tuning: állj be egy <b>tuning-telepre</b> (rózsaszín ikon), és nyomd meg az <b>E</b> gombot.',
+    'Garázs: keresd a <b>garázsost</b> (kék ikon), és nyomd meg az <b>E</b> gombot.',
+    'BUSTED: ha 3 másodpercig szinte állsz egy rendőr mellett, elkaptak. <b>Ne állj meg!</b>',
+    'A rendőrök <b>30 másodpercenként</b> látják a versenyzők helyét a térképen.',
+    'Karakter szerkesztése: <b>/karakter</b>',
+    'Időjárás: <b>/idojaras nap</b>, <b>eso</b>, <b>vihar</b>, <b>ho</b>…',
+    'Minden parancs: <b>/hp</b>',
+  ];
+  const tipEl = document.getElementById('tip');
+  let t = Math.floor(Math.random() * tips.length);
+  function nextTip() {
+    tipEl.style.opacity = 0;
+    setTimeout(() => { tipEl.innerHTML = tips[t]; tipEl.style.opacity = .92; t = (t + 1) % tips.length; }, 400);
+  }
+  nextTip();
+  setInterval(nextTip, 5000);
+
+  const fill = document.getElementById('fill');
+  const pct = document.getElementById('pct');
+  const stateEl = document.getElementById('state');
+  let shown = 0;
+  function setProgress(f) {
+    const v = Math.max(shown, Math.min(1, f));
+    shown = v;
+    fill.style.width = (v * 100).toFixed(1) + '%';
+    pct.textContent = Math.round(v * 100) + '%';
+  }
+  // A FiveM ezeket az üzeneteket küldi betöltés közben – a modok nevét szándékosan nem írjuk ki.
+  window.addEventListener('message', (e) => {
+    const d = e.data || {};
+    if (d.eventName === 'loadProgress') setProgress(d.loadFraction || 0);
+    else if (d.eventName === 'startInitFunctionOrder') stateEl.textContent = 'Indítás…';
+    else if (d.eventName === 'startDataFileEntries') stateEl.textContent = 'Pálya betöltése…';
+    else if (d.eventName === 'performMapLoadFunction') stateEl.textContent = 'Majdnem kész…';
+  });
+</script>
+</body>
+</html>

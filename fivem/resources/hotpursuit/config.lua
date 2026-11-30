@@ -63,87 +63,87 @@ Config.RacerPed  = 'a_m_y_motox_01'
 Config.CopPed    = 's_m_y_hwaycop_01'
 
 -- ═══════════════════════════════════════════════════════════════
---  HANDLING – arcade alap, realisztikusabb tapadással
+--  HANDLING – arcade alap, realisztikusabb tapadással, gyorsabb autók, erősebb fékek
 --  Kategóriánként, autónként a `tune` mezővel finomítható.
 -- ═══════════════════════════════════════════════════════════════
 Config.Handling = {
     -- Hiperautók: brutális gyorsulás és végsebesség, de figyelni kell rájuk
     hyper = {
         fMass = 1350.0, fInitialDragCoeff = 7.5, fPercentSubmerged = 85.0,
-        fDriveBiasFront = 0.35, fInitialDriveForce = 0.50, fDriveInertia = 1.0,
-        fInitialDriveMaxFlatVel = 185.0, fClutchChangeRateScaleUpShift = 4.0, fClutchChangeRateScaleDownShift = 4.0,
-        fBrakeForce = 1.35, fBrakeBiasFront = 0.6, fHandBrakeForce = 0.65, fSteeringLock = 40.0,
+        fDriveBiasFront = 0.35, fInitialDriveForce = 0.535, fDriveInertia = 1.0,
+        fInitialDriveMaxFlatVel = 191.0, fClutchChangeRateScaleUpShift = 4.0, fClutchChangeRateScaleDownShift = 4.0,
+        fBrakeForce = 1.65, fBrakeBiasFront = 0.6, fHandBrakeForce = 0.65, fSteeringLock = 40.0,
         fTractionCurveMax = 3.15, fTractionCurveMin = 2.90, fTractionCurveLateral = 21.5,
         fTractionSpringDeltaMax = 0.12, fLowSpeedTractionLossMult = 0.35, fCamberStiffnesss = 0.0,
         fTractionBiasFront = 0.485, fTractionLossMult = 0.6,
         fSuspensionForce = 2.8, fSuspensionCompDamp = 1.4, fSuspensionReboundDamp = 2.2,
         fAntiRollBarForce = 1.0, fRollCentreHeightFront = 0.2, fRollCentreHeightRear = 0.2,
-        topSpeedKmh = 290.0,
+        topSpeedKmh = 300.0,
     },
     -- Sportautók: kiegyensúlyozott, jól driftel kézifékkel
     sport = {
         fMass = 1500.0, fInitialDragCoeff = 8.0, fPercentSubmerged = 85.0,
-        fDriveBiasFront = 0.2, fInitialDriveForce = 0.41, fDriveInertia = 1.0,
-        fInitialDriveMaxFlatVel = 165.0, fClutchChangeRateScaleUpShift = 3.5, fClutchChangeRateScaleDownShift = 3.5,
-        fBrakeForce = 1.2, fBrakeBiasFront = 0.6, fHandBrakeForce = 0.7, fSteeringLock = 42.0,
+        fDriveBiasFront = 0.2, fInitialDriveForce = 0.439, fDriveInertia = 1.0,
+        fInitialDriveMaxFlatVel = 171.0, fClutchChangeRateScaleUpShift = 3.5, fClutchChangeRateScaleDownShift = 3.5,
+        fBrakeForce = 1.46, fBrakeBiasFront = 0.6, fHandBrakeForce = 0.7, fSteeringLock = 42.0,
         fTractionCurveMax = 2.95, fTractionCurveMin = 2.70, fTractionCurveLateral = 21.0,
         fTractionSpringDeltaMax = 0.12, fLowSpeedTractionLossMult = 0.5, fCamberStiffnesss = 0.0,
         fTractionBiasFront = 0.48, fTractionLossMult = 0.7,
         fSuspensionForce = 2.5, fSuspensionCompDamp = 1.3, fSuspensionReboundDamp = 2.0,
         fAntiRollBarForce = 0.9, fRollCentreHeightFront = 0.25, fRollCentreHeightRear = 0.25,
-        topSpeedKmh = 255.0,
+        topSpeedKmh = 265.0,
     },
     -- Kombi / limuzin: erős, de nehezebb
     wagon = {
         fMass = 1850.0, fInitialDragCoeff = 8.5, fPercentSubmerged = 85.0,
-        fDriveBiasFront = 0.3, fInitialDriveForce = 0.40, fDriveInertia = 1.0,
-        fInitialDriveMaxFlatVel = 160.0, fClutchChangeRateScaleUpShift = 3.5, fClutchChangeRateScaleDownShift = 3.5,
-        fBrakeForce = 1.15, fBrakeBiasFront = 0.62, fHandBrakeForce = 0.7, fSteeringLock = 40.0,
+        fDriveBiasFront = 0.3, fInitialDriveForce = 0.428, fDriveInertia = 1.0,
+        fInitialDriveMaxFlatVel = 166.0, fClutchChangeRateScaleUpShift = 3.5, fClutchChangeRateScaleDownShift = 3.5,
+        fBrakeForce = 1.4, fBrakeBiasFront = 0.62, fHandBrakeForce = 0.7, fSteeringLock = 40.0,
         fTractionCurveMax = 2.90, fTractionCurveMin = 2.65, fTractionCurveLateral = 21.5,
         fTractionSpringDeltaMax = 0.12, fLowSpeedTractionLossMult = 0.45, fCamberStiffnesss = 0.0,
         fTractionBiasFront = 0.49, fTractionLossMult = 0.7,
         fSuspensionForce = 2.3, fSuspensionCompDamp = 1.3, fSuspensionReboundDamp = 2.0,
         fAntiRollBarForce = 0.9, fRollCentreHeightFront = 0.3, fRollCentreHeightRear = 0.3,
-        topSpeedKmh = 245.0,
+        topSpeedKmh = 255.0,
     },
     -- Sport-SUV: jó gyorsulás, magasabb súlypont, erős lökés
     suv = {
         fMass = 2000.0, fInitialDragCoeff = 9.0, fPercentSubmerged = 85.0,
-        fDriveBiasFront = 0.45, fInitialDriveForce = 0.38, fDriveInertia = 1.0,
-        fInitialDriveMaxFlatVel = 155.0, fClutchChangeRateScaleUpShift = 3.0, fClutchChangeRateScaleDownShift = 3.0,
-        fBrakeForce = 1.1, fBrakeBiasFront = 0.62, fHandBrakeForce = 0.6, fSteeringLock = 38.0,
+        fDriveBiasFront = 0.45, fInitialDriveForce = 0.407, fDriveInertia = 1.0,
+        fInitialDriveMaxFlatVel = 161.0, fClutchChangeRateScaleUpShift = 3.0, fClutchChangeRateScaleDownShift = 3.0,
+        fBrakeForce = 1.34, fBrakeBiasFront = 0.62, fHandBrakeForce = 0.6, fSteeringLock = 38.0,
         fTractionCurveMax = 2.80, fTractionCurveMin = 2.55, fTractionCurveLateral = 21.5,
         fTractionSpringDeltaMax = 0.14, fLowSpeedTractionLossMult = 0.4, fCamberStiffnesss = 0.0,
         fTractionBiasFront = 0.5, fTractionLossMult = 0.65,
         fSuspensionForce = 2.2, fSuspensionCompDamp = 1.4, fSuspensionReboundDamp = 2.1,
         fAntiRollBarForce = 1.1, fRollCentreHeightFront = 0.35, fRollCentreHeightRear = 0.35,
-        topSpeedKmh = 235.0,
+        topSpeedKmh = 245.0,
     },
     -- Muscle: nagy nyomaték, hátsókerék-hajtás, gázra kicsit mozog a hátulja
     muscle = {
         fMass = 1600.0, fInitialDragCoeff = 8.5, fPercentSubmerged = 85.0,
-        fDriveBiasFront = 0.0, fInitialDriveForce = 0.43, fDriveInertia = 1.0,
-        fInitialDriveMaxFlatVel = 162.0, fClutchChangeRateScaleUpShift = 3.0, fClutchChangeRateScaleDownShift = 3.0,
-        fBrakeForce = 1.05, fBrakeBiasFront = 0.62, fHandBrakeForce = 0.75, fSteeringLock = 40.0,
+        fDriveBiasFront = 0.0, fInitialDriveForce = 0.46, fDriveInertia = 1.0,
+        fInitialDriveMaxFlatVel = 168.0, fClutchChangeRateScaleUpShift = 3.0, fClutchChangeRateScaleDownShift = 3.0,
+        fBrakeForce = 1.28, fBrakeBiasFront = 0.62, fHandBrakeForce = 0.75, fSteeringLock = 40.0,
         fTractionCurveMax = 2.75, fTractionCurveMin = 2.50, fTractionCurveLateral = 21.5,
         fTractionSpringDeltaMax = 0.13, fLowSpeedTractionLossMult = 0.75, fCamberStiffnesss = 0.0,
         fTractionBiasFront = 0.49, fTractionLossMult = 0.75,
         fSuspensionForce = 2.2, fSuspensionCompDamp = 1.2, fSuspensionReboundDamp = 1.9,
         fAntiRollBarForce = 0.8, fRollCentreHeightFront = 0.3, fRollCentreHeightRear = 0.3,
-        topSpeedKmh = 250.0,
+        topSpeedKmh = 260.0,
     },
     -- Rendőr: gyorsulásban erősebb, végsebességben kicsit gyengébb, nehéz (jól lök)
     cop = {
         fMass = 1800.0, fInitialDragCoeff = 8.0, fPercentSubmerged = 85.0,
-        fDriveBiasFront = 0.4, fInitialDriveForce = 0.47, fDriveInertia = 1.0,
-        fInitialDriveMaxFlatVel = 168.0, fClutchChangeRateScaleUpShift = 4.0, fClutchChangeRateScaleDownShift = 4.0,
-        fBrakeForce = 1.3, fBrakeBiasFront = 0.6, fHandBrakeForce = 0.7, fSteeringLock = 42.0,
+        fDriveBiasFront = 0.4, fInitialDriveForce = 0.503, fDriveInertia = 1.0,
+        fInitialDriveMaxFlatVel = 174.0, fClutchChangeRateScaleUpShift = 4.0, fClutchChangeRateScaleDownShift = 4.0,
+        fBrakeForce = 1.59, fBrakeBiasFront = 0.6, fHandBrakeForce = 0.7, fSteeringLock = 42.0,
         fTractionCurveMax = 3.00, fTractionCurveMin = 2.75, fTractionCurveLateral = 21.0,
         fTractionSpringDeltaMax = 0.12, fLowSpeedTractionLossMult = 0.4, fCamberStiffnesss = 0.0,
         fTractionBiasFront = 0.49, fTractionLossMult = 0.65,
         fSuspensionForce = 2.6, fSuspensionCompDamp = 1.4, fSuspensionReboundDamp = 2.2,
         fAntiRollBarForce = 1.0, fRollCentreHeightFront = 0.25, fRollCentreHeightRear = 0.25,
-        topSpeedKmh = 250.0,
+        topSpeedKmh = 260.0,
     },
 }
 
@@ -155,32 +155,32 @@ Config.Handling = {
 -- ═══════════════════════════════════════════════════════════════
 Config.RacerCars = {
     { label = 'BMW M3 Competition (G80)', model = 'm3g80',      fallback = 'cypher',   class = 'sport',
-      tune = { fInitialDriveForce = 0.42, fDriveBiasFront = 0.0, fLowSpeedTractionLossMult = 0.6 } },
+      tune = { fInitialDriveForce = 0.449, fDriveBiasFront = 0.0, fLowSpeedTractionLossMult = 0.6 } },
     { label = 'BMW M5 Touring',           model = 'm5touring',  fallback = 'rhinehart', class = 'wagon' },
     { label = 'Bugatti Bolide',           model = 'bolide',     fallback = 'thrax',    class = 'hyper',
-      tune = { fInitialDriveForce = 0.52, fMass = 1240.0, fTractionCurveMax = 3.25, topSpeedKmh = 300.0 } },
+      tune = { fInitialDriveForce = 0.556, fMass = 1240.0, fTractionCurveMax = 3.25, topSpeedKmh = 310.0 } },
     { label = 'McLaren P1 GTR',           model = 'p1gtr',      fallback = 't20',      class = 'hyper',
       tune = { fDriveBiasFront = 0.0, fTractionCurveLateral = 21.0, fTractionCurveMax = 3.2 } },
     { label = 'Koenigsegg Jesko',         model = 'jesko2020',  fallback = 'entityxf', class = 'hyper',
-      tune = { fDriveBiasFront = 0.0, fInitialDriveMaxFlatVel = 190.0, fTractionCurveMax = 3.1, topSpeedKmh = 305.0 } },
+      tune = { fDriveBiasFront = 0.0, fInitialDriveMaxFlatVel = 196.0, fTractionCurveMax = 3.1, topSpeedKmh = 315.0 } },
     { label = 'Nissan GT-R R35 Stage 2',  model = 'gtr',        fallback = 'elegy2',   class = 'sport',
-      tune = { fInitialDriveForce = 0.44, fDriveBiasFront = 0.45, fTractionCurveMax = 3.05, fLowSpeedTractionLossMult = 0.35 } },
+      tune = { fInitialDriveForce = 0.471, fDriveBiasFront = 0.45, fTractionCurveMax = 3.05, fLowSpeedTractionLossMult = 0.35 } },
     { label = 'Audi RS Q3 Mansory',       model = 'rsq3',       fallback = 'rocoto',   class = 'suv' },
     { label = 'Toyota Supra Mk5',         model = 'a90',        fallback = 'jester4',  class = 'sport',
       tune = { fDriveBiasFront = 0.0, fLowSpeedTractionLossMult = 0.6 } },
     { label = 'Toyota Supra Mk4',         model = 'supra',      fallback = 'jester3',  class = 'sport',
-      tune = { fDriveBiasFront = 0.0, fInitialDriveForce = 0.40, fLowSpeedTractionLossMult = 0.65 } },
+      tune = { fDriveBiasFront = 0.0, fInitialDriveForce = 0.428, fLowSpeedTractionLossMult = 0.65 } },
     { label = 'Ford Mustang Boss',        model = 'mustangboss', fallback = 'dominator3', class = 'muscle' },
     { label = 'Porsche 911 GT3 RS',       model = 'gt3rs',      fallback = 'comet6',   class = 'sport',
-      tune = { fInitialDriveForce = 0.45, fDriveBiasFront = 0.0, fMass = 1450.0, fInitialDriveMaxFlatVel = 172.0,
+      tune = { fInitialDriveForce = 0.482, fDriveBiasFront = 0.0, fMass = 1450.0, fInitialDriveMaxFlatVel = 178.0,
                fTractionCurveMax = 3.15, fTractionCurveMin = 2.90, fTractionCurveLateral = 20.5,
-               fBrakeForce = 1.4, fSteeringLock = 40.0, fLowSpeedTractionLossMult = 0.4, topSpeedKmh = 280.0 } },
+               fBrakeForce = 1.71, fSteeringLock = 40.0, fLowSpeedTractionLossMult = 0.4, topSpeedKmh = 290.0 } },
 }
 
 Config.CopCars = {
     { label = 'Interceptor',        model = 'police3', class = 'cop' },
-    { label = 'Buffalo (rendőr)',   model = 'police2', class = 'cop', tune = { fInitialDriveForce = 0.45 } },
-    { label = 'FIB Buffalo',        model = 'fbi',     class = 'cop', tune = { fInitialDriveForce = 0.46 } },
+    { label = 'Buffalo (rendőr)',   model = 'police2', class = 'cop', tune = { fInitialDriveForce = 0.482 } },
+    { label = 'FIB Buffalo',        model = 'fbi',     class = 'cop', tune = { fInitialDriveForce = 0.492 } },
 }
 
 -- Összefésüli a kategória handlingját az autó saját `tune` beállításaival.

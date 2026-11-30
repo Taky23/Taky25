@@ -138,6 +138,13 @@ A szerver a **fivem-appearance** nevű ingyenes, nyílt forráskódú karakterk�
    ensure ox_target
    ```
 
+## 5/D. Töltőképernyő
+
+A **`hp_loadscreen`** saját töltőképernyőt ad (Hot Pursuit felirat, villogó rendőrfény, tippek, töltőcsík), és **nem látszik rajta a modok listája**.
+1. Másold a **`hp_loadscreen`** mappát a `resources`-ba.
+2. `server.cfg`: `ensure hp_loadscreen` (bárhová az `ensure` sorok közé).
+3. **Saját háttérkép:** tegyél egy képet `hatter.jpg` néven a `hp_loadscreen\hatter\` mappába (ajánlott 1920×1080). Ha nincs kép, a beépített sötét háttér látszik.
+
 ## 6. Saját autók hozzáadása
 
 Amíg egy autó modellje nincs betöltve, a szerver a **GTA-s megfelelőjét** adja helyette ugyanazzal a handlinggal (pl. Bolide → Truffade Thrax). Így minden azonnal működik.

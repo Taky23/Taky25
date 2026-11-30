@@ -1,0 +1,4 @@
+Saját háttérkép:
+Tegyél ide egy képet PONTOSAN ezzel a névvel:  hatter.jpg
+(ajánlott méret: 1920x1080 vagy nagyobb). Ha nincs kép, a beépített sötét háttér látszik.
+Utána indítsd újra a szervert.
