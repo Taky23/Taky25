@@ -239,7 +239,8 @@ Config.ContainerCars = {
                  vecCentreOfMassOffset = { 0.0, 0.0, -0.45 }, fAntiRollBarForce = 2.2,
                  fRollCentreHeightFront = 0.5, fRollCentreHeightRear = 0.5,
                  fSuspensionForce = 3.2, fSuspensionCompDamp = 1.6, fSuspensionReboundDamp = 2.8,
-                 fTractionCurveMax = 3.1, fTractionCurveMin = 2.9, fTractionCurveLateral = 21.5, fSteeringLock = 42.0 } },
+                 fTractionCurveMax = 3.1, fTractionCurveMin = 2.9, fTractionCurveLateral = 23.0, fSteeringLock = 37.0 },
+        stabilizer = true },   -- nagy sebességnél leszorítás + billenésgátló (client/stabilizer.lua)
     voltic2   = { label = 'Rocket Voltic', model = 'voltic2',   class = 'sport',
         tune = { fInitialDriveForce = 0.46, topSpeedKmh = 270.0, fDriveBiasFront = 0.0 } },
     vigilante = { label = 'Vigilante',     model = 'vigilante', class = 'sport',
@@ -247,6 +248,11 @@ Config.ContainerCars = {
     ruiner2   = { label = 'Ruiner 2000',   model = 'ruiner2',   class = 'muscle',
         tune = { topSpeedKmh = 265.0 } },
 }
+
+-- Stabilizátor (a stabilizer = true autóknál)
+Config.StabDownforce = 0.035   -- extra gravitáció km/h-nként 60 km/h felett (9.8 az alap)
+Config.StabMaxGravity = 16.0   -- ennél erősebben nem nyomja le
+Config.StabRollDamp  = 0.6     -- a billenés hány %-át fogja vissza képkockánként (0-1)
 
 Config.ContainerCooldown = 900   -- feltörés után ennyi mp-ig zárva marad a konténer mindenkinek (15 perc)
 Config.ContainerProp     = 'prop_container_03a'

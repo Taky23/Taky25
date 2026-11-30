@@ -30,6 +30,7 @@ client_scripts {
     'client/ids.lua',
     'client/antilag.lua',
     'client/sounds.lua',
+    'client/stabilizer.lua',
 }
 
 server_scripts {
