@@ -290,9 +290,25 @@ Config.Containers = {
 }
 
 Config.CopCars = {
-    { label = 'Interceptor',        model = 'police3', class = 'cop' },
-    { label = 'Buffalo (rendőr)',   model = 'police2', class = 'cop' },
-    { label = 'FIB Buffalo',        model = 'fbi',     class = 'cop' },
+    -- Interceptor: nagyon stabil (alacsony súlypont, erős stabilizátor)
+    { label = 'Interceptor',        model = 'police3', class = 'cop',
+      tune = { vecCentreOfMassOffset = { 0.0, 0.0, -0.28 }, fAntiRollBarForce = 1.7,
+               fRollCentreHeightFront = 0.42, fRollCentreHeightRear = 0.42, fSuspensionForce = 2.8,
+               fTractionCurveMax = 2.88 } },
+    -- Buffalo: élesebb kanyarodás, kevésbé borul
+    { label = 'Buffalo (rendőr)',   model = 'police2', class = 'cop',
+      tune = { vecCentreOfMassOffset = { 0.0, 0.0, -0.18 }, fAntiRollBarForce = 1.35,
+               fRollCentreHeightFront = 0.34, fRollCentreHeightRear = 0.34,
+               fSteeringLock = 45.0, fTractionCurveLateral = 20.0, fTractionCurveMax = 3.02 } },
+    -- FIB Buffalo: kevésbé borul
+    { label = 'FIB Buffalo',        model = 'fbi',     class = 'cop',
+      tune = { vecCentreOfMassOffset = { 0.0, 0.0, -0.22 }, fAntiRollBarForce = 1.5,
+               fRollCentreHeightFront = 0.38, fRollCentreHeightRear = 0.38 } },
+    -- Crown Victoria (GTA: Police Cruiser): rendőr-handling, nehezebb, nagyon stabil
+    { label = 'Crown Victoria',     model = 'police',  class = 'cop',
+      tune = { fMass = 1850.0, fDriveBiasFront = 0.0, vecCentreOfMassOffset = { 0.0, 0.0, -0.3 },
+               fAntiRollBarForce = 1.7, fRollCentreHeightFront = 0.42, fRollCentreHeightRear = 0.42,
+               fSuspensionForce = 2.7, fTractionCurveMax = 2.88, topSpeedKmh = 250.0 } },
 }
 
 -- A rendőrök a versenyautók közül is választhatnak (a rendőrautók után, 4-től).
