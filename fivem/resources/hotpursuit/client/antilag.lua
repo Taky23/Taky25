@@ -40,6 +40,7 @@ end
 CreateThread(function()
     RequestNamedPtfxAsset('core')
     local lastVeh, wasOnGas, burst, nextPop = 0, false, 0, 0
+    local lastGear = 0
     peakRpm = 0.0
     while true do
         local ped = PlayerPedId()
@@ -59,6 +60,13 @@ CreateThread(function()
                     burst = math.random(3, 7)
                     nextPop = now
                 end
+                -- felváltáskor egy durranás
+                local gear = GetVehicleCurrentGear(veh)
+                if gear > lastGear and lastGear >= 1 and burst == 0 then
+                    burst = 1
+                    nextPop = now
+                end
+                lastGear = gear
                 wasOnGas = onGas
                 if onGas == false and burst == 0 then peakRpm = 0.0 end
                 if burst > 0 and now >= nextPop then
@@ -75,7 +83,7 @@ CreateThread(function()
                 Wait(300)
             end
         else
-            lastVeh, wasOnGas, burst = 0, false, 0
+            lastVeh, wasOnGas, burst, lastGear = 0, false, 0, 0
             Wait(500)
         end
     end
