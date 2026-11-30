@@ -299,7 +299,9 @@ end
 function HP_OpenGarage(spawnAt)
     if inRound then Notify('Kör közben nem lehet a garázst használni.') return end
     local items = garageItems(Config.RacerCars, 'Versenyautók', spawnAt)
-    for _, it in ipairs(garageItems(Config.CopCars, 'Rendőrautók', spawnAt)) do items[#items + 1] = it end
+    local policeOnly = {}
+    for _, car in ipairs(Config.CopCars) do if car.class == 'cop' then policeOnly[#policeOnly + 1] = car end end
+    for _, it in ipairs(garageItems(policeOnly, 'Rendőrautók', spawnAt)) do items[#items + 1] = it end
     MenuOpen('GARÁZS', items)
 end
 

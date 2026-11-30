@@ -5,14 +5,14 @@ Config = {}
 -- ═══════════════════════════════════════════════════════════════
 Config.RoundSeconds        = 300   -- egy kör hossza (5 perc)
 Config.CountdownSeconds    = 5     -- visszaszámlálás a kör elején
-Config.CopDelaySeconds     = 15    -- ennyivel később indulhatnak a rendőrök
+Config.CopDelaySeconds     = 3     -- ennyivel később indulhatnak a rendőrök (0 = egyszerre)
 Config.BetweenRoundsSeconds = 20   -- szünet két kör között
 Config.AutoNextRound       = false -- true = a kör végén magától indul a következő; false = csak paranccsal (/uldozes)
 
-Config.CopSpawnMin         = 450   -- rendőrök kezdő távolsága a versenyzőktől (méter)
-Config.CopSpawnMax         = 800
-Config.CopRespawnMin       = 350   -- ha egy rendőr meghal, ilyen messze éled újra
-Config.CopRespawnMax       = 600
+Config.CopSpawnMin         = 120   -- rendőrök kezdő távolsága a versenyzőktől (méter)
+Config.CopSpawnMax         = 200
+Config.CopRespawnMin       = 120   -- ha egy rendőr meghal, ilyen messze éled újra
+Config.CopRespawnMax       = 200
 
 Config.PingSeconds         = 30    -- ennyi másodpercenként villan fel a versenyzők helye a rendőröknél
 Config.CopNearRange        = 180.0 -- ennyi méteren belül a rendőr folyamatosan látja a versenyzőt a térképen
@@ -205,6 +205,12 @@ Config.CopCars = {
     { label = 'Buffalo (rendőr)',   model = 'police2', class = 'cop', tune = { fInitialDriveForce = 0.482 } },
     { label = 'FIB Buffalo',        model = 'fbi',     class = 'cop', tune = { fInitialDriveForce = 0.492 } },
 }
+
+-- A rendőrök a versenyautók közül is választhatnak (a rendőrautók után, 4-től).
+Config.CopsCanUseRacerCars = true
+if Config.CopsCanUseRacerCars then
+    for _, car in ipairs(Config.RacerCars) do Config.CopCars[#Config.CopCars + 1] = car end
+end
 
 -- Összefésüli a kategória handlingját az autó saját `tune` beállításaival.
 function Config.HandlingFor(car)

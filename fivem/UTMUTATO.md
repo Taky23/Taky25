@@ -72,7 +72,8 @@ A versenyzőknek 5 percig kell túlélniük, a rendőröknek mindenkit el kell k
 
 **Szabályok:**
 - **Ha a kör indulásakor autóban ülsz, azzal az autóval indulsz** (a tuningjával együtt), pl. amit a `/garazs`-ból hívtál le. Ha nem ülsz autóban, a `/auto`-val kiválasztott autó jön. Rendőrként csak rendőrautóval.
-- A versenyzők egy véletlen helyen kezdenek. A rendőrök 450–800 méterrel arrébb, és **15 mp-cel később** indulhatnak.
+- A versenyzők egy véletlen helyen kezdenek. A rendőrök **120–200 méterrel** arrébb, és **3 mp-cel később** indulhatnak.
+- A rendőrök a **versenyautók közül is választhatnak** (`/autok` lista 4-től), és ha egy versenyautóban ülnek a kör indulásakor, azzal indulnak.
 - A versenyzők helye **30 másodpercenként felvillan** a rendőrök térképén, **180 m-en belül** pedig folyamatosan látszik. A versenyzők is látják a közeli rendőröket.
 - **BUSTED:** ha a versenyző **3 másodpercig szinte áll** egy rendőr 10 méteres körzetében (a képernyőn piros csík jelzi), elkapták. Ha az autója összetörik, vagy meghal, kiesik.
 - Ha egy rendőr meghal, újraéled a versenyzők közelében egy új autóval.
