@@ -39,6 +39,10 @@ end
 local function resolveModel(car)
     local h = GetHashKey(car.model)
     if IsModelInCdimage(h) and IsModelAVehicle(h) then return car.model, h end
+    for _, m in ipairs(car.alt or {}) do
+        local ah = GetHashKey(m)
+        if IsModelInCdimage(ah) and IsModelAVehicle(ah) then return m, ah end
+    end
     if car.fallback then
         local f = GetHashKey(car.fallback)
         if IsModelInCdimage(f) and IsModelAVehicle(f) then return car.fallback, f end
@@ -56,6 +60,9 @@ local function carByModel(r, hash)
     local list = r == 'cop' and Config.CopCars or Config.RacerCars
     for _, car in ipairs(list) do
         if GetHashKey(car.model) == hash or (car.fallback and GetHashKey(car.fallback) == hash) then return car end
+        for _, m in ipairs(car.alt or {}) do
+            if GetHashKey(m) == hash then return car end
+        end
     end
     return nil
 end

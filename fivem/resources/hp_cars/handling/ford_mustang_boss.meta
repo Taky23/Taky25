@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Ford Mustang Boss – Hot Pursuit arcade handling. A vehicles.meta-ban: <handlingId>HP_MUSTANG</handlingId> -->
+<!-- Ford Mustang Boss (1969) – Hot Pursuit arcade handling. A vehicles.meta-ban: <handlingId>HP_MUSTANG</handlingId> -->
 <CHandlingDataMgr>
   <HandlingData>
     <Item type="CHandlingData">
