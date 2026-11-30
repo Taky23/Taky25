@@ -1,0 +1,18 @@
+HOT PURSUIT – TELEPÍTÉS / FRISSÍTÉS
+===================================
+1) A zip mappáit (hotpursuit, hp_karakter, hp_loadscreen, hp_cars) másold ide,
+   és válaszd: "Fájlok cseréje a célhelyen":
+   C:\Users\gergo\Desktop\txData\FiveMBasicServerCFXDefault_0C2EEB.base\resources
+   (A hp_cars-ban a már berakott autómodelljeid megmaradnak.)
+
+2) txAdmin -> CFG Editor -> a server.cfg vége legyen:
+     set onesync_population false
+     ensure hp_karakter
+     ensure hp_loadscreen
+     ensure hp_cars
+     ensure hotpursuit
+   -> Save File
+
+3) txAdmin -> Restart
+
+Parancsok: PARANCSOK.txt, játékban /hp

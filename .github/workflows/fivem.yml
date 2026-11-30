@@ -1,0 +1,38 @@
+name: FiveM csomagok
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "fivem/**"
+      - ".github/workflows/fivem.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  pack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Csomagolás
+        run: |
+          cd fivem/resources
+          find . -name .gitkeep -delete
+          zip -qr ../../hotpursuit.zip hotpursuit
+          mkdir -p ../../pkg
+          cp -r hotpursuit hp_karakter hp_loadscreen hp_cars ../../pkg/
+          cp ../TELEPITES.txt ../PARANCSOK.txt ../../pkg/
+          cd ../../pkg && zip -qr ../frissites.zip .
+
+      - name: Letölthető kiadás frissítése
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete fivem --yes --cleanup-tag || true
+          gh release create fivem hotpursuit.zip frissites.zip \
+            --title "Hot Pursuit (FiveM) – legfrissebb" \
+            --notes "frissites.zip = minden (hotpursuit, hp_karakter, hp_loadscreen, hp_cars + TELEPITES.txt). hotpursuit.zip = csak a hotpursuit mappa. Build: ${GITHUB_SHA::7}" \
+            --latest=false

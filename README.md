@@ -6,7 +6,7 @@ Programok ebben a repóban:
 |---|---|---|
 | **GTA Napló** (Android) | Fotónapló és játékidő-mérő a GTA VI mellé | [GTA-Naplo.apk](https://github.com/Taky23/Taky25/releases/download/latest/GTA-Naplo.apk) |
 | **Képjavító** (Android) | Képek élesítése, zajszűrése, fény- és színjavítása AI nélkül, 2× nagyítással | [Kepjavito.apk](https://github.com/Taky23/Taky25/releases/download/kepjavito/Kepjavito.apk) |
-| **Hot Pursuit** (FiveM-szerver) | Versenyzők vs. rendőrök, 5 perces körök a teljes térképen, saját arcade handlinggel | [Útmutató](fivem/UTMUTATO.md) |
+| **Hot Pursuit** (FiveM-szerver) | Versenyzők vs. rendőrök, 5 perces körök a teljes térképen, saját arcade handlinggel | [frissites.zip](https://github.com/Taky23/Taky25/releases/download/fivem/frissites.zip) · [hotpursuit.zip](https://github.com/Taky23/Taky25/releases/download/fivem/hotpursuit.zip) · [Útmutató](fivem/UTMUTATO.md) |
 | **Felirat Fordító** (Windows) | Angol játékfeliratok valós idejű magyar fordítása DeepL-lel, a játék módosítása nélkül | [FeliratFordito.exe](https://github.com/Taky23/Taky25/releases/download/felirat-fordito/FeliratFordito.exe) · [Útmutató](felirat-fordito/UTMUTATO.md) |
 
 ---

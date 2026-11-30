@@ -8,6 +8,7 @@ on:
       - ".github/workflows/felirat.yml"
       - "README.md"
       - "fivem/**"
+      - ".github/workflows/fivem.yml"
       - "kepjavito/**"
       - ".github/workflows/kepjavito.yml"
   workflow_dispatch:
