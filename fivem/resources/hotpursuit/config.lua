@@ -218,6 +218,10 @@ Config.RacerCars = {
                fBrakeForce = 1.71, fSteeringLock = 40.0, fLowSpeedTractionLossMult = 0.4, topSpeedKmh = 290.0 } },
     { label = 'Ford Mustang Mach 1 (1971)', model = 'gx71mach1', fallback = 'dominator3', class = 'muscle',
       tune = { fMass = 1650.0 } },
+    { label = 'Ramp Buggy',               model = 'dune4',      fallback = 'dune5',    class = 'sport',
+      tune = { fMass = 1900.0, fDriveBiasFront = 0.45, fInitialDriveMaxFlatVel = 165.0, topSpeedKmh = 245.0,
+               fSuspensionForce = 2.2, fSuspensionCompDamp = 1.5, fSuspensionReboundDamp = 2.3,
+               fRollCentreHeightFront = 0.35, fRollCentreHeightRear = 0.35, fAntiRollBarForce = 1.2 } },
 }
 
 Config.CopCars = {
