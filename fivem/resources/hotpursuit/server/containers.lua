@@ -96,3 +96,49 @@ AddEventHandler('playerDropped', function()
     local src = source
     for _, st in pairs(state) do if st.lockBy == src then st.lockBy = nil end end
 end)
+
+-- ───────────── admin: konténeres autó elvétele mindenkitől ─────────────
+-- Használat (játékban adminként, vagy a txAdmin konzolban):  /autoelvetel rampbuggy
+RegisterCommand('autoelvetel', function(src, args)
+    local key = (args[1] or ''):lower()
+    local function reply(text)
+        if src == 0 then print('[hotpursuit] ' .. text) else msg(src, text) end
+    end
+    if not Config.ContainerCars[key] then
+        local keys = {}
+        for k in pairs(Config.ContainerCars) do keys[#keys + 1] = k end
+        table.sort(keys)
+        return reply('Használat: /autoelvetel <autó>   Lehetséges: ' .. table.concat(keys, ', '))
+    end
+    local removed = 0
+    local h = StartFindKvp('owned:')
+    local keysToFix = {}
+    if h ~= -1 then
+        while true do
+            local k = FindKvp(h)
+            if not k then break end
+            keysToFix[#keysToFix + 1] = k
+        end
+        EndFindKvp(h)
+    end
+    for _, k in ipairs(keysToFix) do
+        local ok, list = pcall(json.decode, GetResourceKvpString(k) or '[]')
+        if ok and type(list) == 'table' then
+            local out, changed = {}, false
+            for _, v in ipairs(list) do
+                if v == key then changed = true else out[#out + 1] = v end
+            end
+            if changed then
+                SetResourceKvp(k, json.encode(out))
+                removed = removed + 1
+            end
+        end
+    end
+    -- a fent lévő játékosok garázsa azonnal frissül
+    for _, id in ipairs(GetPlayers()) do
+        local p = tonumber(id)
+        local lic = HP_License(p)
+        TriggerClientEvent('hp:owned:all', p, lic and ownedList(lic) or {})
+    end
+    reply(('%s elvéve %d játékostól.'):format(Config.ContainerCars[key].label, removed))
+end, true)

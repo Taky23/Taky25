@@ -170,6 +170,7 @@ A szerver a **fivem-appearance** nevű ingyenes, nyílt forráskódú karakterk�
 - Játékosonként mindegyikből **egy**; feltörés után a konténer **15 percig zárva** (`Config.ContainerCooldown`).
 - Ezek az autók nem hívhatók le `/car`-ral, és nincsenek a közös listában. A járműfegyverek tiltva.
 - Helyek, autók: `config.lua` → `Config.Containers`, `Config.ContainerCars`.
+- Admin: `/autoelvetel <autó>` elveszi az adott konténeres autót mindenkitől (pl. `/autoelvetel rampbuggy`).
 
 ## 5/D. Töltőképernyő
 
