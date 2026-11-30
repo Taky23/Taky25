@@ -173,8 +173,12 @@ local KVP_LOOK = 'hp_appearance'
 local creatorOpen = false
 local askedForCharacter = false
 
+local function hasNew()
+    return GetResourceState('hp_karakter') == 'started'
+end
+
 local function hasCreator()
-    return GetResourceState(APPEARANCE) == 'started'
+    return hasNew() or GetResourceState(APPEARANCE) == 'started'
 end
 
 local function savedLook()
@@ -186,6 +190,10 @@ local function savedLook()
 end
 
 local function lookModel(default)
+    if hasNew() then
+        local ok, m = pcall(function() return exports.hp_karakter:getModel() end)
+        if ok and m then return m end
+    end
     local look = savedLook()
     if look and hasCreator() then return look.model end
     return default
@@ -193,6 +201,10 @@ end
 
 -- A mentett karaktert ráteszi a játékosra; ha nincs, az alap modellt kapja.
 local function applyLook(defaultModel)
+    if hasNew() then
+        local ok, done = pcall(function() return exports.hp_karakter:applySaved() end)
+        if ok and done then return true end
+    end
     local look = savedLook()
     if look and hasCreator() then
         local ok = pcall(function() exports[APPEARANCE]:setPlayerAppearance(look) end)
@@ -212,6 +224,14 @@ local function openCreator()
     end
     if inRound then
         Notify('Kör közben nem lehet karaktert szerkeszteni.')
+        return
+    end
+    if hasNew() then
+        creatorOpen = true
+        exports.hp_karakter:open(function(saved)
+            creatorOpen = false
+            Notify(saved and 'Karakter elmentve! Módosítás bármikor: /karakter' or 'Karakterkészítés megszakítva.')
+        end)
         return
     end
     creatorOpen = true
@@ -249,10 +269,17 @@ local function toLobby()
     local L = Config.Lobby
     exports.spawnmanager:spawnPlayer({ x = L.x, y = L.y, z = L.z, heading = L.heading, model = lookModel(Config.LobbyPed) }, function()
         applyLook(Config.LobbyPed)
-        if not askedForCharacter and hasCreator() and not savedLook() then
+        local function hasAnyLook()
+            if hasNew() then
+                local ok, h = pcall(function() return exports.hp_karakter:hasLook() end)
+                return ok and h
+            end
+            return savedLook() ~= nil
+        end
+        if not askedForCharacter and hasCreator() and not hasAnyLook() then
             askedForCharacter = true
             SetTimeout(2500, function()
-                if not inRound and not savedLook() then
+                if not inRound and not hasAnyLook() then
                     Notify('Üdv! Készítsd el a karakteredet. Később: /karakter')
                     openCreator()
                 end

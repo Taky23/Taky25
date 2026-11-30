@@ -95,6 +95,10 @@ A parkoló autók maradnak. Ha azokat is ki akarod szedni: `config.lua` → `Con
 
 ## 5/B. Karakterkészítő
 
+**Új, saját karakterkészítő: `hp_karakter`** (ajánlott). Másold a `hp_karakter` mappát a `resources`-ba, és a `server.cfg`-ben a `hotpursuit` elé: `ensure hp_karakter`. Fülek: Alap, Arc (20 csúszka), Haj, Smink és bőr, Ruhák, Kiegészítők; kamera: Arc / Felsőtest / Egész alak; egérhúzással forgatható. Ha fent van, a Hot Pursuit ezt használja; a régi fivem-appearance ezután elhagyható.
+
+### A régi (fivem-appearance)
+
 A szerver a **fivem-appearance** nevű ingyenes, nyílt forráskódú karakterkészítőt használja.
 
 **Telepítés (egyszer):**

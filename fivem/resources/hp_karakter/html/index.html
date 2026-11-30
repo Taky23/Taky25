@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<style>
+  :root { --bg: rgba(12,14,20,.93); --line: rgba(255,255,255,.08); --ink: #eef2f6; --dim: #8c97a5; --accent: #2ec5ff; --accent2: #ff2e7e; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; background: transparent; overflow: hidden; font-family: "Segoe UI", Roboto, Arial, sans-serif; color: var(--ink); user-select: none; }
+  #app[hidden] { display: none; }
+  #drag { position: fixed; inset: 0; cursor: grab; } #drag:active { cursor: grabbing; }
+  .panel { position: fixed; left: 2.5vw; top: 5vh; bottom: 5vh; width: 460px; display: flex; flex-direction: column; background: var(--bg);
+    border: 1px solid var(--line); border-radius: 14px; overflow: hidden; box-shadow: 0 20px 60px rgba(0,0,0,.5); }
+  header { padding: 16px 20px 10px; border-bottom: 1px solid var(--line); }
+  header small { font-size: 11px; letter-spacing: .25em; color: var(--accent); font-weight: 700; }
+  header h1 { font-size: 22px; font-weight: 800; margin-top: 3px; }
+  nav { display: flex; flex-wrap: wrap; gap: 4px; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+  nav button { flex: 1 1 auto; padding: 8px 10px; border-radius: 8px; border: 1px solid transparent; background: transparent; color: var(--dim); font: 600 13px inherit; cursor: pointer; }
+  nav button:hover { color: var(--ink); background: rgba(255,255,255,.04); }
+  nav button.on { color: #fff; background: rgba(46,197,255,.15); border-color: rgba(46,197,255,.5); }
+  .content { flex: 1; overflow-y: auto; padding: 14px 16px 20px; display: flex; flex-direction: column; gap: 16px; }
+  .content::-webkit-scrollbar, .sw::-webkit-scrollbar { width: 6px; } .content::-webkit-scrollbar-thumb, .sw::-webkit-scrollbar-thumb { background: rgba(255,255,255,.15); border-radius: 3px; }
+  .group h3 { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--dim); font-weight: 700; margin-bottom: 8px; }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 6px; }
+  .row label { font-size: 13px; color: var(--ink); flex: 1; }
+  .stepper { display: flex; align-items: center; gap: 6px; }
+  .stepper button { width: 30px; height: 30px; border-radius: 8px; border: 1px solid var(--line); background: rgba(255,255,255,.05); color: var(--ink); font: 700 16px inherit; cursor: pointer; }
+  .stepper button:hover { border-color: rgba(255,255,255,.3); }
+  .stepper span { min-width: 76px; text-align: center; font: 600 13px inherit; font-variant-numeric: tabular-nums; }
+  input[type=range] { width: 170px; accent-color: var(--accent); }
+  .val { width: 38px; text-align: right; font-size: 12px; color: var(--dim); font-variant-numeric: tabular-nums; }
+  .chips { display: flex; gap: 6px; }
+  .chips button { flex: 1; padding: 10px; border-radius: 10px; border: 1px solid var(--line); background: rgba(255,255,255,.04); color: var(--ink); font: 700 14px inherit; cursor: pointer; }
+  .chips button.on { background: var(--accent); border-color: var(--accent); color: #041018; }
+  .sw { display: grid; grid-template-columns: repeat(11, 1fr); gap: 6px; max-height: 150px; overflow-y: auto; padding-right: 4px; margin-bottom: 6px; }
+  .sw button { aspect-ratio: 1; border-radius: 50%; border: 2px solid rgba(255,255,255,.12); cursor: pointer; }
+  .sw button.on { border-color: #fff; box-shadow: 0 0 0 2px var(--accent); }
+  .card { padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: rgba(255,255,255,.02); }
+  footer { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 12px 14px; border-top: 1px solid var(--line); }
+  footer button { padding: 12px; border-radius: 10px; font: 700 14px inherit; cursor: pointer; border: 1px solid var(--line); background: rgba(255,255,255,.04); color: var(--ink); }
+  footer .save { background: var(--accent); border-color: var(--accent); color: #041018; }
+  .camera { position: fixed; right: 2.5vw; top: 5vh; display: flex; gap: 6px; padding: 6px; border-radius: 12px; background: var(--bg); border: 1px solid var(--line); }
+  .camera button { padding: 8px 14px; border-radius: 8px; border: 1px solid transparent; background: transparent; color: var(--dim); font: 600 13px inherit; cursor: pointer; }
+  .camera button.on { background: rgba(46,197,255,.15); border-color: rgba(46,197,255,.5); color: #fff; }
+  .hint { position: fixed; right: 2.5vw; bottom: 5vh; padding: 10px 14px; border-radius: 10px; background: var(--bg); border: 1px solid var(--line); font-size: 13px; color: var(--dim); pointer-events: none; }
+  .hint b { color: var(--ink); }
+  .welcome { padding: 10px 12px; border-radius: 10px; background: rgba(46,197,255,.1); border: 1px solid rgba(46,197,255,.35); font-size: 13px; }
+</style>
+</head>
+<body>
+<div id="app" hidden>
+  <div id="drag"></div>
+  <div class="panel">
+    <header><small>KARAKTER</small><h1>Karakterkészítő</h1></header>
+    <nav id="tabs"></nav>
+    <div class="content" id="content"></div>
+    <footer><button id="cancel">Mégse</button><button class="save" id="save">Mentés</button></footer>
+  </div>
+  <div class="camera" id="camera"></div>
+  <div class="hint"><b>Egér húzása</b>: forgatás &nbsp;·&nbsp; <b>Esc</b>: kilépés mentés nélkül</div>
+</div>
+<script>
+const RES = (typeof GetParentResourceName === 'function') ? GetParentResourceName() : 'hp_karakter';
+const post = (n, d) => fetch(`https://${RES}/${n}`, { method: 'POST', headers: { 'Content-Type': 'application/json; charset=UTF-8' }, body: JSON.stringify(d || {}) }).then(r => r.json()).catch(() => ({}));
+const FEATURES = ['Orr szélessége','Orr magassága','Orr hossza','Orrnyereg','Orrhegy','Orr ferdesége','Szemöldök magassága','Szemöldök mélysége','Arccsont magassága','Arccsont szélessége','Arc teltsége','Szem nyitottsága','Ajak vastagsága','Állkapocs szélessége','Állkapocs hossza','Áll magassága','Áll hossza','Áll szélessége','Állgödör','Nyak vastagsága'];
+const OVERLAY_HAIR = [[1,'Szakáll'],[2,'Szemöldök'],[10,'Mellszőrzet']];
+const OVERLAY_MAKE = [[4,'Smink',0],[5,'Pirosító',2],[8,'Rúzs',2],[3,'Öregedés',0],[9,'Szeplők',0],[0,'Bőrhibák',0],[6,'Arcbőr',0]];
+const COMPS = [[11,'Felső'],[8,'Póló / alsó'],[3,'Karok / kesztyű'],[4,'Nadrág'],[6,'Cipő'],[9,'Mellény'],[7,'Nyaklánc / kiegészítő'],[5,'Táska'],[1,'Maszk']];
+const PROPS = [[0,'Sapka'],[1,'Szemüveg'],[2,'Fülbevaló'],[6,'Óra'],[7,'Karkötő']];
+const TABS = ['Alap','Arc','Haj','Smink és bőr','Ruhák','Kiegészítők'];
+let look = null, lim = null, tab = 0, first = false;
+const app = document.getElementById('app'), tabsEl = document.getElementById('tabs'), content = document.getElementById('content');
+const el = (t, c, txt) => { const e = document.createElement(t); if (c) e.className = c; if (txt != null) e.textContent = txt; return e; };
+
+function send(what, id, field, value) {
+  post('set', { what, id, field, value }).then(r => {
+    if (r && r.look) look = r.look;
+    if (r && r.limits) { lim = r.limits; }
+    if (r && (r.look || r.limits)) render();
+  });
+}
+
+function stepper(label, value, min, max, onChange, fmt) {
+  const row = el('div', 'row'); row.appendChild(el('label', null, label));
+  const s = el('div', 'stepper'); const dec = el('button', null, '‹'), inc = el('button', null, '›');
+  const span = el('span', null, fmt ? fmt(value) : `${value} / ${Math.max(0, max)}`);
+  const go = d => { let v = value + d; if (v < min) v = max; if (v > max) v = min; onChange(v); };
+  dec.onclick = () => go(-1); inc.onclick = () => go(1);
+  s.append(dec, span, inc); row.appendChild(s); return row;
+}
+function slider(label, value, min, max, step, onChange) {
+  const row = el('div', 'row'); row.appendChild(el('label', null, label));
+  const r = el('input'); r.type = 'range'; r.min = min; r.max = max; r.step = step; r.value = value;
+  const v = el('span', 'val', Number(value).toFixed(2));
+  r.oninput = () => { v.textContent = Number(r.value).toFixed(2); onChange(Number(r.value)); };
+  row.append(r, v); return row;
+}
+function swatches(colors, value, onChange) {
+  const w = el('div', 'sw');
+  colors.forEach((c, i) => { const b = el('button', i === value ? 'on' : ''); b.style.background = c; b.onclick = () => onChange(i); w.appendChild(b); });
+  return w;
+}
+function group(title, ...children) { const g = el('div', 'group'); g.appendChild(el('h3', null, title)); children.forEach(c => g.appendChild(c)); return g; }
+function card(...children) { const c = el('div', 'card'); children.forEach(x => c.appendChild(x)); return c; }
+
+function overlayCard(id, name, colorType) {
+  const o = look.overlays[id] || { idx: -1, op: 1, color: 0 };
+  const max = (lim.overlays[id] || 1) - 1;
+  const parts = [
+    stepper(name, o.idx, -1, max, v => { o.idx = v; look.overlays[id] = o; send('overlay', id, 'idx', v); render(); }, v => v < 0 ? 'nincs' : `${v + 1} / ${max + 1}`),
+    slider('Erősség', o.op, 0, 1, 0.05, v => { o.op = v; send('overlay', id, 'op', v); }),
+  ];
+  if (colorType) parts.push(swatches(colorType === 1 ? lim.hairColors : lim.makeupColors, o.color, v => { o.color = v; send('overlay', id, 'color', v); render(); }));
+  return card(...parts);
+}
+
+function render() {
+  tabsEl.innerHTML = '';
+  TABS.forEach((t, i) => { const b = el('button', i === tab ? 'on' : '', t); b.onclick = () => { tab = i; render(); content.scrollTop = 0; }; tabsEl.appendChild(b); });
+  content.innerHTML = '';
+  if (tab === 0) {
+    if (first) content.appendChild(el('div', 'welcome', 'Üdv! Készítsd el a karakteredet. A végén nyomd meg a Mentés gombot.'));
+    const sex = el('div', 'chips');
+    [['Férfi', 0], ['Nő', 1]].forEach(([n, v]) => { const b = el('button', (look.model === 'mp_f_freemode_01') === (v === 1) ? 'on' : '', n); b.onclick = () => send('model', '', '', v); sex.appendChild(b); });
+    content.appendChild(group('Nem', sex));
+    content.appendChild(group('Szülők',
+      stepper('Anya arca', look.head.mother, 0, 45, v => { look.head.mother = v; send('head', '', 'mother', v); render(); }, v => `${v + 1} / 46`),
+      stepper('Apa arca', look.head.father, 0, 45, v => { look.head.father = v; send('head', '', 'father', v); render(); }, v => `${v + 1} / 46`),
+      slider('Hasonlóság (anya ↔ apa)', look.head.shape, 0, 1, 0.05, v => { look.head.shape = v; send('head', '', 'shape', v); }),
+      slider('Bőrszín (anya ↔ apa)', look.head.skin, 0, 1, 0.05, v => { look.head.skin = v; send('head', '', 'skin', v); })));
+    content.appendChild(group('Szem', stepper('Szemszín', look.eye, 0, 31, v => { look.eye = v; send('eye', '', '', v); render(); }, v => `${v + 1} / 32`)));
+  } else if (tab === 1) {
+    content.appendChild(group('Arcvonások', ...FEATURES.map((n, i) => slider(n, look.features[i] || 0, -1, 1, 0.05, v => { look.features[i] = v; send('feature', i + 1, '', v); }))));
+  } else if (tab === 2) {
+    content.appendChild(group('Frizura', card(
+      stepper('Frizura', look.hair.style, 0, Math.max(0, lim.hairStyles - 1), v => { look.hair.style = v; send('hair', '', 'style', v); render(); }, v => `${v + 1} / ${lim.hairStyles}`))));
+    content.appendChild(group('Hajszín', swatches(lim.hairColors, look.hair.color, v => { look.hair.color = v; send('hair', '', 'color', v); render(); })));
+    content.appendChild(group('Melír', swatches(lim.hairColors, look.hair.highlight, v => { look.hair.highlight = v; send('hair', '', 'highlight', v); render(); })));
+    content.appendChild(group('Szőrzet', ...OVERLAY_HAIR.map(([id, n]) => overlayCard(String(id), n, 1))));
+  } else if (tab === 3) {
+    content.appendChild(group('Smink és bőr', ...OVERLAY_MAKE.map(([id, n, c]) => overlayCard(String(id), n, c))));
+  } else if (tab === 4) {
+    content.appendChild(group('Ruhák', ...COMPS.map(([id, n]) => {
+      const k = String(id), v = look.comps[k] || [0, 0], L = lim.comps[k] || { max: 1, tex: 1 };
+      return card(
+        stepper(n, v[0], 0, Math.max(0, L.max - 1), x => { look.comps[k] = [x, 0]; send('comp', k, 'd', x); render(); }, x => `${x + 1} / ${L.max}`),
+        stepper('Szín / minta', v[1], 0, Math.max(0, L.tex - 1), x => { v[1] = x; look.comps[k] = v; send('comp', k, 't', x); render(); }, x => `${x + 1} / ${L.tex}`));
+    })));
+  } else if (tab === 5) {
+    content.appendChild(group('Kiegészítők', ...PROPS.map(([id, n]) => {
+      const k = String(id), v = look.props[k] || [-1, 0], L = lim.props[k] || { max: 1, tex: 1 };
+      const parts = [stepper(n, v[0], -1, Math.max(0, L.max - 1), x => { look.props[k] = [x, 0]; send('prop', k, 'd', x); render(); }, x => x < 0 ? 'nincs' : `${x + 1} / ${L.max}`)];
+      if (v[0] >= 0) parts.push(stepper('Szín / minta', v[1], 0, Math.max(0, L.tex - 1), x => { v[1] = x; look.props[k] = v; send('prop', k, 't', x); render(); }, x => `${x + 1} / ${L.tex}`));
+      return card(...parts);
+    })));
+  }
+}
+
+const camEl = document.getElementById('camera');
+[['face', 'Arc'], ['body', 'Felsőtest'], ['full', 'Egész alak']].forEach(([m, n], i) => {
+  const b = el('button', i === 1 ? 'on' : '', n);
+  b.onclick = () => { camEl.querySelectorAll('button').forEach(x => x.classList.remove('on')); b.classList.add('on'); post('cam', { mode: m }); };
+  camEl.appendChild(b);
+});
+
+window.addEventListener('message', e => {
+  const d = e.data || {};
+  if (d.action === 'open') { look = d.look; lim = d.limits; first = !!d.first; tab = 0; app.hidden = false; render(); }
+  else if (d.action === 'close') { app.hidden = true; }
+});
+document.getElementById('save').onclick = () => post('save');
+document.getElementById('cancel').onclick = () => post('cancel');
+window.addEventListener('keydown', e => { if (e.key === 'Escape' && !app.hidden) post('cancel'); });
+
+const drag = document.getElementById('drag');
+let dragging = false, lastX = 0, pending = 0, timer = null;
+drag.addEventListener('mousedown', e => { dragging = true; lastX = e.clientX; });
+window.addEventListener('mouseup', () => { dragging = false; });
+window.addEventListener('mousemove', e => {
+  if (!dragging) return;
+  pending += e.clientX - lastX; lastX = e.clientX;
+  if (!timer) timer = setTimeout(() => { post('rotate', { dx: pending }); pending = 0; timer = null; }, 30);
+});
+</script>
+</body>
+</html>
