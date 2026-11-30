@@ -283,3 +283,11 @@ RegisterCommand('kontmozgat', function(src, args)
     sendLocs(-1)
     adminReply(src, ('%d. konténer áthelyezve a(z) %d. helyre. Odamész: /konttp %d'):format(i, h, i))
 end, true)
+
+-- antilag durranás továbbítása a közelben lévőknek
+RegisterNetEvent('hp:antilag:pop', function(x, y, z)
+    local src = source
+    x, y, z = tonumber(x), tonumber(y), tonumber(z)
+    if not x or not y or not z then return end
+    TriggerClientEvent('hp:antilag:pop', -1, src, x, y, z)
+end)

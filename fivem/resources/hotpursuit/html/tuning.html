@@ -145,8 +145,34 @@
     }
   }
 
+  // ───── antilag durranás (szintetizált hang, nem kell hozzá fájl) ─────
+  let actx = null;
+  function popSound(volume) {
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      if (actx.state === 'suspended') actx.resume();
+      const t = actx.currentTime, v = Math.max(0, Math.min(1, volume || 1));
+      const master = actx.createGain(); master.gain.value = 0.9 * v; master.connect(actx.destination);
+      // éles csattanás: zajlöket
+      const len = Math.floor(actx.sampleRate * 0.14);
+      const buf = actx.createBuffer(1, len, actx.sampleRate), data = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3);
+      const noise = actx.createBufferSource(); noise.buffer = buf;
+      const bp = actx.createBiquadFilter(); bp.type = 'lowpass'; bp.frequency.value = 1400 + Math.random() * 900;
+      const ng = actx.createGain(); ng.gain.setValueAtTime(1.6, t); ng.gain.exponentialRampToValueAtTime(0.001, t + 0.13);
+      noise.connect(bp).connect(ng).connect(master); noise.start(t);
+      // mély dörrenés
+      const osc = actx.createOscillator(); osc.type = 'sine';
+      const f0 = 70 + Math.random() * 30;
+      osc.frequency.setValueAtTime(f0 * 2.2, t); osc.frequency.exponentialRampToValueAtTime(f0, t + 0.08);
+      const og = actx.createGain(); og.gain.setValueAtTime(1.4, t); og.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
+      osc.connect(og).connect(master); osc.start(t); osc.stop(t + 0.18);
+    } catch (err) {}
+  }
+
   window.addEventListener('message', (e) => {
     const d = e.data || {};
+    if (d.action === 'pop') { popSound(d.volume); return; }
     if (d.action === 'open') {
       cats = d.cats || []; catIdx = 0;
       document.getElementById('title').textContent = d.title || 'Autó';

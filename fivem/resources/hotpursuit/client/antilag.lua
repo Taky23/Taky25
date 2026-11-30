@@ -13,6 +13,19 @@ RegisterCommand('antilag', function()
 end, false)
 
 local fx = StartNetworkedParticleFxNonLoopedOnEntityBone or StartParticleFxNonLoopedOnEntityBone
+peakRpm = 0.0
+
+-- hangos durranás (a játék UI-ja generálja); volume 0..1
+local function bang(volume)
+    SendNUIMessage({ action = 'pop', volume = volume })
+end
+
+-- más játékos autójának durranása: a távolsággal halkul
+RegisterNetEvent('hp:antilag:pop', function(src, x, y, z)
+    if src == GetPlayerServerId(PlayerId()) then return end
+    local d = #(GetEntityCoords(PlayerPedId()) - vector3(x, y, z))
+    if d < 80.0 then bang(math.max(0.05, 1.0 - d / 80.0)) end
+end)
 
 local function pop(veh)
     for _, b in ipairs(EXHAUSTS) do
@@ -27,6 +40,7 @@ end
 CreateThread(function()
     RequestNamedPtfxAsset('core')
     local lastVeh, wasOnGas, burst, nextPop = 0, false, 0, 0
+    peakRpm = 0.0
     while true do
         local ped = PlayerPedId()
         local veh = GetVehiclePedIsIn(ped, false)
@@ -39,15 +53,20 @@ CreateThread(function()
                 local now = GetGameTimer()
                 local onGas = IsControlPressed(0, 71)
                 local rpm = GetVehicleCurrentRpm(veh)
+                if onGas then peakRpm = math.max(peakRpm, rpm) end
                 -- gázelvétel magas fordulaton: indul egy sorozat
-                if wasOnGas and not onGas and rpm > 0.65 and GetEntitySpeed(veh) > 5.0 then
+                if wasOnGas and not onGas and (rpm > 0.65 or peakRpm > 0.75) then
                     burst = math.random(3, 7)
                     nextPop = now
                 end
                 wasOnGas = onGas
+                if onGas == false and burst == 0 then peakRpm = 0.0 end
                 if burst > 0 and now >= nextPop then
                     if not HasNamedPtfxAssetLoaded('core') then RequestNamedPtfxAsset('core') end
                     pop(veh)
+                    bang(1.0)
+                    local c = GetEntityCoords(veh)
+                    TriggerServerEvent('hp:antilag:pop', c.x, c.y, c.z)
                     burst = burst - 1
                     nextPop = now + math.random(60, 180)
                 end
