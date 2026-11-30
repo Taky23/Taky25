@@ -188,7 +188,7 @@ Config.RacerCars = {
       tune = { fDriveBiasFront = 0.0, fInitialDriveMaxFlatVel = 196.0, fTractionCurveMax = 3.1, topSpeedKmh = 315.0 } },
     { label = 'Nissan GT-R R35 Stage 2',  model = 'gtr',        fallback = 'elegy2',   class = 'sport',
       tune = { fInitialDriveForce = 0.471, fDriveBiasFront = 0.45, fTractionCurveMax = 3.05, fLowSpeedTractionLossMult = 0.35 } },
-    { label = 'Audi RS Q3 Mansory',       model = 'rsq3',       fallback = 'rocoto',   class = 'suv' },
+    { label = 'Audi RS Q3 Mansory',       model = 'mansoryrsq3',       fallback = 'rocoto',   class = 'suv' },
     { label = 'Toyota Supra Mk5',         model = 'a90',        fallback = 'jester4',  class = 'sport',
       tune = { fDriveBiasFront = 0.0, fLowSpeedTractionLossMult = 0.6 } },
     { label = 'Toyota Supra Mk4',         model = 'supra',      fallback = 'jester3',  class = 'sport',
