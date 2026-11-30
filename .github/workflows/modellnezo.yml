@@ -1,0 +1,54 @@
+name: 3D Néző APK build
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "modellnezo/**"
+      - ".github/workflows/modellnezo.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: modellnezo
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+
+      - name: three.js letöltése
+        run: bash get-three.sh
+
+      - name: APK fordítása
+        run: gradle assembleDebug --no-daemon --stacktrace
+
+      - name: APK átnevezése
+        run: cp app/build/outputs/apk/debug/app-debug.apk 3DNezo.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: 3DNezo-apk
+          path: modellnezo/3DNezo.apk
+
+      - name: Letölthető kiadás frissítése
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete 3d-nezo --yes --cleanup-tag || true
+          gh release create 3d-nezo 3DNezo.apk \
+            --title "3D Néző (Android)" \
+            --notes "3D modell néző: GLB, GLTF, FBX, OBJ, STL, DAE, 3DS, PLY, 3MF, USDZ, VRML, AMF, LWO, VOX, KMZ, VTK, G-code, XYZ, PCD, ZIP. Töltsd le a 3DNezo.apk fájlt. Build: ${GITHUB_SHA::7}" \
+            --latest=false

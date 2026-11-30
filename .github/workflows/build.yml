@@ -11,6 +11,8 @@ on:
       - ".github/workflows/fivem.yml"
       - "kepjavito/**"
       - ".github/workflows/kepjavito.yml"
+      - "modellnezo/**"
+      - ".github/workflows/modellnezo.yml"
   workflow_dispatch:
 
 permissions:
