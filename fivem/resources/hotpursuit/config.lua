@@ -51,10 +51,26 @@ Config.ShowTuningMarker = false   -- false = a tuning-telep jelölője nem láts
 --   spawn            = hova álljon ki a lehívott autó (ott is /koord, autóban ülve)
 -- Új garázs: másold le az egész { ... }, sort, és írd át a számokat.
 Config.Garages = {
-    { name = 'Legion Square garázs', ped = 's_m_y_valet_01',
-      x = 215.1, y = -791.4, z = 30.6, heading = 160.0,
-      spawn = { x = 229.7, y = -800.1, z = 30.6, heading = 157.0 } },
+    { name = 'Legion Square garázs', ped = 's_m_y_valet_01', x = 216.1, y = -808.8, z = 30.7, heading = 127.1,
+      spawn = { x = 225.7, y = -807.3, z = 30.6, heading = 283.2 } },
+    { name = 'Grove Street garázs', ped = 's_m_y_valet_01', x = -213.7, y = -1690.0, z = 34.0, heading = 175.6,
+      spawn = { x = -222.2, y = -1700.3, z = 34.1, heading = 75.5 } },
+    { name = 'Vinewood garázs', ped = 's_m_y_valet_01', x = 362.4, y = 295.1, z = 103.5, heading = 250.4,
+      spawn = { x = 375.9, y = 287.7, z = 103.2, heading = 80.8 } },
+    { name = 'Sandy Shores garázs', ped = 's_m_y_valet_01', x = 1893.4, y = 3712.0, z = 32.8, heading = 89.6,
+      spawn = { x = 1886.2, y = 3711.5, z = 32.9, heading = 194.3 } },
+    { name = 'Paleto Bay garázs', ped = 's_m_y_valet_01', x = 106.9, y = 6613.9, z = 32.0, heading = 228.0,
+      spawn = { x = 115.7, y = 6606.1, z = 31.9, heading = 231.2 } },
+    { name = 'Paleto erdő garázs', ped = 's_m_y_valet_01', x = -769.6, y = 5594.0, z = 33.5, heading = 168.5,
+      spawn = { x = -773.6, y = 5579.7, z = 33.5, heading = 163.1 } },
+    { name = 'Banham Canyon garázs', ped = 's_m_y_valet_01', x = -3020.9, y = 89.3, z = 11.6, heading = 319.1,
+      spawn = { x = -3019.4, y = 95.5, z = 11.6, heading = 359.7 } },
+    { name = 'Pacific Bluffs garázs', ped = 's_m_y_valet_01', x = -2032.1, y = -463.7, z = 11.4, heading = 48.7,
+      spawn = { x = -2042.0, y = -462.5, z = 11.3, heading = 259.0 } },
+    { name = 'Vespucci garázs', ped = 's_m_y_valet_01', x = -695.8, y = -1100.0, z = 14.5, heading = 210.2,
+      spawn = { x = -692.2, y = -1107.8, z = 14.5, heading = 204.3 } },
 }
+
 
 -- Traffipaxok: a leggyorsabb áthaladás rekordként mentődik (a játék a legközelebbi útra igazítja)
 -- Saját traffipax: /koord paranccsal kiolvasott hely, név megadásával.
