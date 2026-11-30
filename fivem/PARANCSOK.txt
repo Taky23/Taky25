@@ -1,0 +1,73 @@
+HOT PURSUIT – PARANCSOK
+=======================
+A játékban: T, majd írd be a parancsot.
+
+ÜLDÖZÉS
+-------
+/uldozes (vagy /start)    Üldözés (kör) indítása
+/stop                     A futó kör vagy verseny leállítása
+/versenyzo                Versenyző csapat
+/rendor                   Rendőr csapat
+/pont                     Pontállás (aktuális)
+
+AUTÓK
+-----
+/autok                    A csapatod autóinak listája
+/auto <szám>              Autó választása a következő körre
+/teszt <szám>             Autó kipróbálása (körön kívül)
+/garazs                   Garázs: autó lehívása melléd
+/car <modell>             Bármilyen GTA-s autó lehívása (pl. /car adder),
+                          a konténeres autók kivételével
+/dv                       Autó törlése
+/fix                      Autó javítása
+/flip                     Felborult autó visszafordítása
+
+VERSENY
+-------
+/palyak                   Pályák listája és rekordidők
+/verseny <név>            Verseny indítása
+/palya uj <név>           Új pálya rögzítése
+/palya cp                 Checkpoint lerakása (az utolsó a cél)
+/palya visszavon          Utolsó checkpoint törlése
+/palya mentes             Pálya mentése
+/palya megse              Pályaépítés elvetése
+/kiszall                  Kiszállás a versenyből
+/palyatorles <név>        Pálya törlése
+
+REKORDOK
+--------
+/toplista                 Örök ranglista
+/traffipax                Traffipax-rekordok
+
+EGYÉB
+-----
+U (nyomva tartva)         ID-k a fejek fölött + a fent lévők listája
+/id                       ID-k a chatben
+/karakter                 Karakterkészítő
+/idojaras <típus>         Időjárás: nap, tiszta, felhos, borus, kod, eso, vihar, ho
+/tpm                      Teleport a térképen kijelölt pontra
+/heal                     Gyógyulás
+/koord                    A helyed koordinátája
+/hp                       Súgó a játékban
+
+ADMIN (csak az adminoknak)
+--------------------------
+/autoad <autó> <ID>             Konténeres autó adása
+/autoelvetel <autó> [ID]        Konténeres autó elvétele (ID nélkül mindenkitől)
+/kont                           A konténerek helye, és mikor váltanak
+/konttp <1-5>                   Teleport egy konténerhez
+/kontmozgat <1-5> <hely 1-5>    Konténer áthelyezése
+/tx                             txAdmin menü
+
+Konténeres autók kulcsai: rampbuggy, zentorno, voltic2, vigilante, ruiner2
+
+GOMBOK
+------
+E       Garázsos, tuning-telep, konténer feltörése
+SPACE   Konténer-feltörés minijáték (a zöld mezőnél)
+U       ID-k (a FiveM beállításaiban átállítható)
+
+MEGJEGYZÉS
+----------
+A /dv, /fix, /flip, /tpm, /heal, /car, /teszt, /garazs és /karakter
+kör vagy verseny közben le van tiltva.
