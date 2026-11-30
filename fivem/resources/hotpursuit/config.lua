@@ -239,7 +239,8 @@ Config.ContainerCars = {
                  vecCentreOfMassOffset = { 0.0, 0.0, -0.45 }, fAntiRollBarForce = 2.2,
                  fRollCentreHeightFront = 0.5, fRollCentreHeightRear = 0.5,
                  fSuspensionForce = 3.2, fSuspensionCompDamp = 1.6, fSuspensionReboundDamp = 2.8,
-                 fTractionCurveMax = 3.1, fTractionCurveMin = 2.9, fTractionCurveLateral = 23.0, fSteeringLock = 37.0 },
+                 fTractionCurveMax = 3.1, fTractionCurveMin = 2.9, fTractionCurveLateral = 23.0, fSteeringLock = 34.0,
+                 fBrakeForce = 1.9 },
         stabilizer = true },   -- nagy sebességnél leszorítás + billenésgátló (client/stabilizer.lua)
     voltic2   = { label = 'Rocket Voltic', model = 'voltic2',   class = 'sport',
         tune = { fInitialDriveForce = 0.46, topSpeedKmh = 270.0, fDriveBiasFront = 0.0 } },
