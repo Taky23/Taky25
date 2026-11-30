@@ -5,6 +5,7 @@ local look, saved = nil, nil
 local isOpen = false
 local cam = nil
 local camMode = 'body'
+local zoom = 1.0
 local onDone = nil
 
 local MALE, FEMALE = 'mp_m_freemode_01', 'mp_f_freemode_01'
@@ -122,7 +123,7 @@ local function updateCam()
     if not cam then return end
     local ped = PlayerPedId()
     local c = CAMS[camMode] or CAMS.body
-    local p = GetOffsetFromEntityInWorldCoords(ped, c.off.x, c.off.y, c.off.z)
+    local p = GetOffsetFromEntityInWorldCoords(ped, c.off.x, c.off.y * zoom, c.off.z)
     local t = GetOffsetFromEntityInWorldCoords(ped, c.look.x, c.look.y, c.look.z)
     SetCamCoord(cam, p.x, p.y, p.z)
     PointCamAtCoord(cam, t.x, t.y, t.z)
@@ -164,6 +165,7 @@ local function open(cb)
     FreezeEntityPosition(ped, true)
     ClearPedTasksImmediately(ped)
     camMode = 'body'
+    zoom = 1.0
     cam = CreateCam('DEFAULT_SCRIPTED_CAMERA', true)
     updateCam()
     RenderScriptCams(true, true, 500, true, true)
@@ -207,8 +209,15 @@ RegisterNUICallback('set', function(d, cb)
     cb(reply)
 end)
 
+RegisterNUICallback('zoom', function(d, cb)
+    zoom = math.max(0.35, math.min(1.8, zoom + (tonumber(d.delta) or 0) * 0.08))
+    updateCam()
+    cb({})
+end)
+
 RegisterNUICallback('cam', function(d, cb)
     camMode = d.mode or 'body'
+    zoom = 1.0
     updateCam()
     cb({})
 end)

@@ -31,6 +31,9 @@
   .chips { display: flex; gap: 6px; }
   .chips button { flex: 1; padding: 10px; border-radius: 10px; border: 1px solid var(--line); background: rgba(255,255,255,.04); color: var(--ink); font: 700 14px inherit; cursor: pointer; }
   .chips button.on { background: var(--accent); border-color: var(--accent); color: #041018; }
+  .chips.wrap { flex-wrap: wrap; margin: 8px 0; }
+  .chips.wrap button { flex: 0 0 auto; min-width: 42px; padding: 7px 10px; font-size: 13px; }
+  .tip { font-size: 12px; color: var(--dim); line-height: 1.4; }
   .sw { display: grid; grid-template-columns: repeat(11, 1fr); gap: 6px; max-height: 150px; overflow-y: auto; padding-right: 4px; margin-bottom: 6px; }
   .sw button { aspect-ratio: 1; border-radius: 50%; border: 2px solid rgba(255,255,255,.12); cursor: pointer; }
   .sw button.on { border-color: #fff; box-shadow: 0 0 0 2px var(--accent); }
@@ -56,7 +59,7 @@
     <footer><button id="cancel">Mégse</button><button class="save" id="save">Mentés</button></footer>
   </div>
   <div class="camera" id="camera"></div>
-  <div class="hint"><b>Egér húzása</b>: forgatás &nbsp;·&nbsp; <b>Esc</b>: kilépés mentés nélkül</div>
+  <div class="hint"><b>Egér húzása</b>: forgatás &nbsp;·&nbsp; <b>Görgő</b>: nagyítás &nbsp;·&nbsp; <b>Esc</b>: kilépés mentés nélkül</div>
 </div>
 <script>
 const RES = (typeof GetParentResourceName === 'function') ? GetParentResourceName() : 'hp_karakter';
@@ -64,7 +67,8 @@ const post = (n, d) => fetch(`https://${RES}/${n}`, { method: 'POST', headers: {
 const FEATURES = ['Orr szélessége','Orr magassága','Orr hossza','Orrnyereg','Orrhegy','Orr ferdesége','Szemöldök magassága','Szemöldök mélysége','Arccsont magassága','Arccsont szélessége','Arc teltsége','Szem nyitottsága','Ajak vastagsága','Állkapocs szélessége','Állkapocs hossza','Áll magassága','Áll hossza','Áll szélessége','Állgödör','Nyak vastagsága'];
 const OVERLAY_HAIR = [[1,'Szakáll'],[2,'Szemöldök'],[10,'Mellszőrzet']];
 const OVERLAY_MAKE = [[4,'Smink',0],[5,'Pirosító',2],[8,'Rúzs',2],[3,'Öregedés',0],[9,'Szeplők',0],[0,'Bőrhibák',0],[6,'Arcbőr',0]];
-const COMPS = [[11,'Felső'],[8,'Póló / alsó'],[3,'Karok / kesztyű'],[4,'Nadrág'],[6,'Cipő'],[9,'Mellény'],[7,'Nyaklánc / kiegészítő'],[5,'Táska'],[1,'Maszk']];
+const COMPS = [[8,'Póló / alsó'],[4,'Nadrág'],[6,'Cipő'],[9,'Mellény'],[7,'Nyaklánc / kiegészítő'],[5,'Táska'],[1,'Maszk']];
+const ARMS_QUICK = { m: [0,1,2,4,5,6,8,11,12,14,15], f: [0,1,2,3,4,5,6,7,9,11,12,14,15] };
 const PROPS = [[0,'Sapka'],[1,'Szemüveg'],[2,'Fülbevaló'],[6,'Óra'],[7,'Karkötő']];
 const TABS = ['Alap','Arc','Haj','Smink és bőr','Ruhák','Kiegészítők'];
 let look = null, lim = null, tab = 0, first = false;
@@ -139,7 +143,28 @@ function render() {
   } else if (tab === 3) {
     content.appendChild(group('Smink és bőr', ...OVERLAY_MAKE.map(([id, n, c]) => overlayCard(String(id), n, c))));
   } else if (tab === 4) {
-    content.appendChild(group('Ruhák', ...COMPS.map(([id, n]) => {
+    const compCard = (k, n) => {
+      const v = look.comps[k] || [0, 0], L = lim.comps[k] || { max: 1, tex: 1 };
+      return card(
+        stepper(n, v[0], 0, Math.max(0, L.max - 1), x => { look.comps[k] = [x, 0]; send('comp', k, 'd', x); render(); }, x => `${x + 1} / ${L.max}`),
+        stepper('Szín / minta', v[1], 0, Math.max(0, L.tex - 1), x => { v[1] = x; look.comps[k] = v; send('comp', k, 't', x); render(); }, x => `${x + 1} / ${L.tex}`));
+    };
+    // Felső + karok illesztése egy helyen
+    const arms = look.comps['3'] || [0, 0], LA = lim.comps['3'] || { max: 1, tex: 1 };
+    const quick = el('div', 'chips wrap');
+    (look.model === 'mp_f_freemode_01' ? ARMS_QUICK.f : ARMS_QUICK.m).filter(x => x < LA.max).forEach(x => {
+      const b = el('button', arms[0] === x ? 'on' : '', String(x + 1));
+      b.onclick = () => { look.comps['3'] = [x, 0]; send('comp', '3', 'd', x); render(); };
+      quick.appendChild(b);
+    });
+    content.appendChild(group('Felső és karok',
+      compCard('11', 'Felső'),
+      card(
+        el('div', 'tip', 'Ha a felső alól bőr vagy rés látszik ki a karnál, válts Karok értéket, amíg nem illeszkedik. Gyorsgombok:'),
+        quick,
+        stepper('Karok (pontos)', arms[0], 0, Math.max(0, LA.max - 1), x => { look.comps['3'] = [x, 0]; send('comp', '3', 'd', x); render(); }, x => `${x + 1} / ${LA.max}`),
+        stepper('Kesztyű / bőr minta', arms[1], 0, Math.max(0, LA.tex - 1), x => { arms[1] = x; look.comps['3'] = arms; send('comp', '3', 't', x); render(); }, x => `${x + 1} / ${LA.tex}`))));
+    content.appendChild(group('Többi ruha', ...COMPS.map(([id, n]) => {
       const k = String(id), v = look.comps[k] || [0, 0], L = lim.comps[k] || { max: 1, tex: 1 };
       return card(
         stepper(n, v[0], 0, Math.max(0, L.max - 1), x => { look.comps[k] = [x, 0]; send('comp', k, 'd', x); render(); }, x => `${x + 1} / ${L.max}`),
@@ -172,6 +197,7 @@ document.getElementById('cancel').onclick = () => post('cancel');
 window.addEventListener('keydown', e => { if (e.key === 'Escape' && !app.hidden) post('cancel'); });
 
 const drag = document.getElementById('drag');
+drag.addEventListener('wheel', e => { e.preventDefault(); post('zoom', { delta: e.deltaY > 0 ? 1 : -1 }); }, { passive: false });
 let dragging = false, lastX = 0, pending = 0, timer = null;
 drag.addEventListener('mousedown', e => { dragging = true; lastX = e.clientX; });
 window.addEventListener('mouseup', () => { dragging = false; });
