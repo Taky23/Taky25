@@ -46,7 +46,10 @@ Config.TuningShops = {
 
 Config.ShowTuningMarker = false   -- false = a tuning-telep jelölője nem látszik (csak a felirat)
 
--- Garázsos NPC-k (Alt / ox_target, vagy E). spawn = ide kerül a lehívott autó
+-- Garázsos NPC-k (E gomb, vagy Alt, ha fent van az ox_target)
+--   x, y, z, heading = hol álljon a garázsos (a /koord paranccsal kiolvasható)
+--   spawn            = hova álljon ki a lehívott autó (ott is /koord, autóban ülve)
+-- Új garázs: másold le az egész { ... }, sort, és írd át a számokat.
 Config.Garages = {
     { name = 'Legion Square garázs', ped = 's_m_y_valet_01',
       x = 215.1, y = -791.4, z = 30.6, heading = 160.0,

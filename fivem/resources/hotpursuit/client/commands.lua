@@ -140,3 +140,21 @@ AddEventHandler('onClientResourceStart', function(res)
     TriggerEvent('chat:addSuggestion', '/tpm', 'Teleport a térképen kijelölt pontra')
     TriggerEvent('chat:addSuggestion', '/heal', 'Gyógyulás')
 end)
+
+-- /koord – kiírja, hol állsz (garázsosok, tuning-telepek helyének megadásához)
+RegisterCommand('koord', function()
+    local ped = PlayerPedId()
+    local ent = GetVehiclePedIsIn(ped, false)
+    if ent == 0 then ent = ped end
+    local c = GetEntityCoords(ent)
+    local h = GetEntityHeading(ent)
+    local line = ('x = %.1f, y = %.1f, z = %.1f, heading = %.1f'):format(c.x, c.y, c.z, h)
+    TriggerEvent('chat:addMessage', { color = { 120, 220, 255 }, args = { 'Koordináta', line } })
+    print('[koord] ' .. line)
+    Notify('Koordináta kiírva a chatbe és az F8 konzolba.')
+end, false)
+
+AddEventHandler('onClientResourceStart', function(res)
+    if res ~= GetCurrentResourceName() then return end
+    TriggerEvent('chat:addSuggestion', '/koord', 'Kiírja, hol állsz (x, y, z, irány)')
+end)
