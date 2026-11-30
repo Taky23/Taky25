@@ -246,7 +246,16 @@ Config.ContainerProp     = 'prop_container_03a'
 --   car   = melyik autó van benne (a fenti listából: rampbuggy, zentorno, voltic2, vigilante, ruiner2)
 --   x, y, z, heading = a konténer helye;  spawn = hova áll ki az autó feltörés után
 Config.Containers = {
-    -- { car = 'zentorno', x = 0.0, y = 0.0, z = 0.0, heading = 0.0, spawn = { x = 0.0, y = 0.0, z = 0.0, heading = 0.0 } },
+    { car = 'rampbuggy', x = 2875.0,  y = 1523.1,  z = 24.0,  heading = 74.6,
+      spawn = { x = 2853.4,  y = 1523.6,  z = 24.0,  heading = 77.6 } },
+    { car = 'zentorno',  x = -972.0,  y = -1493.9, z = 5.0,   heading = 309.2,
+      spawn = { x = -972.1,  y = -1481.1, z = 5.0,   heading = 16.6 } },
+    { car = 'voltic2',   x = 1145.5,  y = -2981.6, z = 5.9,   heading = 268.9,
+      spawn = { x = 1167.6,  y = -2973.6, z = 5.9,   heading = 292.3 } },
+    { car = 'vigilante', x = -1145.0, y = 802.0,   z = 167.4, heading = 323.1,
+      spawn = { x = -1121.2, y = 789.4,   z = 163.2, heading = 212.9 } },
+    { car = 'ruiner2',   x = 1291.1,  y = 298.4,   z = 81.7,  heading = 149.8,
+      spawn = { x = 1275.3,  y = 292.2,   z = 81.7,  heading = 60.0 } },
 }
 
 Config.CopCars = {

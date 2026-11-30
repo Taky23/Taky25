@@ -162,6 +162,15 @@ A szerver a **fivem-appearance** nevű ingyenes, nyílt forráskódú karakterk�
 3. Pontok: 1. hely 100, 2. hely 60, 3. hely 40, célba érés +20 (az örök ranglistába is).
 4. Egyéb: `/palyak` (lista és rekordidők), `/kiszall` (kiszállás), `/palyatorles <név>`, `/stop` (leállítás).
 
+## 5/C3. Konténeres (exkluzív) autók
+
+5 konténer a térképen (sárga ikon): **Ramp Buggy, Zentorno, Rocket Voltic, Vigilante, Ruiner 2000**.
+- Gyalog odamész → **E** → hegesztés + minijáték: 3× **SPACE**, amikor a jelölő a zöld mezőben van.
+- Siker esetén kiáll az autó, és bekerül a **garázsodba** („Saját konténeres autók”).
+- Játékosonként mindegyikből **egy**; feltörés után a konténer **15 percig zárva** (`Config.ContainerCooldown`).
+- Ezek az autók nem hívhatók le `/car`-ral, és nincsenek a közös listában. A járműfegyverek tiltva.
+- Helyek, autók: `config.lua` → `Config.Containers`, `Config.ContainerCars`.
+
 ## 5/D. Töltőképernyő
 
 A **`hp_loadscreen`** saját töltőképernyőt ad (Hot Pursuit felirat, villogó rendőrfény, tippek, töltőcsík), és **nem látszik rajta a modok listája**.
