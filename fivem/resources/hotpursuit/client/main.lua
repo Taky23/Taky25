@@ -252,7 +252,7 @@ function HP_InRound() return inRound end
 
 -- ───────────── garázs ─────────────
 
-local function garageItems(list, title)
+local function garageItems(list, title, spawnAt)
     local items = { { label = '— ' .. title .. ' —' } }
     for _, car in ipairs(list) do
         items[#items + 1] = {
@@ -266,9 +266,27 @@ local function garageItems(list, title)
                 if inRound then Notify('Kör közben nem lehet garázsból lehívni.') return end
                 CreateThread(function()
                     local ped = PlayerPedId()
-                    local c = GetOffsetFromEntityInWorldCoords(ped, 0.0, 4.0, 0.0)
-                    if spawnCar(car, c, GetEntityHeading(ped), 'GARAZS') then
-                        Notify(('Lehívva: %s. Tuning-telep a térképen (rózsaszín ikon).'):format(car.label))
+                    local pos, heading
+                    if spawnAt then
+                        pos = vector3(spawnAt.x, spawnAt.y, spawnAt.z)
+                        heading = spawnAt.heading
+                        if IsAnyVehicleNearPoint(pos.x, pos.y, pos.z, 3.0) then
+                            Notify('A kiállóhely foglalt, az autó melletted jelenik meg.')
+                            pos, heading = GetOffsetFromEntityInWorldCoords(ped, 0.0, 4.0, 0.0), GetEntityHeading(ped)
+                        end
+                    else
+                        pos, heading = GetOffsetFromEntityInWorldCoords(ped, 0.0, 4.0, 0.0), GetEntityHeading(ped)
+                    end
+                    local veh = spawnCar(car, pos, heading, 'GARAZS')
+                    if veh then
+                        if spawnAt then
+                            -- a játékos ne üljön bele automatikusan: sétáljon oda
+                            TaskLeaveVehicle(ped, veh, 16)
+                            SetVehicleEngineOn(veh, false, true, true)
+                            Notify(('Kiállítva: %s. Ott vár a parkolóban.'):format(car.label))
+                        else
+                            Notify(('Lehívva: %s.'):format(car.label))
+                        end
                     end
                 end)
             end,
@@ -277,12 +295,14 @@ local function garageItems(list, title)
     return items
 end
 
-RegisterCommand('garazs', function()
+function HP_OpenGarage(spawnAt)
     if inRound then Notify('Kör közben nem lehet a garázst használni.') return end
-    local items = garageItems(Config.RacerCars, 'Versenyautók')
-    for _, it in ipairs(garageItems(Config.CopCars, 'Rendőrautók')) do items[#items + 1] = it end
+    local items = garageItems(Config.RacerCars, 'Versenyautók', spawnAt)
+    for _, it in ipairs(garageItems(Config.CopCars, 'Rendőrautók', spawnAt)) do items[#items + 1] = it end
     MenuOpen('GARÁZS', items)
-end, false)
+end
+
+RegisterCommand('garazs', function() HP_OpenGarage(nil) end, false)
 
 -- ───────────── spawnolás ─────────────
 
@@ -675,9 +695,13 @@ end)
 CreateThread(function()
     if not Config.NoNPCs then return end
     while true do
-        local me = PlayerPedId()
-        local pos = GetEntityCoords(me)
-        ClearAreaOfPeds(pos.x, pos.y, pos.z, 300.0, 1)
+        for _, p in ipairs(GetGamePool('CPed')) do
+            if not IsPedAPlayer(p) and not (HP_ProtectedPeds and HP_ProtectedPeds[p])
+                and not IsPedInAnyVehicle(p, false) and NetworkHasControlOfEntity(p) then
+                SetEntityAsMissionEntity(p, true, true)
+                DeleteEntity(p)
+            end
+        end
         for _, veh in ipairs(GetGamePool('CVehicle')) do
             local driver = GetPedInVehicleSeat(veh, -1)
             if driver ~= 0 and not IsPedAPlayer(driver) and NetworkHasControlOfEntity(veh) then

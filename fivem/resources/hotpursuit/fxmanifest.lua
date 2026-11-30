@@ -17,6 +17,7 @@ client_scripts {
     'client/tuning.lua',
     'client/main.lua',
     'client/commands.lua',
+    'client/garage.lua',
 }
 
 server_scripts {

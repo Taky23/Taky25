@@ -292,8 +292,10 @@ CreateThread(function()
                 local d = #(p - vector3(s.x, s.y, s.z))
                 if d < 40.0 then
                     sleep = 0
-                    DrawMarker(1, s.x, s.y, s.z - 1.0, 0, 0, 0, 0, 0, 0, 6.0, 6.0, 0.6, 200, 30, 90, 120, false, false, 2, false, nil, nil, false)
-                    if d < 4.0 then
+                    if Config.ShowTuningMarker then
+                        DrawMarker(1, s.x, s.y, s.z - 1.0, 0, 0, 0, 0, 0, 0, 6.0, 6.0, 0.6, 200, 30, 90, 120, false, false, 2, false, nil, nil, false)
+                    end
+                    if d < 5.0 then
                         BeginTextCommandDisplayHelp('STRING')
                         AddTextComponentSubstringPlayerName(HuFix('~INPUT_CONTEXT~ Tuning'))
                         EndTextCommandDisplayHelp(0, false, true, -1)

@@ -44,6 +44,15 @@ Config.TuningShops = {
     { name = 'Harmony',              x = 1175.3,  y = 2640.0,  z = 37.8 },
 }
 
+Config.ShowTuningMarker = false   -- false = a tuning-telep jelölője nem látszik (csak a felirat)
+
+-- Garázsos NPC-k (Alt / ox_target, vagy E). spawn = ide kerül a lehívott autó
+Config.Garages = {
+    { name = 'Legion Square garázs', ped = 's_m_y_valet_01',
+      x = 215.1, y = -791.4, z = 30.6, heading = 160.0,
+      spawn = { x = 229.7, y = -800.1, z = 30.6, heading = 157.0 } },
+}
+
 -- Gyülekező hely a körök között (Legion Square)
 Config.Lobby = { x = 215.8, y = -810.1, z = 30.7, heading = 157.0 }
 Config.LobbyPed  = 'a_m_y_motox_01'

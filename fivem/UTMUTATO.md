@@ -118,14 +118,25 @@ A szerver a **fivem-appearance** nevű ingyenes, nyílt forráskódú karakterk�
 ## 5/C. Tuning-telep és garázs
 
 **Tuning (csak külső, a teljesítményhez nem nyúl):**
-- A térképen **rózsaszín autó ikon** jelzi a tuning-telepeket (LS Customs Burton, La Mesa, reptér, Benny's, Paleto Bay, Harmony).
+- A térképen **rózsaszín autó ikon** jelzi a tuning-telepeket (a földön nincs jelölő kör, beállsz, és megjelenik az „E: Tuning” felirat) (LS Customs Burton, La Mesa, reptér, Benny's, Paleto Bay, Harmony).
 - Állj be autóval a jelölőbe, és nyomd meg az **E** gombot.
 - Menü: **Fel/Le** választás, **Bal/Jobb** módosítás (élőben látod), **Enter** OK, **Backspace** kilépés mentés nélkül.
 - Fényezés (típus, fő és másodlagos szín), felnik (típus, minta, szín), spoiler, lökhárítók, küszöb, kipufogó, hűtőrács, motorháztető, sárvédő, tető, matrica, ablaksötétítés, neon (be/ki, szín), xenon (szín), rendszám.
 - **MENTÉS ÉS KILÉPÉS:** a tuning az autótípushoz mentődik a szerveren, és **mindig így kapod meg**: körben, `/teszt`-nél és a garázsból is.
 - Kör közben nem lehet tuningolni.
 
-**Garázs:** **T** → `/garazs` → válassz autót → lehívja a saját tuningoddal (körön kívül).
+**Garázs:** a Legion Square-i parkolóban áll egy **garázsos NPC** (kék ikon a térképen). Nézz rá **Alttal** (ox_target), és válaszd a **„Garázs: autó kikérése”** lehetőséget; ox_target nélkül állj mellé, és nyomd meg az **E** gombot. A kiválasztott autó a saját tuningoddal a parkolóban áll ki. Parancs is van rá: `/garazs` (melléd hívja).
+
+**Alt-os „harmadik szem” (ox_target) telepítése:**
+1. Töltsd le a legfrissebb kiadást (Releases → Assets → a `.zip`):
+   - **ox_lib:** github.com/overextended/ox_lib/releases → `ox_lib.zip`
+   - **ox_target:** github.com/overextended/ox_target/releases → `ox_target.zip`
+2. Bontsd ki mindkettőt, és a **`ox_lib`** és **`ox_target`** mappát másold a `resources` mappába (bennük közvetlenül `fxmanifest.lua` legyen).
+3. A `server.cfg`-ben a `hotpursuit` **elé**:
+   ```
+   ensure ox_lib
+   ensure ox_target
+   ```
 
 ## 6. Saját autók hozzáadása
 
