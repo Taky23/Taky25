@@ -280,10 +280,10 @@ Config.Containers = {
     } },
     { car = 'ruiner2', locations = {
         { x = 1291.1,  y = 298.4,   z = 81.7,  heading = 149.8, spawn = { x = 1275.3, y = 292.2, z = 81.7, heading = 60.0 } },
-        { x = -120.0,  y = 6200.0,  z = 31.2,  heading = 45.0 },    -- Paleto Bay, ipari terület
         { x = -450.0,  y = 6020.0,  z = 31.5,  heading = 315.0 },   -- Paleto Bay, seriff-iroda parkoló
-        { x = -570.0,  y = 5320.0,  z = 70.2,  heading = 340.0 },   -- Paleto erdő, fatelep
-        { x = 1100.0,  y = -480.0,  z = 64.0,  heading = 80.0 },    -- Mirror Park
+        { x = 1700.0,  y = 4800.0,  z = 41.9,  heading = 90.0 },    -- Grapeseed
+        { x = 1392.0,  y = 3600.0,  z = 34.9,  heading = 200.0 },   -- Sandy Shores, Liquor Ace parkoló
+        { x = 925.0,   y = 47.0,    z = 80.9,  heading = 150.0 },   -- Diamond Kaszinó, parkoló
     } },
 }
 
