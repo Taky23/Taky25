@@ -12,13 +12,14 @@ RegisterCommand('antilag', function()
     if veh ~= 0 then pcall(EnableVehicleExhaustPops, veh, enabled) end
 end, false)
 
+local fx = StartNetworkedParticleFxNonLoopedOnEntityBone or StartParticleFxNonLoopedOnEntityBone
+
 local function pop(veh)
-    UseParticleFxAssetNextCall('core')
     for _, b in ipairs(EXHAUSTS) do
         local idx = GetEntityBoneIndexByName(veh, b)
         if idx ~= -1 then
             UseParticleFxAssetNextCall('core')
-            StartNetworkedParticleFxNonLoopedOnEntityBone('veh_backfire', veh, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, idx, 1.2, false, false, false)
+            fx('veh_backfire', veh, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, idx, 1.2, false, false, false)
         end
     end
 end
