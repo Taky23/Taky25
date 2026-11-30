@@ -52,8 +52,15 @@ local function racerCenter()
     return vector3(sx / n, sy / n, sz / n)
 end
 
+function HP_PursuitRunning() return state == 'running' end
+function HP_GetRacerCar(src)
+    local p = getP(src)
+    return p.team == 'cop' and 1 or p.car
+end
+
 local function startRound()
     if state ~= 'lobby' then return false, 'Már megy egy kör. Leállítás: /stop' end
+    if HP_RaceRunning and HP_RaceRunning() then return false, 'Verseny megy. Leállítás: /stop' end
 
     local racerIds, copIds = {}, {}
     for _, id in ipairs(GetPlayers()) do
@@ -112,6 +119,7 @@ endRound = function(reason)
             local s = score(src)
             s.points = s.points + Config.RoundSeconds + Config.Points.Escape
             s.escapes = s.escapes + 1
+            HP_Award(src, Config.RoundSeconds + Config.Points.Escape, { escapes = 1, rounds = 1 })
         end
     end
     local winner = survivors > 0 and 'racers' or 'cops'
@@ -120,6 +128,7 @@ endRound = function(reason)
         for src in pairs(round.cops) do
             local s = score(src)
             s.points = s.points + Config.Points.CopWin
+            HP_Award(src, Config.Points.CopWin, { rounds = 1 })
         end
     end
 
@@ -170,12 +179,14 @@ RegisterNetEvent('hp:busted', function(copId, reason)
     local survived = math.max(0, os.time() - round.startedAt)
     local s = score(src)
     s.points = s.points + survived
+    HP_Award(src, survived, { rounds = 1 })
 
     copId = tonumber(copId)
     if reason == 'bust' and copId and round.cops[copId] then
         local cs = score(copId)
         cs.points = cs.points + Config.Points.Bust
         cs.busts = cs.busts + 1
+        HP_Award(copId, Config.Points.Bust, { busts = 1 })
         msg(-1, ('%s ELKAPTA: %s! (%d mp-et bírt)'):format(name(copId), name(src), survived))
     elseif reason == 'wrecked' then
         msg(-1, ('%s összetörte az autóját, kiesett. (%d mp)'):format(name(src), survived))
@@ -295,8 +306,10 @@ RegisterCommand('stop', function(src)
     if state == 'running' then
         nextRoundToken = nextRoundToken + 1
         endRound('stop')
+    elseif HP_StopRace and HP_StopRace() then
+        return
     elseif src ~= 0 then
-        msg(src, 'Nincs futó kör.')
+        msg(src, 'Nincs futó kör vagy verseny.')
     end
 end, false)
 
@@ -320,6 +333,8 @@ RegisterCommand('hp', function(src)
     msg(src, '/uldozes – üldözés (kör) indítása,  /stop – leállítás,  /pont – eredmények')
     msg(src, '/karakter – karakterkészítő,  /garazs – autók lehívása a saját tuningoddal')
     msg(src, '/idojaras nap | eso | ... – időjárás mindenkinél')
+    msg(src, '/toplista – örök ranglista,  /traffipax – traffipax-rekordok')
+    msg(src, '/palyak – pályák,  /verseny <név> – verseny,  /palya uj <név> – pályaépítés')
     msg(src, '/dv, /car <modell>, /fix, /flip, /tpm, /heal – körön kívül')
     msg(src, 'Tuning: állj be autóval egy tuning-telepre (rózsaszín ikon a térképen), majd E')
 end, false)

@@ -62,6 +62,11 @@ A versenyzőknek 5 percig kell túlélniük, a rendőröknek mindenkit el kell k
 | `/karakter` | Karakterkészítő (kör közben nem) |
 | `/garazs` | Autók lehívása a saját tuningoddal |
 | `/dv`, `/car <modell>`, `/fix`, `/flip`, `/tpm`, `/heal` | Alap parancsok (körön kívül): autó törlése, lehívása, javítása, visszafordítása, teleport a kijelölt pontra, gyógyulás |
+| `/toplista` | Örök ranglista |
+| `/traffipax` | Traffipax-rekordok |
+| `/palyak`, `/verseny <név>` | Pályák, verseny indítása |
+| `/palya uj/cp/visszavon/mentes/megse` | Pályaépítés |
+| `/kiszall` | Kiszállás a versenyből |
 | `/idojaras nap` | Időjárás mindenkinél (nap, tiszta, felhos, borus, kod, eso, vihar, ho) |
 | `/hp` | Súgó |
 
@@ -137,6 +142,22 @@ A szerver a **fivem-appearance** nevű ingyenes, nyílt forráskódú karakterk�
    ensure ox_lib
    ensure ox_target
    ```
+
+## 5/C2. Traffipax, örök ranglista, sprintverseny
+
+**Traffipax:** a térképen piros kamera-ikonok. Ha 50 km/h fölött áthajtasz rajta, villan, és kiírja a sebességedet. A leggyorsabb áthaladás **rekordként mentődik**. Lista: `/traffipax`. Új traffipax: `/koord` a helyen, és küldd el a helyet a nevével.
+
+**Örök ranglista:** minden pont (túlélés, elkapás, megúszás, verseny) **szerver-újraindítás után is megmarad**. Lista: `/toplista`.
+
+**Sprintverseny:**
+1. Pálya építése (autóval):
+   - `/palya uj <név>`: új pálya (a névben ne legyen szóköz és ékezet, pl. `varos_kor`)
+   - állj a **rajthoz** → `/palya cp`
+   - autózz végig az útvonalon, és minden fordulópontnál `/palya cp` (az **utolsó lesz a cél**)
+   - elrontottad? `/palya visszavon`; mentés: `/palya mentes`; elvetés: `/palya megse`
+2. Verseny: `/verseny <név>`. Mindenki a rajtrácsra kerül (aki autóban ül, a saját autójával), visszaszámlálás, majd a **sárga útvonalat** és a jelölőket kell követni.
+3. Pontok: 1. hely 100, 2. hely 60, 3. hely 40, célba érés +20 (az örök ranglistába is).
+4. Egyéb: `/palyak` (lista és rekordidők), `/kiszall` (kiszállás), `/palyatorles <név>`, `/stop` (leállítás).
 
 ## 5/D. Töltőképernyő
 

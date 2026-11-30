@@ -56,6 +56,29 @@ Config.Garages = {
       spawn = { x = 229.7, y = -800.1, z = 30.6, heading = 157.0 } },
 }
 
+-- Traffipaxok: a leggyorsabb áthaladás rekordként mentődik (a játék a legközelebbi útra igazítja)
+-- Saját traffipax: /koord paranccsal kiolvasott hely, név megadásával.
+Config.SpeedCamMin = 50   -- km/h alatt nem mér
+Config.SpeedCams = {
+    { name = 'Legion Square',       x = 215.0,   y = -860.0,  z = 30.0 },
+    { name = 'Vinewood Boulevard',  x = 300.0,   y = 190.0,   z = 104.0 },
+    { name = 'Grove Street',        x = -100.0,  y = -1600.0, z = 31.0 },
+    { name = 'Del Perro',           x = -1380.0, y = -560.0,  z = 30.0 },
+    { name = 'Pacific Bluffs',      x = -2050.0, y = -380.0,  z = 11.0 },
+    { name = 'Zancudo híd',         x = -2550.0, y = 2300.0,  z = 33.0 },
+    { name = 'Route 68',            x = 1200.0,  y = 2650.0,  z = 38.0 },
+    { name = 'Senora autópálya',    x = 2600.0,  y = 3000.0,  z = 44.0 },
+    { name = 'Tataviam autópálya',  x = 2500.0,  y = -400.0,  z = 93.0 },
+    { name = 'Paleto Bay',          x = -150.0,  y = 6350.0,  z = 31.0 },
+}
+
+-- Sprintverseny
+Config.RaceCountdown   = 5     -- visszaszámlálás (mp)
+Config.RaceTimeout     = 600   -- ennyi mp után a verseny magától véget ér
+Config.RaceCpRadius    = 12.0  -- ennyi méteren belül számít áthaladásnak
+Config.RacePoints      = { 100, 60, 40 }  -- 1., 2., 3. helyezés pontjai
+Config.RaceFinishPoints = 20   -- célba érésért mindenkinek
+
 -- Gyülekező hely a körök között (Legion Square)
 Config.Lobby = { x = 215.8, y = -810.1, z = 30.7, heading = 157.0 }
 Config.LobbyPed  = 'a_m_y_motox_01'
