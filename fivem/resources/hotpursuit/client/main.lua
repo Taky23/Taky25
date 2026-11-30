@@ -201,6 +201,8 @@ end
 
 -- A mentett karaktert ráteszi a játékosra; ha nincs, az alap modellt kapja.
 local function applyLook(defaultModel)
+    -- /ped-del választott ped (ha van) mindent felülír
+    if HP_ApplyChosenPed and HP_ApplyChosenPed() then return true end
     if hasNew() then
         local ok, done = pcall(function() return exports.hp_karakter:applySaved() end)
         if ok and done then return true end

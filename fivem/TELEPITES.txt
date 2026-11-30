@@ -10,6 +10,7 @@ HOT PURSUIT – TELEPÍTÉS / FRISSÍTÉS
      ensure hp_karakter
      ensure hp_loadscreen
      ensure hp_cars
+     ensure hp_peds
      ensure hotpursuit
    -> Save File
 

@@ -23,7 +23,7 @@ jobs:
           find . -name .gitkeep -delete
           zip -qr ../../hotpursuit.zip hotpursuit
           mkdir -p ../../pkg
-          cp -r hotpursuit hp_karakter hp_loadscreen hp_cars ../../pkg/
+          cp -r hotpursuit hp_karakter hp_loadscreen hp_cars hp_peds ../../pkg/
           cp ../TELEPITES.txt ../PARANCSOK.txt ../../pkg/
           cd ../../pkg && zip -qr ../frissites.zip .
 
@@ -34,5 +34,5 @@ jobs:
           gh release delete fivem --yes --cleanup-tag || true
           gh release create fivem hotpursuit.zip frissites.zip \
             --title "Hot Pursuit (FiveM) – legfrissebb" \
-            --notes "frissites.zip = minden (hotpursuit, hp_karakter, hp_loadscreen, hp_cars + TELEPITES.txt). hotpursuit.zip = csak a hotpursuit mappa. Build: ${GITHUB_SHA::7}" \
+            --notes "frissites.zip = minden (hotpursuit, hp_karakter, hp_loadscreen, hp_cars, hp_peds + TELEPITES.txt). hotpursuit.zip = csak a hotpursuit mappa. Build: ${GITHUB_SHA::7}" \
             --latest=false

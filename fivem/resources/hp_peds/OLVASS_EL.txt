@@ -1,0 +1,20 @@
+HOZZÁADOTT PEDEK (karaktermodellek)
+===================================
+
+1. A letöltött ped fájljai:
+   - .ydd, .yft, .ytd, .ymt (és .ycd) fájlok  →  hp_peds\stream\<ped neve>\  mappába
+   - peds.meta (ha van)                      →  hp_peds\data\<ped neve>\  mappába
+   (Ha a letöltésben van egy kész FiveM-es "stream" mappa, annak a TARTALMÁT másold.)
+
+2. A ped neve = a fájlok neve kiterjesztés nélkül (pl. sweet.ydd → sweet).
+
+3. A txAdminban: Restart (az egész szerver), majd csatlakozz újra.
+
+4. A játékban:  /ped <név>   (pl. /ped sweet)
+   Vissza a saját karakteredre:  /ped
+
+A GTA saját pedjei is működnek, letöltés nélkül, pl.:
+   /ped a_c_chimp        csimpánz
+   /ped s_m_y_cop_01     rendőr
+   /ped u_m_y_imporage   Impotent Rage
+   /ped s_m_m_movalien_01  űrlény

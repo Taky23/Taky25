@@ -45,6 +45,8 @@ EGYÉB
 U (nyomva tartva)         ID-k a fejek fölött + a fent lévők listája
 /id                       ID-k a chatben
 /karakter                 Karakterkészítő
+/ped <név>                Ped (karaktermodell) felvétele, pl. /ped a_c_chimp
+/ped                      Vissza a saját karakteredre
 /idojaras <típus>         Időjárás: nap, tiszta, felhos, borus, kod, eso, vihar, ho
                           (restart után is megmarad)
 /tpm                      Teleport a térképen kijelölt pontra
@@ -71,5 +73,5 @@ U       ID-k (a FiveM beállításaiban átállítható)
 
 MEGJEGYZÉS
 ----------
-A /dv, /fix, /flip, /tpm, /heal, /car, /teszt, /garazs és /karakter
+A /dv, /fix, /flip, /tpm, /heal, /car, /teszt, /garazs, /ped és /karakter
 kör vagy verseny közben le van tiltva.

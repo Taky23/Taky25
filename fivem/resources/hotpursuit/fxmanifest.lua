@@ -31,6 +31,7 @@ client_scripts {
     'client/antilag.lua',
     'client/sounds.lua',
     'client/stabilizer.lua',
+    'client/peds.lua',
 }
 
 server_scripts {
