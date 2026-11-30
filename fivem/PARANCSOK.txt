@@ -46,6 +46,7 @@ U (nyomva tartva)         ID-k a fejek fölött + a fent lévők listája
 /id                       ID-k a chatben
 /karakter                 Karakterkészítő
 /idojaras <típus>         Időjárás: nap, tiszta, felhos, borus, kod, eso, vihar, ho
+                          (restart után is megmarad)
 /tpm                      Teleport a térképen kijelölt pontra
 /heal                     Gyógyulás
 /koord                    A helyed koordinátája

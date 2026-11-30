@@ -390,7 +390,8 @@ local WEATHERS = {
     nap = 'EXTRASUNNY', tiszta = 'CLEAR', felhos = 'CLOUDS', borus = 'OVERCAST',
     kod = 'FOGGY', eso = 'RAIN', vihar = 'THUNDER', ho = 'XMAS',
 }
-local currentWeather = Config.Weather or 'EXTRASUNNY'
+-- a /idojaras-sal beállított időjárás restart után is megmarad
+local currentWeather = GetResourceKvpString('weather') or Config.Weather or 'EXTRASUNNY'
 
 RegisterNetEvent('hp:weather:get', function()
     TriggerClientEvent('hp:weather:set', source, currentWeather)
@@ -403,6 +404,7 @@ RegisterCommand('idojaras', function(src, args)
         return
     end
     currentWeather = w
+    SetResourceKvp('weather', w)
     TriggerClientEvent('hp:weather:set', -1, w)
     msg(-1, ('Időjárás átállítva: %s'):format(args[1]:lower()))
 end, false)
