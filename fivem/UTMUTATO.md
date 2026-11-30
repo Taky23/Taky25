@@ -166,7 +166,7 @@ A szerver a **fivem-appearance** nevű ingyenes, nyílt forráskódú karakterk�
 
 ## 5/C3. Konténeres (exkluzív) autók
 
-5 konténer a térképen (sárga ikon): **Ramp Buggy, Zentorno, Rocket Voltic, Vigilante, Ruiner 2000**.
+5 rejtett konténer (a térképen nem látszanak, `Config.ContainerBlips`): **Ramp Buggy, Zentorno, Rocket Voltic, Vigilante, Ruiner 2000**.
 - Gyalog odamész → **E** → hegesztés + minijáték: 3× **SPACE**, amikor a jelölő a zöld mezőben van.
 - Siker esetén kiáll az autó, és bekerül a **garázsodba** („Saját konténeres autók”).
 - Játékosonként mindegyikből **egy**; feltörés után a konténer **15 percig zárva** (`Config.ContainerCooldown`).

@@ -243,6 +243,7 @@ Config.ContainerCars = {
 
 Config.ContainerCooldown = 900   -- feltörés után ennyi mp-ig zárva marad a konténer mindenkinek (15 perc)
 Config.ContainerProp     = 'prop_container_03a'
+Config.ContainerBlips    = false   -- true = a konténerek látszanak a térképen
 
 -- A konténerek helye (a /koord paranccsal kiolvasva):
 --   car   = melyik autó van benne (a fenti listából: rampbuggy, zentorno, voltic2, vigilante, ruiner2)

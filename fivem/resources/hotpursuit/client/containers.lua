@@ -108,7 +108,7 @@ CreateThread(function()
     TriggerServerEvent('hp:owned:get')
     TriggerServerEvent('hp:cont:state:get')
     Wait(2000)
-    for i, c in ipairs(Config.Containers or {}) do
+    for i, c in ipairs(Config.ContainerBlips and Config.Containers or {}) do
         local car = Config.ContainerCars[c.car]
         local b = AddBlipForCoord(c.x, c.y, c.z)
         SetBlipSprite(b, 677)
