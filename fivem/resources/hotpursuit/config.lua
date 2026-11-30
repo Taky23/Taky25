@@ -253,9 +253,9 @@ Config.Containers = {
     { car = 'rampbuggy', locations = {
         { x = 2875.0,  y = 1523.1,  z = 24.0,  heading = 74.6,  spawn = { x = 2853.4, y = 1523.6, z = 24.0, heading = 77.6 } },
         { x = 1730.0,  y = 3290.0,  z = 41.1,  heading = 15.0 },    -- Sandy Shores reptér, hangárok
-        { x = 2340.0,  y = 3130.0,  z = 48.2,  heading = 120.0 },   -- Senora-sivatag, roncstelep
+        { x = 2747.0,  y = 3478.0,  z = 55.7,  heading = 245.0 },   -- YouTool áruház, parkoló
         { x = 2950.0,  y = 2790.0,  z = 43.0,  heading = 300.0 },   -- Davis Quartz kőfejtő
-        { x = 590.0,   y = 2760.0,  z = 42.0,  heading = 180.0 },   -- Harmony
+        { x = 2125.0,  y = 4790.0,  z = 41.1,  heading = 115.0 },   -- McKenzie repülőtér
     } },
     { car = 'zentorno', locations = {
         { x = -972.0,  y = -1493.9, z = 5.0,   heading = 309.2, spawn = { x = -972.1, y = -1481.1, z = 5.0, heading = 16.6 } },
@@ -266,22 +266,22 @@ Config.Containers = {
     } },
     { car = 'voltic2', locations = {
         { x = 1145.5,  y = -2981.6, z = 5.9,   heading = 268.9, spawn = { x = 1167.6, y = -2973.6, z = 5.9, heading = 292.3 } },
-        { x = 1240.0,  y = -3200.0, z = 5.9,   heading = 0.0 },     -- kikötői konténertelep
+        { x = -1270.0, y = -3380.0, z = 13.9,  heading = 330.0 },   -- LSIA, hangárok előtti beton
         { x = 880.0,   y = -3120.0, z = 5.9,   heading = 90.0 },    -- kikötő, nyugati rész
-        { x = 900.0,   y = -2160.0, z = 30.6,  heading = 175.0 },   -- Cypress Flats
+        { x = -245.0,  y = -2025.0, z = 29.9,  heading = 230.0 },   -- Maze Bank Aréna, parkoló
         { x = 520.0,   y = -620.0,  z = 24.8,  heading = 260.0 },   -- La Mesa, vasúti rendező
     } },
     { car = 'vigilante', locations = {
         { x = -1145.0, y = 802.0,   z = 167.4, heading = 323.1, spawn = { x = -1121.2, y = 789.4, z = 163.2, heading = 212.9 } },
         { x = -410.0,  y = 1180.0,  z = 325.6, heading = 165.0 },   -- Galileo obszervatórium, parkoló
-        { x = -1370.0, y = 55.0,    z = 53.7,  heading = 90.0 },    -- Richman, golfklub parkoló
-        { x = -1890.0, y = 2045.0,  z = 140.9, heading = 230.0 },   -- Tongva Hills, szőlőbirtok
+        { x = -2290.0, y = 370.0,   z = 174.6, heading = 25.0 },    -- Kortz Center, parkoló
+        { x = 2570.0,  y = 380.0,   z = 108.5, heading = 0.0 },     -- Tataviam kamionparkoló
         { x = -3150.0, y = 1095.0,  z = 20.7,  heading = 250.0 },   -- Chumash
     } },
     { car = 'ruiner2', locations = {
         { x = 1291.1,  y = 298.4,   z = 81.7,  heading = 149.8, spawn = { x = 1275.3, y = 292.2, z = 81.7, heading = 60.0 } },
         { x = -120.0,  y = 6200.0,  z = 31.2,  heading = 45.0 },    -- Paleto Bay, ipari terület
-        { x = 1700.0,  y = 4800.0,  z = 41.9,  heading = 90.0 },    -- Grapeseed
+        { x = -450.0,  y = 6020.0,  z = 31.5,  heading = 315.0 },   -- Paleto Bay, seriff-iroda parkoló
         { x = -570.0,  y = 5320.0,  z = 70.2,  heading = 340.0 },   -- Paleto erdő, fatelep
         { x = 1100.0,  y = -480.0,  z = 64.0,  heading = 80.0 },    -- Mirror Park
     } },
