@@ -197,3 +197,89 @@ RegisterNetEvent('hp:ids:get', function()
     table.sort(out, function(a, b) return a.id < b.id end)
     TriggerClientEvent('hp:ids:list', source, out)
 end)
+
+-- ───────────── konténerek helyének váltása (2 óránként) ─────────────
+
+local locs = {}        -- [i] = aktuális hely indexe
+local nextMoveAt = 0
+
+local function numLocs(i)
+    local c = Config.Containers[i]
+    return c and c.locations and #c.locations or 1
+end
+
+local function saveLocs()
+    SetResourceKvp('cont:locs', json.encode({ locs = locs, nextAt = nextMoveAt }))
+end
+
+local function sendLocs(target)
+    TriggerClientEvent('hp:cont:locs', target, locs)
+end
+
+local function reroll(i)
+    local n = numLocs(i)
+    if n <= 1 then locs[i] = 1 return end
+    local new = locs[i]
+    while new == locs[i] do new = math.random(n) end
+    locs[i] = new
+    if state[i] then state[i].lockBy = nil end
+end
+
+local function moveAll(announce)
+    for i in ipairs(Config.Containers) do reroll(i) end
+    nextMoveAt = os.time() + (Config.ContainerMoveInterval or 7200)
+    saveLocs()
+    sendLocs(-1)
+    if announce then msg(-1, 'A konténerek új helyre kerültek… 📦') end
+end
+
+CreateThread(function()
+    math.randomseed(os.time())
+    local raw = GetResourceKvpString('cont:locs')
+    local ok, d = pcall(json.decode, raw or '')
+    if ok and type(d) == 'table' and type(d.locs) == 'table' then
+        for i in ipairs(Config.Containers) do
+            local v = tonumber(d.locs[i])
+            locs[i] = (v and v >= 1 and v <= numLocs(i)) and v or 1
+        end
+        nextMoveAt = tonumber(d.nextAt) or 0
+    else
+        for i in ipairs(Config.Containers) do locs[i] = 1 end
+    end
+    if os.time() >= nextMoveAt then moveAll(false) else sendLocs(-1) end
+    while true do
+        Wait(60000)
+        if os.time() >= nextMoveAt then moveAll(true) end
+    end
+end)
+
+RegisterNetEvent('hp:cont:locs:get', function() sendLocs(source) end)
+
+-- admin: konténerek helyének ellenőrzése
+--   /kont                 lista: melyik konténer hol van, mikor vált
+--   /konttp <n>           teleport az n. konténerhez
+--   /kontmozgat <n> <h>   az n. konténert a h. helyre teszi (1–5), pl. ellenőrzéshez
+RegisterCommand('kont', function(src)
+    local left = math.max(0, nextMoveAt - os.time())
+    adminReply(src, ('Konténerek (következő helyváltás: %d perc múlva):'):format(math.ceil(left / 60)))
+    for i, c in ipairs(Config.Containers) do
+        adminReply(src, ('%d. %s – %d. hely (%d lehetséges)'):format(i, Config.ContainerCars[c.car].label, locs[i] or 1, numLocs(i)))
+    end
+end, true)
+
+RegisterCommand('konttp', function(src, args)
+    local i = tonumber(args[1])
+    if src == 0 or not i or not Config.Containers[i] then return adminReply(src, 'Használat: /konttp <1–5>') end
+    TriggerClientEvent('hp:cont:tp', src, i)
+end, true)
+
+RegisterCommand('kontmozgat', function(src, args)
+    local i, h = tonumber(args[1]), tonumber(args[2])
+    if not i or not Config.Containers[i] or not h or h < 1 or h > numLocs(i) then
+        return adminReply(src, 'Használat: /kontmozgat <konténer 1–5> <hely 1–5>')
+    end
+    locs[i] = h
+    saveLocs()
+    sendLocs(-1)
+    adminReply(src, ('%d. konténer áthelyezve a(z) %d. helyre. Odamész: /konttp %d'):format(i, h, i))
+end, true)

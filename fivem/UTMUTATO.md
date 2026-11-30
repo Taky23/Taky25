@@ -171,7 +171,9 @@ A szerver a **fivem-appearance** nevű ingyenes, nyílt forráskódú karakterk�
 - Siker esetén kiáll az autó, és bekerül a **garázsodba** („Saját konténeres autók”).
 - Játékosonként mindegyikből **egy**; feltörés után a konténer **15 percig zárva** (`Config.ContainerCooldown`).
 - Ezek az autók nem hívhatók le `/car`-ral, és nincsenek a közös listában. A járműfegyverek tiltva.
+- **Mindegyik konténernek 5 lehetséges helye van, és 2 óránként mind az 5 konténer új helyre kerül** (`Config.ContainerMoveInterval`). A helyváltás újraindítás után is folytatódik.
 - Helyek, autók: `config.lua` → `Config.Containers`, `Config.ContainerCars`.
+- Admin: `/kont` (hol vannak, mikor váltanak), `/konttp <n>` (odateleportál), `/kontmozgat <n> <hely>` (áthelyez, ellenőrzéshez).
 - Admin: `/autoelvetel <autó>` (mindenkitől), `/autoelvetel <autó> <ID>` (egy játékostól), `/autoad <autó> <ID>` (odaadja). Az ID-k: `/id`.
 
 ## 5/D. Töltőképernyő

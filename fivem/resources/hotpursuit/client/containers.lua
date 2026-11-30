@@ -1,9 +1,38 @@
 -- Konténerek: megjelenítés, feltörés (ügyességi minijáték), jutalom
 
 HP_Owned = {}             -- [autókulcs] = true
-local cooldown = {}       -- [i] = GetGameTimer() ms, ameddig zárva
 local props, blips = {}, {}
+local cooldown = {}       -- [i] = GetGameTimer() ms, ameddig zárva
 local cracking = nil
+local locs = {}           -- [i] = aktuális hely indexe (a szervertől)
+
+-- az i. konténer aktuális helye
+local function locOf(i)
+    local c = Config.Containers[i]
+    if not c then return nil end
+    if c.locations then return c.locations[locs[i] or 1] or c.locations[1] end
+    return c
+end
+
+RegisterNetEvent('hp:cont:locs', function(l)
+    for i, v in pairs(l or {}) do
+        i = tonumber(i)
+        if locs[i] ~= v then
+            locs[i] = v
+            if props and props[i] and DoesEntityExist(props[i]) then DeleteEntity(props[i]) end
+            if props then props[i] = nil end
+        end
+    end
+end)
+
+RegisterNetEvent('hp:cont:tp', function(i)
+    local l = locOf(i)
+    if not l then return end
+    local ped = PlayerPedId()
+    local h = math.rad((l.heading or 0.0))
+    SetEntityCoords(ped, l.x - math.sin(h) * -8.0, l.y + math.cos(h) * -8.0, l.z + 1.0, false, false, false, false)
+    Notify(('%d. konténer (%d. hely)'):format(i, locs[i] or 1))
+end)
 
 local function groundZ(x, y, z)
     for _ = 1, 20 do
@@ -38,10 +67,22 @@ end)
 RegisterNetEvent('hp:crack:reward', function(i)
     local c = Config.Containers[i]
     local car = c and Config.ContainerCars[c.car]
-    if not car then return end
-    local s = c.spawn or c
+    local l = locOf(i)
+    if not car or not l then return end
     CreateThread(function()
-        local veh = HP_SpawnCar(car, vector3(s.x, s.y, s.z), s.heading or 0.0, 'KONTENER')
+        local pos, heading
+        if l.spawn then
+            pos, heading = vector3(l.spawn.x, l.spawn.y, l.spawn.z), l.spawn.heading or 0.0
+        else
+            local found, np, nh = GetClosestVehicleNodeWithHeading(l.x, l.y, l.z, 1, 3.0, 0)
+            if found and #(np - vector3(l.x, l.y, l.z)) < 60.0 then
+                pos, heading = np, nh
+            else
+                local h = math.rad(l.heading or 0.0)
+                pos, heading = vector3(l.x - math.sin(h) * 9.0, l.y + math.cos(h) * 9.0, l.z), l.heading or 0.0
+            end
+        end
+        local veh = HP_SpawnCar(car, pos, heading, 'KONTENER')
         if veh then
             PlaySoundFrontend(-1, 'CHECKPOINT_PERFECT', 'HUD_MINI_GAME_SOUNDSET', true)
             Notify(('Megszerezted: %s! Mostantól a garázsodban van.'):format(car.label))
@@ -107,10 +148,12 @@ end)
 CreateThread(function()
     TriggerServerEvent('hp:owned:get')
     TriggerServerEvent('hp:cont:state:get')
+    TriggerServerEvent('hp:cont:locs:get')
     Wait(2000)
     for i, c in ipairs(Config.ContainerBlips and Config.Containers or {}) do
         local car = Config.ContainerCars[c.car]
-        local b = AddBlipForCoord(c.x, c.y, c.z)
+        local l0 = locOf(i)
+        local b = AddBlipForCoord(l0.x, l0.y, l0.z)
         SetBlipSprite(b, 677)
         SetBlipColour(b, 46)
         SetBlipScale(b, 0.85)
@@ -126,16 +169,17 @@ CreateThread(function()
         local p = GetEntityCoords(ped)
         local now = GetGameTimer()
         for i, c in ipairs(Config.Containers or {}) do
-            local cpos = vector3(c.x, c.y, c.z)
+            local l = locOf(i)
+            local cpos = vector3(l.x, l.y, l.z)
             local d = #(p - cpos)
             if d < 200.0 and (not props[i] or not DoesEntityExist(props[i])) then
                 local hash = GetHashKey(Config.ContainerProp or 'prop_container_03a')
                 RequestModel(hash)
                 local t = GetGameTimer()
                 while not HasModelLoaded(hash) and GetGameTimer() - t < 5000 do Wait(20) end
-                local z = groundZ(c.x, c.y, c.z)
-                local obj = CreateObject(hash, c.x, c.y, z, false, false, false)
-                SetEntityHeading(obj, c.heading or 0.0)
+                local z = groundZ(l.x, l.y, l.z + 8.0)
+                local obj = CreateObject(hash, l.x, l.y, z, false, false, false)
+                SetEntityHeading(obj, l.heading or 0.0)
                 PlaceObjectOnGroundProperly(obj)
                 FreezeEntityPosition(obj, true)
                 SetEntityInvincible(obj, true)
