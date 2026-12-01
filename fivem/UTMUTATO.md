@@ -225,7 +225,7 @@ Amíg egy autó modellje nincs betöltve, a szerver a **GTA-s megfelelőjét** a
    Például: `<handlingId>HP_BOLIDE</handlingId>`. A handlingfájlok a `hp_cars/handling/` mappában vannak, ezekhez nem kell nyúlnod.
 5. Indítsd újra a szervert (txAdmin → Restart), és a játékban próbáld ki: `/teszt <szám>`.
 
-Az autómappák már elő vannak készítve: `bmw_m3_g80`, `bmw_m5_touring`, `bugatti_bolide`, `mclaren_p1_gtr`, `koenigsegg_jesko`, `nissan_gtr_r35`, `audi_rsq3_mansory`, `toyota_supra_mk5`, `toyota_supra_mk4`, `ford_mustang_boss`, `porsche_911_gt3rs`.
+Az autómappák már elő vannak készítve: `bmw_m3_g80`, `bmw_m5_touring`, `bugatti_bolide`, `mclaren_p1_gtr`, `koenigsegg_jesko`, `nissan_gtr_r35`, `audi_rsq3_mansory`, `toyota_supra_mk5`, `toyota_supra_mk4`, `ford_mustang_boss`, `porsche_911_gt3rs`, `nissan_skyline_r34`.
 
 **Új autó felvétele a listára:** a `config.lua` `Config.RacerCars` listájába írj be egy új sort ugyanígy, vagy szólj, és megírom a handlingjával együtt.
 

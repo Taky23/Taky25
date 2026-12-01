@@ -222,6 +222,10 @@ Config.RacerCars = {
                fBrakeForce = 1.71, fSteeringLock = 40.0, fLowSpeedTractionLossMult = 0.4, topSpeedKmh = 290.0 } },
     { label = 'Ford Mustang Mach 1 (1971)', model = 'gx71mach1', sound = 'gauntlet3', fallback = 'dominator3', class = 'muscle',
       tune = { fMass = 1650.0 } },
+    -- az M3 G80 handlingjével
+    { label = 'Nissan Skyline GT-R (R34)', model = 'r34', sound = 'elegy', fallback = 'elegy', class = 'sport',
+      alt = { 'skyline', 'r34gtr', 'gtr34', 'skyr34', 'skyliner34', 'nissanr34', 'bnr34', 'nissanskyline', 'skyline34' },
+      tune = { fInitialDriveForce = 0.449, fDriveBiasFront = 0.0, fLowSpeedTractionLossMult = 0.6 } },
 }
 
 -- ═══════════════════════════════════════════════════════════════
