@@ -33,6 +33,7 @@ client_scripts {
     'client/stabilizer.lua',
     'client/peds.lua',
     'client/ffa.lua',
+    'client/admin.lua',
 }
 
 server_scripts {
@@ -40,6 +41,7 @@ server_scripts {
     'server/extras.lua',
     'server/containers.lua',
     'server/ffa.lua',
+    'server/admin.lua',
 }
 
 dependencies {

@@ -255,6 +255,9 @@ end)
 
 RegisterNetEvent('hp:cont:locs:get', function() sendLocs(source) end)
 
+-- az admin menünek
+function HP_ContInfo() return locs, nextMoveAt end
+
 -- admin: konténerek helyének ellenőrzése
 --   /kont                 lista: melyik konténer hol van, mikor vált
 --   /konttp <n>           teleport az n. konténerhez

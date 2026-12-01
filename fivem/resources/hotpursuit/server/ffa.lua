@@ -221,3 +221,4 @@ end, true)
 
 -- más rendszereknek
 function HP_FFAPlayers() return players end
+function HP_FFARestart() if count() > 0 then paused = false; newRound() return true end return false end

@@ -65,6 +65,7 @@ U (nyomva tartva)         ID-k a fejek fölött + a fent lévők listája
 
 ADMIN (csak az adminoknak)
 --------------------------
+F10 vagy /admin                 Admin menü (játékosok, saját, világ, játék, szerver)
 /autoad <autó> <ID>             Konténeres autó adása
 /autoelvetel <autó> [ID]        Konténeres autó elvétele (ID nélkül mindenkitől)
 /kont                           A konténerek helye, és mikor váltanak

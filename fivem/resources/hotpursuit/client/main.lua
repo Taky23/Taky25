@@ -358,6 +358,12 @@ end
 
 RegisterCommand('garazs', function() HP_OpenGarage(nil) end, false)
 
+-- admin menü: mindenki a lobbiba (üldözés / verseny közben nem)
+RegisterNetEvent('hp:adm:lobby', function()
+    if HP_FFALeave then HP_FFALeave() end
+    if not inRound and not HP_RaceActive() then toLobby() end
+end)
+
 -- ───────────── spawnolás ─────────────
 
 AddEventHandler('onClientResourceStart', function(res)
@@ -741,26 +747,35 @@ end)
 
 -- ───────────── NPC-k (gyalogosok, forgalom) kikapcsolása ─────────────
 
+-- az admin menüből futás közben is ki-be kapcsolható (Config.NoNPCs)
+local npcApplied = nil
 CreateThread(function()
-    if not Config.NoNPCs then return end
-    SetGarbageTrucks(false)
-    SetRandomBoats(false)
-    SetRandomTrains(false)
-    for i = 1, 15 do EnableDispatchService(i, false) end
     while true do
-        SetPedDensityMultiplierThisFrame(0.0)
-        SetScenarioPedDensityMultiplierThisFrame(0.0, 0.0)
-        SetVehicleDensityMultiplierThisFrame(0.0)
-        SetRandomVehicleDensityMultiplierThisFrame(0.0)
-        if Config.NoParkedCars then SetParkedVehicleDensityMultiplierThisFrame(0.0) end
-        Wait(0)
+        local off = Config.NoNPCs and true or false
+        if off ~= npcApplied then
+            npcApplied = off
+            SetGarbageTrucks(not off)
+            SetRandomBoats(not off)
+            SetRandomTrains(not off)
+            for i = 1, 15 do EnableDispatchService(i, not off) end
+        end
+        if off then
+            SetPedDensityMultiplierThisFrame(0.0)
+            SetScenarioPedDensityMultiplierThisFrame(0.0, 0.0)
+            SetVehicleDensityMultiplierThisFrame(0.0)
+            SetRandomVehicleDensityMultiplierThisFrame(0.0)
+            if Config.NoParkedCars then SetParkedVehicleDensityMultiplierThisFrame(0.0) end
+            Wait(0)
+        else
+            Wait(500)
+        end
     end
 end)
 
 -- a már kint lévő NPC-k eltakarítása a játékos körül
 CreateThread(function()
-    if not Config.NoNPCs then return end
     while true do
+        while not Config.NoNPCs do Wait(1000) end
         for _, p in ipairs(GetGamePool('CPed')) do
             if not IsPedAPlayer(p) and not (HP_ProtectedPeds and HP_ProtectedPeds[p])
                 and not IsPedInAnyVehicle(p, false) and NetworkHasControlOfEntity(p) then
