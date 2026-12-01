@@ -373,3 +373,35 @@ Config.Areas = {
     { name = 'Tataviam autópálya',     x = 2500.0,  y = -400.0,  z = 93.0 },
     { name = 'Vinewood Hills',         x = 0.0,     y = 650.0,   z = 205.0 },
 }
+
+-- ───────────── FFA aréna (Humane Labs) ─────────────
+-- /ffa = belépés, /ffa kilep = kilépés, /ffa top = ranglista
+-- Adminoknak: /ffapont = a helyed hozzáadása újraéledési pontként, /ffapontok = a saját pontok törlése
+Config.FFA = {
+    name          = 'Humane Labs',
+    center        = { x = 3560.0, y = 3710.0, z = 30.0 },   -- a terület közepe
+    radius        = 140.0,     -- ennél messzebb = kiment a területről
+    leaveSeconds  = 5,         -- ennyi idő után rakja vissza, ha kint van
+    roundSeconds  = 600,       -- egy kör hossza (10 perc)
+    killGoal      = 25,        -- ennyi ölésnél véget ér a kör
+    protectSeconds = 3,        -- újraéledés utáni védelem
+    respawnDelay  = 2,         -- halál után ennyi mp múlva éledsz újra
+    armor         = 100,
+    -- alap újraéledési pontok (a magasságot a játék a talajhoz igazítja); a /ffapont-tal adottak ezek helyett lesznek
+    spawns = {
+        { x = 3530.0, y = 3660.0, z = 29.0 }, { x = 3565.0, y = 3725.0, z = 29.0 },
+        { x = 3605.0, y = 3700.0, z = 29.0 }, { x = 3615.0, y = 3755.0, z = 29.0 },
+        { x = 3500.0, y = 3735.0, z = 29.0 }, { x = 3585.0, y = 3645.0, z = 29.0 },
+        { x = 3470.0, y = 3700.0, z = 29.0 }, { x = 3640.0, y = 3720.0, z = 29.0 },
+        { x = 3525.0, y = 3775.0, z = 29.0 }, { x = 3590.0, y = 3785.0, z = 29.0 },
+    },
+    -- fegyvercsomagok (mindegyikhez jár egy pisztoly is)
+    loadouts = {
+        { id = 'pisztoly', label = 'Pisztoly',     desc = 'Gyors, pontos',          weapons = { 'WEAPON_PISTOL_MK2', 'WEAPON_HEAVYPISTOL' } },
+        { id = 'smg',      label = 'SMG',          desc = 'Közelre, gyors tüzelés', weapons = { 'WEAPON_SMG' } },
+        { id = 'puska',    label = 'Gépkarabély',  desc = 'Mindenre jó',            weapons = { 'WEAPON_CARBINERIFLE' } },
+        { id = 'soretes',  label = 'Sörétes',      desc = 'Közelharc királya',      weapons = { 'WEAPON_PUMPSHOTGUN' } },
+        { id = 'mester',   label = 'Mesterlövész', desc = 'Messzire, egy lövés',    weapons = { 'WEAPON_SNIPERRIFLE' } },
+    },
+    sidearm = 'WEAPON_PISTOL',
+}

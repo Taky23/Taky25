@@ -292,7 +292,7 @@ end
 
 RegisterCommand('karakter', function() openCreator() end, false)
 
-function HP_InRound() return inRound or HP_RaceActive() end
+function HP_InRound() return inRound or HP_RaceActive() or (HP_FFAActive and HP_FFAActive()) end
 
 -- ───────────── garázs ─────────────
 
@@ -363,6 +363,7 @@ RegisterCommand('garazs', function() HP_OpenGarage(nil) end, false)
 AddEventHandler('onClientResourceStart', function(res)
     if res ~= GetCurrentResourceName() then return end
     exports.spawnmanager:setAutoSpawnCallback(function()
+        if HP_FFARespawn and HP_FFARespawn() then return end
         if inRound and role == 'cop' then
             TriggerServerEvent('hp:copRespawn')
         else
@@ -439,6 +440,7 @@ function placePlayer(r, carIdx, pos, heading, plate, ownVeh)
 end
 
 RegisterNetEvent('hp:roundStart', function(d)
+    if HP_FFALeave then HP_FFALeave() end
     role, racers, cops = d.role, d.racers or {}, d.cops or {}
     outRacers, busted, bustProg, endScreen, released = {}, false, 0.0, nil, false
     removeBlips(nearBlips)
@@ -878,6 +880,7 @@ local function setRaceBlip()
 end
 
 RegisterNetEvent('hp:raceStart', function(d)
+    if HP_FFALeave then HP_FFALeave() end
     if inRound then return end
     local cps = d.cps
     race = { name = d.name, cps = cps, idx = 2, finished = false,

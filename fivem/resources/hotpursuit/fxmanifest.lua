@@ -32,12 +32,14 @@ client_scripts {
     'client/sounds.lua',
     'client/stabilizer.lua',
     'client/peds.lua',
+    'client/ffa.lua',
 }
 
 server_scripts {
     'server/main.lua',
     'server/extras.lua',
     'server/containers.lua',
+    'server/ffa.lua',
 }
 
 dependencies {

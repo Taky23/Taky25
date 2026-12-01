@@ -233,5 +233,187 @@
     if (!timer) timer = setTimeout(() => { post('rotate', { dx: pending }); pending = 0; timer = null; }, 30);
   });
 </script>
+
+<!-- ───────────── FFA aréna felülete ───────────── -->
+<style>
+  #ffa { position: fixed; inset: 0; pointer-events: none; font-family: "Segoe UI", Roboto, Arial, sans-serif; }
+  #ffa[hidden], #ffa [hidden] { display: none !important; }
+  #ffa .glass { background: rgba(10, 12, 18, .78); border: 1px solid rgba(255,255,255,.08); backdrop-filter: blur(6px); }
+  #fTop { position: absolute; top: 2.2vh; left: 50%; transform: translateX(-50%); display: flex; align-items: stretch; gap: 0;
+    border-radius: 12px; overflow: hidden; }
+  #fTop > div { padding: 8px 18px; text-align: center; }
+  #fTop small { display: block; font-size: 10px; letter-spacing: .22em; color: #ff5a5a; font-weight: 800; }
+  #fTop b { font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  #fTop .sep { width: 1px; padding: 0; background: rgba(255,255,255,.08); }
+  #fFeed { position: absolute; top: 2.2vh; right: 1.6vw; display: flex; flex-direction: column; gap: 6px; align-items: flex-end; width: 420px; }
+  .fe { padding: 7px 12px; border-radius: 9px; font-size: 14px; font-weight: 600; color: #eef2f6; animation: feIn .2s ease-out;
+    background: rgba(10,12,18,.78); border: 1px solid rgba(255,255,255,.08); white-space: nowrap; }
+  .fe.me { border-color: #ff2e7e; background: rgba(255,46,126,.18); }
+  .fe .w { color: #8c97a5; font-weight: 500; margin: 0 6px; font-size: 12.5px; }
+  .fe .hs { color: #ffcc4d; font-size: 12px; font-weight: 800; margin-left: 6px; }
+  .fe.info { color: #8c97a5; font-weight: 500; font-size: 13px; }
+  .fe.out { opacity: 0; transition: opacity .4s; }
+  @keyframes feIn { from { transform: translateX(30px); opacity: 0; } }
+  #fStats { position: absolute; bottom: 3vh; left: 50%; transform: translateX(-50%); display: flex; border-radius: 14px; overflow: hidden; }
+  #fStats > div { padding: 9px 20px; text-align: center; min-width: 84px; }
+  #fStats > div + div { border-left: 1px solid rgba(255,255,255,.08); }
+  #fStats small { display: block; font-size: 10px; letter-spacing: .18em; color: #8c97a5; font-weight: 700; }
+  #fStats b { font-size: 24px; font-weight: 800; color: #fff; font-variant-numeric: tabular-nums; }
+  #fStats .k b { color: #2ec5ff; } #fStats .s b { color: #ffcc4d; }
+  #fStats .fhint { font-size: 11px; color: #8c97a5; align-self: center; min-width: 0; }
+  #fBanner { position: absolute; top: 22vh; left: 50%; transform: translateX(-50%); text-align: center; animation: bIn .35s cubic-bezier(.2,1.4,.4,1); }
+  #fBanner h1 { font-size: 54px; font-weight: 900; letter-spacing: .06em; color: #fff; text-shadow: 0 4px 24px rgba(255,46,126,.7); font-style: italic; }
+  #fBanner.info h1 { text-shadow: 0 4px 24px rgba(46,197,255,.7); font-size: 42px; }
+  #fBanner p { font-size: 16px; color: #dfe6ee; margin-top: 4px; text-shadow: 0 2px 8px #000; }
+  @keyframes bIn { from { transform: translateX(-50%) scale(.6); opacity: 0; } }
+  #fHit { position: absolute; top: 58vh; left: 50%; transform: translateX(-50%); font-size: 17px; font-weight: 800; color: #fff;
+    text-shadow: 0 2px 10px #000; animation: hIn .25s ease-out; }
+  #fHit span { color: #ff2e7e; }
+  @keyframes hIn { from { transform: translateX(-50%) translateY(10px); opacity: 0; } }
+  #fDead { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    background: radial-gradient(ellipse at center, rgba(120,0,20,.25), rgba(0,0,0,.55)); }
+  #fDead h2 { font-size: 46px; font-weight: 900; color: #ff4d6d; letter-spacing: .1em; }
+  #fDead p { font-size: 18px; color: #fff; margin-top: 8px; }
+  #fDead small { font-size: 14px; color: #c4ccd6; margin-top: 14px; }
+  #fWarn { position: absolute; top: 66vh; left: 50%; transform: translateX(-50%); padding: 14px 26px; border-radius: 12px;
+    background: rgba(160,10,30,.85); color: #fff; font-size: 18px; font-weight: 800; text-align: center; }
+  #fBoard, #fResult, #fPick { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); width: 560px; border-radius: 16px; padding: 18px 20px; }
+  #fBoard h3, #fResult h3, #fPick h3 { font-size: 13px; letter-spacing: .22em; color: #ff5a5a; font-weight: 800; margin-bottom: 12px; }
+  #fResult h2 { font-size: 30px; font-weight: 900; color: #fff; margin-bottom: 14px; }
+  .ft { width: 100%; border-collapse: collapse; font-size: 15px; }
+  .ft th { text-align: left; font-size: 11px; letter-spacing: .15em; color: #8c97a5; font-weight: 700; padding: 0 8px 8px; }
+  .ft td { padding: 9px 8px; border-top: 1px solid rgba(255,255,255,.06); color: #eef2f6; font-variant-numeric: tabular-nums; }
+  .ft td.n { text-align: right; } .ft th.n { text-align: right; }
+  .ft tr.me td { background: rgba(255,46,126,.14); }
+  .ft tr.first td:first-child { color: #ffcc4d; font-weight: 800; }
+  #fPick { pointer-events: auto; }
+  .lo { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .lo button { text-align: left; padding: 14px; border-radius: 12px; border: 1px solid rgba(255,255,255,.1); background: rgba(255,255,255,.04);
+    color: #eef2f6; cursor: pointer; font-family: inherit; }
+  .lo button b { display: block; font-size: 16px; } .lo button span { font-size: 12.5px; color: #8c97a5; }
+  .lo button:hover { border-color: rgba(255,255,255,.3); }
+  .lo button.on { border-color: #ff2e7e; background: rgba(255,46,126,.16); }
+  #fPick p { font-size: 12.5px; color: #8c97a5; margin-top: 12px; }
+</style>
+<div id="ffa" hidden>
+  <div id="fTop" class="glass"><div><small id="fArena">FFA</small><b id="fTime">10:00</b></div><div class="sep"></div><div><small>CÉL</small><b id="fGoal">25</b></div><div class="sep"></div><div><small>HELYEZÉS</small><b id="fRank">–</b></div></div>
+  <div id="fFeed"></div>
+  <div id="fStats" class="glass">
+    <div class="k"><small>ÖLÉS</small><b id="fK">0</b></div>
+    <div><small>HALÁL</small><b id="fD">0</b></div>
+    <div><small>K/D</small><b id="fKD">0.00</b></div>
+    <div class="s"><small>SOROZAT</small><b id="fS">0</b></div>
+    <div class="fhint">TAB tábla · F6 fegyver · /ffa kilep</div>
+  </div>
+  <div id="fBanner" hidden><h1 id="fBT"></h1><p id="fBS"></p></div>
+  <div id="fHit" hidden></div>
+  <div id="fWarn" hidden></div>
+  <div id="fDead" hidden><h2>MEGHALTÁL</h2><p id="fDK"></p><small id="fDS"></small></div>
+  <div id="fBoard" class="glass" hidden><h3>EREDMÉNYTÁBLA</h3><table class="ft" id="fBT2"></table></div>
+  <div id="fResult" class="glass" hidden><h3>A KÖR VÉGET ÉRT</h3><h2 id="fWin"></h2><table class="ft" id="fRT"></table><p style="margin-top:12px;color:#8c97a5;font-size:13px">Új kör 10 másodperc múlva…</p></div>
+  <div id="fPick" class="glass" hidden><h3>VÁLASSZ FEGYVERT</h3><div class="lo" id="fLo"></div><p>Mindegyikhez jár egy pisztoly is. Később az F6-tal válthatsz.</p></div>
+</div>
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const root = $('ffa');
+  const res = typeof GetParentResourceName === 'function' ? GetParentResourceName() : 'hotpursuit';
+  const post = (n, d) => fetch(`https://${res}/${n}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(d || {}) }).catch(() => {});
+  const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  let endsAt = 0, board = [], myName = '', timers = {};
+  const later = (k, ms, fn) => { clearTimeout(timers[k]); timers[k] = setTimeout(fn, ms); };
+
+  setInterval(() => {
+    if (root.hidden) return;
+    const s = Math.max(0, Math.round((endsAt - Date.now()) / 1000));
+    $('fTime').textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+  }, 250);
+
+  function table(el, list) {
+    el.innerHTML = '<tr><th>#</th><th>JÁTÉKOS</th><th class="n">ÖLÉS</th><th class="n">HALÁL</th><th class="n">K/D</th><th class="n">LEGJOBB</th></tr>' +
+      list.map((p, i) => `<tr class="${p.me ? 'me' : ''} ${i === 0 ? 'first' : ''}"><td>${i + 1}</td><td>${esc(p.name)}</td><td class="n">${p.kills}</td><td class="n">${p.deaths}</td><td class="n">${(p.kills / Math.max(1, p.deaths)).toFixed(2)}</td><td class="n">${p.best}</td></tr>`).join('');
+  }
+  function feed(html, cls) {
+    const el = document.createElement('div');
+    el.className = 'fe ' + (cls || '');
+    el.innerHTML = html;
+    $('fFeed').prepend(el);
+    while ($('fFeed').children.length > 6) $('fFeed').lastChild.remove();
+    setTimeout(() => el.classList.add('out'), 6000);
+    setTimeout(() => el.remove(), 6500);
+  }
+
+  window.addEventListener('message', (e) => {
+    const d = e.data || {};
+    if (d.action !== 'ffa') return;
+    switch (d.type) {
+      case 'show': root.hidden = false; $('fArena').textContent = 'FFA · ' + (d.name || '').toUpperCase(); $('fFeed').innerHTML = ''; break;
+      case 'hide': root.hidden = true; ['fBoard', 'fResult', 'fPick', 'fDead', 'fWarn', 'fBanner', 'fHit'].forEach((i) => ($(i).hidden = true)); break;
+      case 'state':
+        board = d.board || [];
+        endsAt = Date.now() + (d.endsIn || 0) * 1000;
+        $('fGoal').textContent = d.goal;
+        $('fRank').textContent = d.rank ? `${d.rank}/${d.total}` : '–';
+        $('fK').textContent = d.me.kills; $('fD').textContent = d.me.deaths; $('fS').textContent = d.me.streak;
+        $('fKD').textContent = (d.me.kills / Math.max(1, d.me.deaths)).toFixed(2);
+        const me = board.find((p) => p.me); if (me) myName = me.name;
+        if (!$('fBoard').hidden) table($('fBT2'), board);
+        if (!d.paused) $('fResult').hidden = true;
+        break;
+      case 'feed':
+        if (d.kind === 'kill') feed(`${esc(d.killer)}<span class="w">${esc(d.weapon || '')}</span>${esc(d.victim)}${d.headshot ? '<span class="hs">FEJLÖVÉS</span>' : ''}`, (d.killer === myName || d.victim === myName) ? 'me' : '');
+        else if (d.kind === 'suicide') feed(`${esc(d.victim)}<span class="w">meghalt</span>`, d.victim === myName ? 'me' : '');
+        else feed(esc(d.text), 'info');
+        break;
+      case 'banner':
+        $('fBT').textContent = d.title; $('fBS').textContent = d.sub || '';
+        $('fBanner').className = d.kind === 'info' ? 'info' : '';
+        $('fBanner').hidden = true; void $('fBanner').offsetWidth; $('fBanner').hidden = false;
+        later('banner', 3200, () => ($('fBanner').hidden = true));
+        break;
+      case 'hit':
+        $('fHit').innerHTML = `<span>✕</span> ${esc(d.text)}${d.streak > 1 ? ` · ${d.streak}× sorozat` : ''}`;
+        $('fHit').hidden = true; void $('fHit').offsetWidth; $('fHit').hidden = false;
+        later('hit', 1800, () => ($('fHit').hidden = true));
+        break;
+      case 'dead': {
+        $('fDK').textContent = d.killer ? `Megölt: ${d.killer}${d.weapon ? ' (' + d.weapon + ')' : ''}` : 'Meghaltál';
+        $('fDead').hidden = false;
+        let s = d.secs || 2;
+        $('fDS').textContent = `Újraéledés ${s} mp múlva…`;
+        clearInterval(timers.dead);
+        timers.dead = setInterval(() => { s--; $('fDS').textContent = s > 0 ? `Újraéledés ${s} mp múlva…` : 'Újraéledés…'; if (s <= -1) { clearInterval(timers.dead); $('fDead').hidden = true; } }, 1000);
+        break;
+      }
+      case 'warn':
+        if (d.secs < 0) $('fWarn').hidden = true;
+        else { $('fWarn').hidden = false; $('fWarn').textContent = `Elhagytad az arénát! Vissza ${d.secs} mp múlva`; }
+        break;
+      case 'board': table($('fBT2'), board); $('fBoard').hidden = false; break;
+      case 'boardHide': $('fBoard').hidden = true; break;
+      case 'result': {
+        const b = d.board || [];
+        $('fWin').textContent = b[0] && b[0].kills > 0 ? `🏆 ${b[0].name} nyert` : 'Döntetlen';
+        table($('fRT'), b);
+        $('fResult').hidden = false;
+        later('result', 10000, () => ($('fResult').hidden = true));
+        break;
+      }
+      case 'picker':
+        $('fLo').innerHTML = (d.list || []).map((l) => `<button data-id="${esc(l.id)}" class="${l.id === d.current ? 'on' : ''}"><b>${esc(l.label)}</b><span>${esc(l.desc)}</span></button>`).join('');
+        $('fPick').hidden = false;
+        break;
+    }
+  });
+  $('fLo').addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    $('fPick').hidden = true;
+    post('ffaPick', { id: b.dataset.id });
+  });
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !$('fPick').hidden) { $('fPick').hidden = true; post('ffaPick', {}); }
+  });
+})();
+</script>
 </body>
 </html>

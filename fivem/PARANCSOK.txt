@@ -35,6 +35,15 @@ VERSENY
 /kiszall                  Kiszállás a versenyből
 /palyatorles <név>        Pálya törlése
 
+FFA ARÉNA (Humane Labs, mindenki mindenki ellen)
+-------------------------------------------------
+/ffa                      Belépés (a helyed és a cuccaid kilépéskor visszaállnak)
+/ffa kilep                Kilépés
+/ffa top                  Örök FFA-ranglista
+TAB (nyomva tartva)       Eredménytábla
+F6                        Fegyvercsomag választása
+Egy kör 10 perc, vagy aki előbb eléri a 25 ölést.
+
 REKORDOK
 --------
 /toplista                 Örök ranglista
@@ -61,6 +70,8 @@ ADMIN (csak az adminoknak)
 /kont                           A konténerek helye, és mikor váltanak
 /konttp <1-5>                   Teleport egy konténerhez
 /kontmozgat <1-5> <hely 1-5>    Konténer áthelyezése
+/ffapont                        A helyed legyen FFA újraéledési pont
+/ffapontok                      A saját FFA-pontok törlése (vissza az alapokra)
 /tx                             txAdmin menü
 
 Konténeres autók kulcsai: rampbuggy, zentorno, voltic2, vigilante, ruiner2
@@ -74,4 +85,4 @@ U       ID-k (a FiveM beállításaiban átállítható)
 MEGJEGYZÉS
 ----------
 A /dv, /fix, /flip, /tpm, /heal, /car, /teszt, /garazs, /ped és /karakter
-kör vagy verseny közben le van tiltva.
+kör, verseny és FFA közben le van tiltva.
