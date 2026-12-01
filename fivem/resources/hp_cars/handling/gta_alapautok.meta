@@ -1345,7 +1345,7 @@
       </SubHandlingData>
     </Item>
     <Item type="CHandlingData">
-      <handlingName>GTR</handlingName>
+      <handlingName>R35</handlingName>
       <fMass value="1500.000000" />
       <fInitialDragCoeff value="8.000000" />
       <fPercentSubmerged value="85.000000" />

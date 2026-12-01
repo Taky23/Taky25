@@ -208,7 +208,7 @@ Config.RacerCars = {
       tune = { fDriveBiasFront = 0.0, fTractionCurveLateral = 21.0, fTractionCurveMax = 3.2 } },
     { label = 'Koenigsegg Jesko',         model = 'jesko2020', sound = 'entityxf',  fallback = 'entityxf', class = 'hyper',
       tune = { fDriveBiasFront = 0.0, fInitialDriveMaxFlatVel = 196.0, fTractionCurveMax = 3.1, topSpeedKmh = 315.0 } },
-    { label = 'Nissan GT-R R35 Stage 2',  model = 'gtr', sound = 'elegy2', alt = { 'r35', 'gtr35', 'r35gtr', 'nissangtr', 'gtrr35', 'gtr2017', 'gtrnismo', 'nismor35', 'skyline' },        fallback = 'elegy2',   class = 'sport',
+    { label = 'Nissan GT-R R35 Stage 2',  model = 'r35', sound = 'elegy2', alt = { 'gtr', 'gtr35', 'r35gtr', 'nissangtr', 'gtrr35', 'gtr2017', 'gtrnismo', 'nismor35' },        fallback = 'elegy2',   class = 'sport',
       tune = { fInitialDriveForce = 0.471, fDriveBiasFront = 0.45, fTractionCurveMax = 3.05, fLowSpeedTractionLossMult = 0.35 } },
     { label = 'Audi RS Q3 Mansory',       model = 'mansoryrsq3', sound = 'rocoto',       fallback = 'rocoto',   class = 'suv' },
     { label = 'Toyota Supra Mk5',         model = 'pbmk5', sound = 'jester4',        fallback = 'jester4',  class = 'sport',
