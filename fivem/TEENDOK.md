@@ -11,3 +11,9 @@
 ## Függőben
 - FFA újraéledési pontok pontosítása a Humane Labsben (`/ffapont`).
 - Admin menü és FFA kipróbálása játékban.
+
+## Event-ötletek (kiválasztva, később megcsinálni)
+1. **Bújócska tárgyként (Prop Hunt):** a bújók tárgyakká (kuka, hordó, tűzcsap…) változnak és
+   elbújnak egy környéken; a keresőknek 5 percük van. Ha a kereső rossz tárgyra lő, ő sebződik.
+2. **GTA-s helykitalálás:** a szerver mutat egy képet a térkép egy véletlen pontjáról, mindenki
+   odarohan, ahol szerinte van. Aki 2 perc alatt a legközelebb ér, pontot kap. 5 kör egy játék.
