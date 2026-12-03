@@ -34,6 +34,7 @@ client_scripts {
     'client/peds.lua',
     'client/ffa.lua',
     'client/admin.lua',
+    'client/parkour.lua',
 }
 
 server_scripts {
@@ -42,6 +43,7 @@ server_scripts {
     'server/containers.lua',
     'server/ffa.lua',
     'server/admin.lua',
+    'server/parkour.lua',
 }
 
 dependencies {

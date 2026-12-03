@@ -405,3 +405,24 @@ Config.FFA = {
     },
     sidearm = 'WEAPON_PISTOL',
 }
+
+-- ───────────── Égi Parkour (nagyon nehéz, több tucat szakasz) ─────────────
+-- /parkour = belépés, /parkour ki = kilépés, /parkour top = ranglista
+-- Magasan a levegőben épül fel (nulla FPS-veszteség), leesés = vissza az utolsó checkpointhoz.
+-- A pályát minden kliens UGYANABBÓL a "seed"-ből építi, szóval mindenki ugyanazt látja.
+Config.Parkour = {
+    base         = { x = 1700.0, y = 3700.0, z = 950.0 },  -- a start platform teteje nagyjából itt van
+    seed         = 20260,     -- a pálya "kódja"; ezt átírva teljesen más pálya épül
+    stages       = 30,        -- hány szakasz (checkpoint) legyen
+    perStageMin  = 5,         -- egy szakaszban legalább ennyi ugró-platform
+    perStageMax  = 9,         -- legfeljebb ennyi
+    firstHeading = 90.0,      -- indulási irány (fok)
+    gapStart     = 2.1,       -- kezdő rés a platformok közt (m)
+    gapEnd       = 3.1,       -- az utolsó szakaszok rése (m) – ennyire kemény a vége
+    riseStart    = 0.3,       -- kezdő emelkedés/ugrás felfelé (m)
+    riseEnd      = 1.2,       -- a vége felé ekkorát kell felugrani
+    turnStart    = 8.0,       -- kezdő kanyargás (fok)
+    turnEnd      = 40.0,      -- a vége felé erősen kanyarog (nehéz irányítani)
+    beamFrom     = 12,        -- ettől a szakasztól jönnek a keskeny gerendák is
+    fallBelow    = 14.0,      -- ennyivel az utolsó checkpoint alá esve dob vissza
+}

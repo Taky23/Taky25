@@ -87,3 +87,14 @@ MEGJEGYZÉS
 ----------
 A /dv, /fix, /flip, /tpm, /heal, /car, /teszt, /garazs, /ped és /karakter
 kör, verseny és FFA közben le van tiltva.
+
+ÉGI PARKOUR (nagyon nehéz, több tucat szakasz, magasan a levegőben)
+-------------------------------------------------------------------
+/parkour         - belépés az égi parkourba (felteleportál a startra)
+/parkour ki      - kilépés, vissza oda, ahol voltál
+/parkour top     - örök ranglista (ki teljesítette, legjobb idő / meddig jutott)
+
+- Gyalogos parkour; leesés = vissza az utolsó checkpointhoz (nem az elejére).
+- A pálya minden kliensen ugyanaz (a config seed-jéből épül).
+- A nehézség a config.lua Config.Parkour résznél hangolható
+  (stages, gapStart/gapEnd, riseStart/riseEnd, turnStart/turnEnd, beamFrom).
