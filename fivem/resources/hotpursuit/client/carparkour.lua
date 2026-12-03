@@ -39,12 +39,13 @@ local function build()
         for _ = 1, n do
             local prev = plats[#plats]
             local gap, dz
-            if rnd() < 0.78 then
+            -- MINDIG lapos vagy lefelé (soha nem felfelé-fal), hogy autóval átjárható legyen
+            if rnd() < 0.7 then
                 gap = lerp(P.gapStart, P.gapEnd, tprog) * rr(0.9, 1.1)
                 dz  = -lerp(P.dropStart, P.dropEnd, tprog) * rr(0.7, 1.1)
             else
-                gap = P.upGap * rr(0.9, 1.1)
-                dz  = P.upRise * rr(0.8, 1.1)
+                gap = rr(2.0, 3.2)
+                dz  = -rr(0.0, P.dropStart)
             end
             local turn = lerp(P.turnStart, P.turnEnd, tprog)
             ang = ang + rr(-turn, turn)
