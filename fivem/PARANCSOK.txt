@@ -98,3 +98,19 @@ kör, verseny és FFA közben le van tiltva.
 - A pálya minden kliensen ugyanaz (a config seed-jéből épül).
 - A nehézség a config.lua Config.Parkour résznél hangolható
   (stages, gapStart/gapEnd, riseStart/riseEnd, turnStart/turnEnd, beamFrom).
+
+AUTÓS ÉGI PARKOUR (kocsival, magasan a levegőben)
+-------------------------------------------------
+/autoparkour      - belépés (kapsz egy autót, felteleportál a startra)
+/autoparkour ki   - kilépés
+/autoparkour top  - ranglista
+- Enyhén lejtő pálya, leesés = vissza az utolsó checkpointhoz.
+- Nehézség: config.lua Config.CarParkour (gap, drop, turn, stages).
+
+RC BANDITO VERSENY (mini autó, méretarányos ovál pálya)
+-------------------------------------------------------
+/rcverseny        - belépés (időfutam, kapsz egy RC Banditót)
+/rcverseny ki     - kilépés
+/rcverseny top    - ranglista (legjobb idő)
+- X gomb = reset (ha felborulsz / leesel a pályáról).
+- Pálya/kör: config.lua Config.RCRace (center, radiusX/Y, points, laps).

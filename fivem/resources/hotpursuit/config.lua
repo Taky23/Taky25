@@ -426,3 +426,41 @@ Config.Parkour = {
     beamFrom     = 12,        -- ettől a szakasztól jönnek a keskeny gerendák is
     fallBelow    = 14.0,      -- ennyivel az utolsó checkpoint alá esve dob vissza
 }
+
+-- ───────────── Autós égi parkour (kocsival, magasan a levegőben) ─────────────
+-- /autoparkour = belépés, /autoparkour ki = kilépés, /autoparkour top = ranglista
+-- A pálya enyhén lejt, így a nagy ugrások "lefelé" mennek (biztosan átérhetők),
+-- a nehézséget a hossz, a kanyarok, a magasság és a keskeny szakaszok adják.
+Config.CarParkour = {
+    base         = { x = 1400.0, y = 4650.0, z = 1000.0 },  -- a start platform teteje
+    seed         = 73310,
+    model        = 'sultan',   -- a parkour-autó modellje (jó tapadású sport)
+    stages       = 22,         -- hány szakasz (checkpoint)
+    perStageMin  = 2,
+    perStageMax  = 4,
+    firstHeading = 90.0,
+    gapStart     = 3.0,        -- kezdő rés (m)
+    gapEnd       = 5.5,        -- a vége felé ekkora rés
+    dropStart    = 0.6,        -- a platformok ennyivel lejjebb kerülnek (lefelé ugrás)
+    dropEnd      = 1.8,
+    upGap        = 2.2,        -- a ritka "felfelé" ugrásnál ekkora a rés
+    upRise       = 0.7,        -- és ennyit emelkedik
+    turnStart    = 4.0,        -- kezdő kanyargás (fok)
+    turnEnd      = 16.0,       -- a vége felé erősebb kanyargás
+    fallBelow    = 22.0,       -- ennyivel az utolsó checkpoint alá esve dob vissza
+}
+
+-- ───────────── RC Bandito verseny (mini autó, méretarányos ovál pálya) ─────────────
+-- /rcverseny = belépés (időfutam), /rcverseny ki = kilépés, /rcverseny top = ranglista
+-- Lapos területen, a pici RC Banditóhoz méretezett szűk pályán, körökre megy.
+Config.RCRace = {
+    model     = 'rcbandito',
+    center    = { x = -1336.0, y = -3044.0, z = 13.95 },  -- a reptéri apron (lapos)
+    radiusX   = 48.0,     -- az ovál pálya féltengelye X-ben
+    radiusY   = 32.0,     -- és Y-ban (kicsi, a mini autóhoz)
+    points    = 12,       -- hány kapu/checkpoint a körben
+    laps      = 3,        -- hány kör a verseny
+    cpRadius  = 4.5,      -- ekkora közelségre számít a checkpoint
+    gateHalf  = 3.2,      -- a bója-kapuk fél szélessége
+    countdown = 4,        -- indulás előtti visszaszámlálás (mp)
+}

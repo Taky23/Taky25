@@ -35,6 +35,8 @@ client_scripts {
     'client/ffa.lua',
     'client/admin.lua',
     'client/parkour.lua',
+    'client/carparkour.lua',
+    'client/rcrace.lua',
 }
 
 server_scripts {
