@@ -83,6 +83,8 @@ local function spawnProps()
     local mh = loadModel(CONTAINER)
     if not mh then return end
     local LEN, WID, TOP = course.LEN, course.WID, course.TOP
+    local _, mx = GetModelDimensions(mh)
+    if mx and mx.z then TOP = mx.z end      -- pontos konténer-tető magasság
     local cnt = 0
     for _, p in ipairs(course.plats) do
         local ang = p.h

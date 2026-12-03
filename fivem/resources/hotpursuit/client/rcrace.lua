@@ -58,7 +58,7 @@ local function loadModel(m)
     return HasModelLoaded(h) and h or nil
 end
 
-local function spawnCones()
+local function spawnCones(gz)
     if #cones > 0 then return end
     local mh = loadModel(CONE)
     if not mh then return end
@@ -73,8 +73,8 @@ local function spawnCones()
         for _, s in ipairs({ -1, 1 }) do
             local cx = p.x + px * R.gateHalf * s
             local cy = p.y + py * R.gateHalf * s
-            local gz = groundAt(cx, cy, p.z)
-            local obj = CreateObject(mh, cx, cy, gz, false, false, false)
+            local obj = CreateObject(mh, cx, cy, gz + 1.0, false, false, false)
+            PlaceObjectOnGroundProperly(obj)
             FreezeEntityPosition(obj, true)
             SetEntityCollision(obj, true, true)
             cones[#cones + 1] = obj
@@ -157,14 +157,29 @@ local function enter()
     active = true
     DoScreenFadeOut(250)
     while not IsScreenFadedOut() do Wait(0) end
-    spawnCones()
+
+    -- a talaj collisionjét betöltjük a pálya közepén, és onnan vesszük a pontos magasságot
+    ped = PlayerPedId()
+    SetEntityCoordsNoOffset(ped, R.center.x, R.center.y, R.center.z, false, false, false)
+    FreezeEntityPosition(ped, true)
+    local t0 = GetGameTimer()
+    RequestCollisionAtCoord(R.center.x, R.center.y, R.center.z)
+    while not HasCollisionLoadedAroundEntity(ped) and GetGameTimer() - t0 < 3000 do
+        RequestCollisionAtCoord(R.center.x, R.center.y, R.center.z)
+        Wait(0)
+    end
+    local gz = groundAt(R.center.x, R.center.y, R.center.z + 3.0)
+    for _, p in ipairs(track) do p.z = gz end
+
+    spawnCones(gz)
 
     local s = track[1]
     local nx = track[2]
     local h = headingFromTo(s.x, s.y, nx.x, nx.y)
     nextIdx, lap, racing = 2, 0, false
-    cpResume = { x = s.x, y = s.y, z = s.z, h = h }
-    spawnCarAt(s.x, s.y, s.z, h)
+    cpResume = { x = s.x, y = s.y, z = gz, h = h }
+    spawnCarAt(s.x, s.y, gz, h)
+    FreezeEntityPosition(ped, false)
     ped = PlayerPedId()
     if veh and DoesEntityExist(veh) then SetPedIntoVehicle(ped, veh, -1) end
     DoScreenFadeIn(300)

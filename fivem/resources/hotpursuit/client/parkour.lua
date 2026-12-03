@@ -84,15 +84,24 @@ local function loadModel(m)
     return HasModelLoaded(h) and h or nil
 end
 
+local function topOf(h, fb)
+    if not h then return fb end
+    local _, mx = GetModelDimensions(h)
+    return (mx and mx.z) or fb
+end
+
 local function spawnProps()
     if #objs > 0 then return end
     local cont = loadModel(CONTAINER)
     local beam = loadModel(BEAM)
+    local contTop = topOf(cont, 1.30)
+    local beamTop = topOf(beam, 0.55)
     local fallback = cont or beam
+    local fbTop = (fallback == beam) and beamTop or contTop
     for i, p in ipairs(course.plats) do
-        local mh, top = cont, p.top
-        if p.model == BEAM then mh, top = beam, 0.55 end
-        if not mh then mh, top = fallback, (fallback == beam and 0.55 or 1.30) end
+        local mh, top = cont, contTop
+        if p.model == BEAM then mh, top = beam, beamTop end
+        if not mh then mh, top = fallback, fbTop end
         if mh then
             local obj = CreateObject(mh, p.x, p.y, p.z - top, false, false, false)
             SetEntityHeading(obj, p.h)
@@ -154,9 +163,12 @@ local function enter()
     ped = PlayerPedId()
     RemoveAllPedWeapons(ped, true)
     SetEntityInvincible(ped, true)          -- esés/összes seb ne öljön meg
-    FreezeEntityPosition(ped, false)
     SetEntityCoordsNoOffset(ped, sp.x, sp.y, sp.z + 1.0, false, false, false)
     SetEntityHeading(ped, cpPos.h)
+    FreezeEntityPosition(ped, true)         -- amíg a platform collisionje betölt
+    RequestCollisionAtCoord(sp.x, sp.y, sp.z)
+    Wait(400)
+    FreezeEntityPosition(ped, false)
     startAt = GetGameTimer()
     DoScreenFadeIn(300)
     Notify(('~y~Égi Parkour~s~ – %d szakasz. Leesés = vissza az utolsó checkpointhoz. Kilépés: /parkour ki'):format(#course.cps))
