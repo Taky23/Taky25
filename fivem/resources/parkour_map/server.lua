@@ -85,18 +85,6 @@ local function parseMapEditor(xml)
     return props, tele
 end
 
-local function parseMap(fname)
-    local xml = LoadResourceFile(GetCurrentResourceName(), fname)
-    if not xml or xml == '' then return nil end
-    local props, tele = parseMenyoo(xml)
-    local fmt = 'menyoo'
-    if #props == 0 then
-        props, tele = parseMapEditor(xml)
-        fmt = 'mapeditor'
-    end
-    return { file = fname, coords = tele, props = props, fmt = fmt }
-end
-
 local MAPS = {}
 
 CreateThread(function()
@@ -105,13 +93,20 @@ CreateThread(function()
         'map6.xml', 'map7.xml', 'map8.xml', 'map9.xml', 'map10.xml',
     }
     for _, n in ipairs(names) do
-        local m = parseMap(n)
-        if m then
-            if #m.props > 0 then
-                MAPS[#MAPS + 1] = m
-                print(('[parkour_map] %s: %d prop beolvasva (%s).'):format(n, #m.props, m.fmt))
+        local xml = LoadResourceFile(GetCurrentResourceName(), n)
+        if xml and xml ~= '' then
+            print(('[parkour_map] %s: %d byte beolvasva.'):format(n, #xml))
+            local props, tele = parseMenyoo(xml)
+            local fmt = 'menyoo'
+            if #props == 0 then
+                props, tele = parseMapEditor(xml)
+                fmt = 'mapeditor'
+            end
+            if #props > 0 then
+                MAPS[#MAPS + 1] = { file = n, coords = tele, props = props, fmt = fmt }
+                print(('[parkour_map]   -> %d prop (%s).'):format(#props, fmt))
             else
-                print(('[parkour_map] %s: 0 prop - ismeretlen formatum vagy ures/HTML fajl!'):format(n))
+                print(('[parkour_map]   -> 0 prop! ismeretlen formatum (nem Menyoo/Map Editor) vagy HTML.'))
             end
         end
     end
