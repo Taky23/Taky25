@@ -1,88 +1,113 @@
--- parkour_map – szerver oldal
--- Beolvassa a pályafájlokat (map.xml, map2.xml ... map10.xml), kétféle formátumot ismer:
---   • Menyoo Spooner  (<Placement> + <PositionRotation>)
---   • Map Editor      (<MapObject> + <Position> + <Rotation>)
--- A beparszolt propokat elküldi a klienseknek, akik lerakják őket lokálisan.
+-- parkour_map – szerver oldal (v3 – univerzalis parser)
+-- Beolvassa a palyafajlokat (map.xml, map2.xml ... map10.xml) es tobbfele
+-- XML formatumot is ismer: Menyoo Spooner, Map Editor, es ezek valtozatai
+-- (gyerek-tag <X> VAGY attributum x="", kis- es nagybetu is).
+-- A beparszolt propokat elkuldi a klienseknek, akik lerakjak oket lokalisan.
 
 local function toF(s)
     if not s then return nil end
-    s = s:gsub(',', '.')
+    s = s:gsub('%s+', ''):gsub(',', '.')
     return tonumber(s)
 end
 
--- X/Y/Z kinyerése egy blokkból: gyerek-tag (<Position><X>..) VAGY attribútum (<Position X=".."/>) stílus
+-- Egy koordinata-komponens kiszedese blokkbol: gyerek-tag VAGY attributum,
+-- kis- es nagybetu is (X vagy x).
+local function childval(block, letter)
+    return block:match('<' .. letter:upper() .. '>(.-)</' .. letter:upper() .. '>')
+        or block:match('<' .. letter:lower() .. '>(.-)</' .. letter:lower() .. '>')
+end
+
+local function attrval(s, letter)
+    return s:match('[%s<]' .. letter:upper() .. '%s*=%s*"([^"]*)"')
+        or s:match('[%s<]' .. letter:lower() .. '%s*=%s*"([^"]*)"')
+end
+
+-- X/Y/Z egy adott tag-bol (pl. 'Position', 'PositionRotation', 'Rotation').
+-- Kezeli: <Tag><X>..</X>..</Tag>  ES  <Tag x=".." y=".." z=".."/> formakat is.
 local function xyz(block, tag)
     local sub = block:match('<' .. tag .. '>(.-)</' .. tag .. '>')
     if sub then
-        local x = toF(sub:match('<X>(.-)</X>'))
-        local y = toF(sub:match('<Y>(.-)</Y>'))
-        local z = toF(sub:match('<Z>(.-)</Z>'))
+        local x, y, z = toF(childval(sub, 'X')), toF(childval(sub, 'Y')), toF(childval(sub, 'Z'))
         if x and y and z then return x, y, z end
     end
-    local a = block:match('<' .. tag .. '[^>]->')
+    local a = block:match('<' .. tag .. '[^>]*/?>')
     if a then
-        local x = toF(a:match('X="([^"]*)"'))
-        local y = toF(a:match('Y="([^"]*)"'))
-        local z = toF(a:match('Z="([^"]*)"'))
+        local x, y, z = toF(attrval(a, 'X')), toF(attrval(a, 'Y')), toF(attrval(a, 'Z'))
         if x and y and z then return x, y, z end
     end
     return nil
 end
 
--- Menyoo Spooner formátum
-local function parseMenyoo(xml)
-    local props, tele = {}, nil
-    local rx, ry, rz = xml:match('<ReferenceCoords>.-<X>(.-)</X>.-<Y>(.-)</Y>.-<Z>(.-)</Z>')
-    if rx then tele = { x = toF(rx) or 0.0, y = toF(ry) or 0.0, z = toF(rz) or 0.0 } end
-    for block in xml:gmatch('<Placement>(.-)</Placement>') do
-        local hash
-        local name = block:match('<HashName>(.-)</HashName>')
-        if name and name ~= '' then
-            hash = GetHashKey(name)
-        else
-            local mh = block:match('<ModelHash>(.-)</ModelHash>')
-            if mh then hash = math.tointeger(tonumber(mh) or 0) end
-        end
-        local ptype = block:match('<Type>(.-)</Type>')
-        local isProp = (not ptype) or ptype == '3' or ptype == ''
-        if hash and isProp then
-            local x, y, z = xyz(block, 'PositionRotation')
-            if x then
-                local pr = block:match('<PositionRotation>(.-)</PositionRotation>') or ''
-                props[#props + 1] = {
-                    h = hash, x = x, y = y, z = z,
-                    p = toF(pr:match('<Pitch>(.-)</Pitch>')) or 0.0,
-                    r = toF(pr:match('<Roll>(.-)</Roll>')) or 0.0,
-                    w = toF(pr:match('<Yaw>(.-)</Yaw>')) or 0.0,
-                }
-                if not tele then tele = { x = x, y = y, z = z } end
-            end
-        end
+-- Modell-hash kiszedese egy blokkbol (nevbol vagy szam-hashbol).
+local function hashOf(block)
+    local name = block:match('<HashName>(.-)</HashName>')
+    if name and name ~= '' then return GetHashKey(name) end
+    local mh = block:match('<ModelHash>(.-)</ModelHash>')
+        or block:match('<Hash>(.-)</Hash>')
+        or block:match('<Model>(.-)</Model>')
+    if mh then
+        mh = mh:gsub('%s+', '')
+        local n = tonumber(mh)
+        if n then return math.tointeger(n) or n end
+        if mh ~= '' then return GetHashKey(mh) end
     end
-    return props, tele
+    return nil
 end
 
--- Map Editor formátum
-local function parseMapEditor(xml)
-    local props, tele = {}, nil
-    for block in xml:gmatch('<MapObject>(.-)</MapObject>') do
-        local ptype = block:match('<Type>(.-)</Type>')
-        local isProp = (not ptype) or ptype == 'Prop' or ptype == ''
-        local mh = block:match('<Hash>(.-)</Hash>') or block:match('<ModelHash>(.-)</ModelHash>')
-        local hash = mh and math.tointeger(tonumber(mh) or 0)
-        if hash and isProp then
-            local x, y, z = xyz(block, 'Position')
-            if x then
-                local rp, rr, rw = xyz(block, 'Rotation')
-                props[#props + 1] = {
-                    h = hash, x = x, y = y, z = z,
-                    p = rp or 0.0, r = rr or 0.0, w = rw or 0.0,
-                }
-                if not tele then tele = { x = x, y = y, z = z } end
+-- Forgatas kiszedese: Menyoo (Pitch/Roll/Yaw) VAGY Rotation X/Y/Z.
+local function rotOf(block)
+    local pr = block:match('<PositionRotation>(.-)</PositionRotation>')
+    if pr then
+        local p = toF(pr:match('<Pitch>(.-)</Pitch>') or pr:match('<pitch>(.-)</pitch>'))
+        local r = toF(pr:match('<Roll>(.-)</Roll>') or pr:match('<roll>(.-)</roll>'))
+        local y = toF(pr:match('<Yaw>(.-)</Yaw>') or pr:match('<yaw>(.-)</yaw>'))
+        if p or r or y then return p or 0.0, r or 0.0, y or 0.0 end
+    end
+    local rx, ry, rz = xyz(block, 'Rotation')
+    if rx then return rx, ry, rz end
+    return 0.0, 0.0, 0.0
+end
+
+-- Pozicio kiszedese tobb lehetseges tag-bol.
+local function posOf(block)
+    local x, y, z = xyz(block, 'PositionRotation')
+    if x then return x, y, z end
+    x, y, z = xyz(block, 'Position')
+    if x then return x, y, z end
+    x, y, z = xyz(block, 'Coords')
+    if x then return x, y, z end
+    x, y, z = xyz(block, 'Coordinates')
+    if x then return x, y, z end
+    return nil
+end
+
+-- Univerzalis parser: vegigmegy a lehetseges "objektum" burkolo tageken,
+-- es amelyikkel talal propokat, azt hasznalja.
+local function parseAny(xml)
+    -- teleport kiindulopont (Menyoo-nal van ReferenceCoords)
+    local tele
+    local rx, ry, rz = xml:match('<ReferenceCoords>.-<X>(.-)</X>.-<Y>(.-)</Y>.-<Z>(.-)</Z>')
+    if rx then tele = { x = toF(rx) or 0.0, y = toF(ry) or 0.0, z = toF(rz) or 0.0 } end
+
+    local wrappers = { 'Placement', 'MapObject', 'Object', 'Prop', 'Entity', 'Item' }
+    for _, w in ipairs(wrappers) do
+        local props = {}
+        for block in xml:gmatch('<' .. w .. '[%s>](.-)</' .. w .. '>') do
+            local hash = hashOf(block)
+            if hash then
+                local x, y, z = posOf(block)
+                if x then
+                    local p, r, yw = rotOf(block)
+                    props[#props + 1] = { h = hash, x = x, y = y, z = z, p = p, r = r, w = yw }
+                    if not tele then tele = { x = x, y = y, z = z } end
+                end
             end
         end
+        if #props > 0 then
+            return props, tele, w
+        end
     end
-    return props, tele
+    return {}, tele, nil
 end
 
 local MAPS = {}
@@ -97,17 +122,13 @@ CreateThread(function()
         local xml = LoadResourceFile(GetCurrentResourceName(), n)
         if xml and xml ~= '' then
             print(('[parkour_map] %s: %d byte beolvasva.'):format(n, #xml))
-            local props, tele = parseMenyoo(xml)
-            local fmt = 'menyoo'
-            if #props == 0 then
-                props, tele = parseMapEditor(xml)
-                fmt = 'mapeditor'
-            end
+            local props, tele, w = parseAny(xml)
             if #props > 0 then
-                MAPS[#MAPS + 1] = { file = n, coords = tele, props = props, fmt = fmt }
-                print(('[parkour_map]   -> %d prop (%s).'):format(#props, fmt))
+                MAPS[#MAPS + 1] = { file = n, coords = tele, props = props }
+                print(('[parkour_map]   -> %d prop (<%s> blokkok).'):format(#props, w))
             else
-                print(('[parkour_map]   -> 0 prop! ismeretlen formatum (nem Menyoo/Map Editor) vagy HTML.'))
+                print(('[parkour_map]   -> 0 prop! Ismeretlen formatum. Elso 300 karakter:'))
+                print('[parkour_map]   ' .. (xml:sub(1, 300):gsub('[\r\n]', ' ')))
             end
         end
     end
@@ -137,12 +158,12 @@ local function sendTo(target)
     end
 end
 
-local sent = {}   -- hogy ne kuldjuk ketszer ugyanannak (ne duplazodjanak a propok)
+local sent = {}
 
 RegisterNetEvent('parkour_map:request', function()
     local src = source
-    if not READY then return end       -- meg nem allt ossze; a kliens ujrapróbál
-    if sent[src] then return end        -- mar megkapta
+    if not READY then return end
+    if sent[src] then return end
     sent[src] = true
     sendTo(src)
 end)

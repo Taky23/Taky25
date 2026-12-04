@@ -11,6 +11,9 @@ client_script 'client.lua'
 server_script 'server.lua'
 
 -- A LoadResourceFile csak a felsorolt fajlokat latja -> a palyafajlokat deklaralni kell.
+-- Expliciten is felsoroljuk (hogy a glob biztosan ne legyen gond).
 files {
+    'map.xml', 'map2.xml', 'map3.xml', 'map4.xml', 'map5.xml',
+    'map6.xml', 'map7.xml', 'map8.xml', 'map9.xml', 'map10.xml',
     'map*.xml',
 }
