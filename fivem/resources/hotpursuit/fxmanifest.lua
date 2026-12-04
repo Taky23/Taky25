@@ -34,8 +34,6 @@ client_scripts {
     'client/peds.lua',
     'client/ffa.lua',
     'client/admin.lua',
-    'client/parkour.lua',
-    'client/carparkour.lua',
     'client/rcrace.lua',
 }
 

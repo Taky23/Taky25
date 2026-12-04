@@ -145,8 +145,6 @@ local function enter()
     if HP_InRound() then Notify('Üldözés / verseny / parkour közben nem lehet.') return end
     if HP_TuningOpen and HP_TuningOpen() then return end
     if HP_FFALeave then HP_FFALeave() end
-    if HP_ParkourLeave then HP_ParkourLeave() end
-    if HP_CarParkLeave then HP_CarParkLeave() end
     track = track or buildTrack()
 
     local ped = PlayerPedId()

@@ -292,7 +292,7 @@ end
 
 RegisterCommand('karakter', function() openCreator() end, false)
 
-function HP_InRound() return inRound or HP_RaceActive() or (HP_FFAActive and HP_FFAActive()) or (HP_ParkourActive and HP_ParkourActive()) or (HP_CarParkActive and HP_CarParkActive()) or (HP_RCActive and HP_RCActive()) end
+function HP_InRound() return inRound or HP_RaceActive() or (HP_FFAActive and HP_FFAActive()) or (HP_RCActive and HP_RCActive()) end
 
 -- ───────────── garázs ─────────────
 
@@ -361,8 +361,6 @@ RegisterCommand('garazs', function() HP_OpenGarage(nil) end, false)
 -- admin menü: mindenki a lobbiba (üldözés / verseny közben nem)
 RegisterNetEvent('hp:adm:lobby', function()
     if HP_FFALeave then HP_FFALeave() end
-    if HP_ParkourLeave then HP_ParkourLeave() end
-    if HP_CarParkLeave then HP_CarParkLeave() end
     if HP_RCLeave then HP_RCLeave() end
     if not inRound and not HP_RaceActive() then toLobby() end
 end)
@@ -450,8 +448,6 @@ end
 
 RegisterNetEvent('hp:roundStart', function(d)
     if HP_FFALeave then HP_FFALeave() end
-    if HP_ParkourLeave then HP_ParkourLeave() end
-    if HP_CarParkLeave then HP_CarParkLeave() end
     if HP_RCLeave then HP_RCLeave() end
     role, racers, cops = d.role, d.racers or {}, d.cops or {}
     outRacers, busted, bustProg, endScreen, released = {}, false, 0.0, nil, false
@@ -902,8 +898,6 @@ end
 
 RegisterNetEvent('hp:raceStart', function(d)
     if HP_FFALeave then HP_FFALeave() end
-    if HP_ParkourLeave then HP_ParkourLeave() end
-    if HP_CarParkLeave then HP_CarParkLeave() end
     if HP_RCLeave then HP_RCLeave() end
     if inRound then return end
     local cps = d.cps
