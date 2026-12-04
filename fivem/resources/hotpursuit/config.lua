@@ -231,6 +231,14 @@ Config.RacerCars = {
     { label = 'Audi A1 ABT',              model = 'audia1abt', sound = 'sultan',    fallback = 'blista',   class = 'sport',
       tune = { fMass = 1200.0, fDriveBiasFront = 0.9, fInitialDriveForce = 0.40, fInitialDriveMaxFlatVel = 160.0,
                fSteeringLock = 45.0, fTractionCurveMax = 2.85, fLowSpeedTractionLossMult = 0.5, topSpeedKmh = 230.0 } },
+    -- BMW M3 GTR E46 (NFS Most Wanted) – hátsókerék-hajtású versenyautó, erős tapadás
+    { label = 'BMW M3 GTR E46 (NFS)',     model = 'm3gtr', sound = 'comet6',      fallback = 'comet6',   class = 'sport',
+      tune = { fDriveBiasFront = 0.0, fInitialDriveForce = 0.49, fInitialDriveMaxFlatVel = 182.0,
+               fTractionCurveMax = 3.10, fTractionCurveMin = 2.85, fTractionCurveLateral = 21.5,
+               fBrakeForce = 1.80, fSteeringLock = 40.0, fLowSpeedTractionLossMult = 0.4, topSpeedKmh = 285.0 } },
+    -- Ford Mustang GT (Rmod Customs) – amerikai izomautó, hátsókerék-hajtás
+    { label = 'Ford Mustang GT',          model = 'rmodmustang', sound = 'dominator', fallback = 'dominator', class = 'muscle',
+      tune = { fInitialDriveForce = 0.47, fInitialDriveMaxFlatVel = 172.0, topSpeedKmh = 270.0 } },
 }
 
 -- ═══════════════════════════════════════════════════════════════
