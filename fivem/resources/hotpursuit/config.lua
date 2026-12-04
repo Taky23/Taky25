@@ -222,6 +222,15 @@ Config.RacerCars = {
       tune = { fDriveBiasFront = 0.1, fInitialDriveForce = 0.52, fInitialDriveMaxFlatVel = 188.0,
                fTractionCurveMax = 3.35, fTractionCurveMin = 3.05, fTractionCurveLateral = 22.5,
                fBrakeForce = 1.95, fSteeringLock = 40.0, fLowSpeedTractionLossMult = 0.3, topSpeedKmh = 288.0 } },
+    -- Nissan Skyline R35 Widebody (ToraGTRWB) – összkerékhajtású GT-R, brutál tapadás
+    { label = 'Nissan GT-R R35 Widebody', model = 'ToraGTRWB', sound = 'elegy2',   fallback = 'elegy2',   class = 'hyper',
+      tune = { fDriveBiasFront = 0.4, fInitialDriveForce = 0.52, fInitialDriveMaxFlatVel = 188.0,
+               fTractionCurveMax = 3.25, fTractionCurveMin = 3.00, fTractionCurveLateral = 22.0,
+               fBrakeForce = 1.80, fLowSpeedTractionLossMult = 0.35, topSpeedKmh = 300.0 } },
+    -- Audi A1 ABT (audia1abt) – kicsi, fürge, elsőkerék-hajtású hot hatch
+    { label = 'Audi A1 ABT',              model = 'audia1abt', sound = 'sultan',    fallback = 'blista',   class = 'sport',
+      tune = { fMass = 1200.0, fDriveBiasFront = 0.9, fInitialDriveForce = 0.40, fInitialDriveMaxFlatVel = 160.0,
+               fSteeringLock = 45.0, fTractionCurveMax = 2.85, fLowSpeedTractionLossMult = 0.5, topSpeedKmh = 230.0 } },
 }
 
 -- ═══════════════════════════════════════════════════════════════
