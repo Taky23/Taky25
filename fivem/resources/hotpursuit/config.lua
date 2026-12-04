@@ -217,6 +217,11 @@ Config.RacerCars = {
       tune = { fInitialDriveForce = 0.482, fDriveBiasFront = 0.0, fMass = 1450.0, fInitialDriveMaxFlatVel = 178.0,
                fTractionCurveMax = 3.15, fTractionCurveMin = 2.90, fTractionCurveLateral = 20.5,
                fBrakeForce = 1.71, fSteeringLock = 40.0, fLowSpeedTractionLossMult = 0.4, topSpeedKmh = 290.0 } },
+    -- Obey 10F GT3 (tenfgt3) – versenyautó: brutális tapadás, erős fékek (GT3 jelleg)
+    { label = 'Obey 10F GT3',             model = 'tenfgt3', sound = 't20',        fallback = 't20',      class = 'hyper',
+      tune = { fDriveBiasFront = 0.1, fInitialDriveForce = 0.52, fInitialDriveMaxFlatVel = 188.0,
+               fTractionCurveMax = 3.35, fTractionCurveMin = 3.05, fTractionCurveLateral = 22.5,
+               fBrakeForce = 1.95, fSteeringLock = 40.0, fLowSpeedTractionLossMult = 0.3, topSpeedKmh = 288.0 } },
 }
 
 -- ═══════════════════════════════════════════════════════════════
@@ -316,6 +321,16 @@ Config.CopCars = {
       tune = { fMass = 1850.0, fDriveBiasFront = 0.0, vecCentreOfMassOffset = { 0.0, 0.0, -0.3 },
                fAntiRollBarForce = 1.7, fRollCentreHeightFront = 0.42, fRollCentreHeightRear = 0.42,
                fSuspensionForce = 2.7, fTractionCurveMax = 2.88, topSpeedKmh = 250.0 } },
+    -- Police Itali RSX (politalirsx): gyors interceptor szuperautó, de rendőr-stabil
+    { label = 'Police Itali RSX',   model = 'politalirsx', sound = 'comet6', fallback = 'police2', class = 'cop',
+      tune = { fMass = 1550.0, fDriveBiasFront = 0.3, fInitialDriveForce = 0.53, fInitialDriveMaxFlatVel = 190.0,
+               fTractionCurveMax = 3.10, fTractionCurveMin = 2.85, fTractionCurveLateral = 21.5,
+               fBrakeForce = 1.70, fLowSpeedTractionLossMult = 0.4, topSpeedKmh = 295.0 } },
+    -- Police Dominator GTX (poldomgtx): izmos hátsókerék-hajtású rendőr muscle
+    { label = 'Police Dominator GTX', model = 'poldomgtx', sound = 'dominator', fallback = 'police2', class = 'cop',
+      tune = { fMass = 1750.0, fDriveBiasFront = 0.0, fInitialDriveForce = 0.48, fInitialDriveMaxFlatVel = 175.0,
+               fTractionCurveMax = 2.90, fTractionCurveMin = 2.65, fHandBrakeForce = 0.8,
+               fLowSpeedTractionLossMult = 0.7, topSpeedKmh = 275.0 } },
 }
 
 -- A rendőrök a versenyautók közül is választhatnak (a rendőrautók után, 4-től).
