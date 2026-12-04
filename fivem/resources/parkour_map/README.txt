@@ -1,23 +1,29 @@
-=== parkour_map - Menyoo stunt/parkour XML betolto (TOBB palya) ===
+=== parkour_map v2 - Menyoo / Map Editor XML betolto (TOBB palya) ===
 
-PALYAFAJLOK NEVE (a parkour_map mappaban):
-  map.xml, map2.xml, map3.xml ... egeszen map10.xml-ig
-  (annyit teszel be amennyit akarsz; a hianyzokat atugorja)
+MIT TUD:
+  - A SZERVER olvassa be a palyafajlokat (mindig mukodik, nincs kliens-cache gond).
+  - Ket formatumot ismer: Menyoo Spooner ES Map Editor.
+  - A propokat elkuldi a klienseknek, akik lokalisan lerakjak (nulla FPS-veszteseg masoknak).
+
+PALYAFAJLOK (a parkour_map mappaban):
+  map.xml, map2.xml, map3.xml ... map10.xml
 
 HASZNALAT:
-  1) Tolts le Menyoo stunt/parkour mapeket (.xml Spooner mentesek).
-  2) Nevezd el oket: map.xml, map2.xml, map3.xml ... es tedd ebbe a mappaba.
-  3) server.cfg:  ensure parkour_map
-  4) Inditsd ujra a szervert (vagy: refresh + ensure parkour_map).
-  5) Jatekban:
+  1) Tedd be a palyafajlokat a fenti nevekkel.
+  2) server.cfg:  ensure parkour_map
+  3) Szerver RESTART (vagy: refresh + ensure parkour_map), majd LEPJ UJRA FEL.
+  4) Jatekban:
        /parkourmap        -> 1. palya
        /parkourmap 2      -> 2. palya (stb.)
-       /parkourmap lista  -> hany palya toltodott be
-       /parkourmap ki     -> vissza oda ahol voltal
+       /parkourmap lista  -> hany palya van
+       /parkourmap ki     -> vissza
 
-MEGJEGYZESEK:
-  - A konzolban minden palyarol kiirja: [parkour_map] mapX.xml: N prop.
-  - Ha ket palya UGYANOTT epult (azonos koordinatak), atfedhetnek egymast.
-    Ha ez gond, szolj - el tudom tolni oket kulon helyekre.
-  - Ha a propok ferden allnak: a client.lua SetEntityRotation ...,2,... szamat
-    allitom at (0..5 kozott).
+DIAGNOSZTIKA:
+  A SZERVER konzoljaban megjelenik:
+     [parkour_map] map.xml: 340 prop beolvasva (menyoo).
+     [parkour_map] map3.xml: 0 prop - ismeretlen formatum vagy ures/HTML fajl!
+     [parkour_map] Kesz: 6 palya betoltve a szerveren.
+  Ha egy fajl "0 prop", az rossz formatumu (vagy HTML lett letoltve helyette).
+
+HA A PROPOK FERDEN allnak:
+  A client.lua SetEntityRotation ...,2,... szamat allitom at (0..5 kozott).
