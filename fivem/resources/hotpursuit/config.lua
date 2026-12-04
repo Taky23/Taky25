@@ -208,24 +208,15 @@ Config.RacerCars = {
       tune = { fDriveBiasFront = 0.0, fTractionCurveLateral = 21.0, fTractionCurveMax = 3.2 } },
     { label = 'Koenigsegg Jesko',         model = 'jesko2020', sound = 'entityxf',  fallback = 'entityxf', class = 'hyper',
       tune = { fDriveBiasFront = 0.0, fInitialDriveMaxFlatVel = 196.0, fTractionCurveMax = 3.1, topSpeedKmh = 315.0 } },
-    { label = 'Nissan GT-R R35 Stage 2',  model = 'r35', sound = 'elegy2', alt = { 'gtr', 'gtr35', 'r35gtr', 'nissangtr', 'gtrr35', 'gtr2017', 'gtrnismo', 'nismor35' },        fallback = 'elegy2',   class = 'sport',
-      tune = { fInitialDriveForce = 0.471, fDriveBiasFront = 0.45, fTractionCurveMax = 3.05, fLowSpeedTractionLossMult = 0.35 } },
     { label = 'Audi RS Q3 Mansory',       model = 'mansoryrsq3', sound = 'rocoto',       fallback = 'rocoto',   class = 'suv' },
     { label = 'Toyota Supra Mk5',         model = 'pbmk5', sound = 'jester4',        fallback = 'jester4',  class = 'sport',
       tune = { fDriveBiasFront = 0.0, fLowSpeedTractionLossMult = 0.6 } },
     { label = 'Toyota Supra Mk4',         model = 'supra94ff', sound = 'jester3',      fallback = 'jester3',  class = 'sport',
       tune = { fDriveBiasFront = 0.0, fInitialDriveForce = 0.428, fLowSpeedTractionLossMult = 0.65 } },
-    { label = 'Ford Mustang Boss (1969)',        model = 'gx69boss', sound = 'dominator3', fallback = 'dominator3', class = 'muscle' },
     { label = 'Porsche 911 GT3 RS',       model = 'comet2', sound = 'comet6',      fallback = 'comet6',   class = 'sport',
       tune = { fInitialDriveForce = 0.482, fDriveBiasFront = 0.0, fMass = 1450.0, fInitialDriveMaxFlatVel = 178.0,
                fTractionCurveMax = 3.15, fTractionCurveMin = 2.90, fTractionCurveLateral = 20.5,
                fBrakeForce = 1.71, fSteeringLock = 40.0, fLowSpeedTractionLossMult = 0.4, topSpeedKmh = 290.0 } },
-    { label = 'Ford Mustang Mach 1 (1971)', model = 'gx71mach1', sound = 'gauntlet3', fallback = 'dominator3', class = 'muscle',
-      tune = { fMass = 1650.0 } },
-    -- az M3 G80 handlingjével
-    { label = 'Nissan Skyline GT-R (R34)', model = 'r34', sound = 'elegy', fallback = 'elegy', class = 'sport',
-      alt = { 'skyline', 'r34gtr', 'gtr34', 'skyr34', 'skyliner34', 'nissanr34', 'bnr34', 'nissanskyline', 'skyline34' },
-      tune = { fInitialDriveForce = 0.449, fDriveBiasFront = 0.0, fLowSpeedTractionLossMult = 0.6 } },
 }
 
 -- ═══════════════════════════════════════════════════════════════
