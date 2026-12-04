@@ -86,6 +86,7 @@ local function parseMapEditor(xml)
 end
 
 local MAPS = {}
+local READY = false
 
 CreateThread(function()
     local names = {
@@ -110,17 +111,42 @@ CreateThread(function()
             end
         end
     end
+    READY = true
     print(('[parkour_map] Kesz: %d palya betoltve a szerveren.'):format(#MAPS))
 end)
 
-RegisterNetEvent('parkour_map:request', function()
-    local src = source
+local function sendTo(target)
     local meta = {}
     for i, m in ipairs(MAPS) do
         meta[i] = { file = m.file, coords = m.coords, count = #m.props }
     end
-    TriggerClientEvent('parkour_map:meta', src, meta)
+    TriggerClientEvent('parkour_map:meta', target, meta)
+    -- propok darabokban (max 150 / event), hogy a nagy palyak ne vesszenek el
     for i, m in ipairs(MAPS) do
-        TriggerClientEvent('parkour_map:props', src, i, m.props)
+        local chunk = {}
+        for _, pp in ipairs(m.props) do
+            chunk[#chunk + 1] = pp
+            if #chunk >= 150 then
+                TriggerClientEvent('parkour_map:props', target, i, chunk)
+                chunk = {}
+            end
+        end
+        if #chunk > 0 then
+            TriggerClientEvent('parkour_map:props', target, i, chunk)
+        end
     end
+end
+
+local sent = {}   -- hogy ne kuldjuk ketszer ugyanannak (ne duplazodjanak a propok)
+
+RegisterNetEvent('parkour_map:request', function()
+    local src = source
+    if not READY then return end       -- meg nem allt ossze; a kliens ujrapróbál
+    if sent[src] then return end        -- mar megkapta
+    sent[src] = true
+    sendTo(src)
+end)
+
+AddEventHandler('playerDropped', function()
+    sent[source] = nil
 end)

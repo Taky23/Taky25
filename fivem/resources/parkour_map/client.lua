@@ -12,7 +12,15 @@ local savedPos = nil
 
 CreateThread(function()
     Wait(1500)
-    TriggerServerEvent('parkour_map:request')
+    local tries = 0
+    while #maps == 0 and tries < 20 do
+        TriggerServerEvent('parkour_map:request')
+        tries = tries + 1
+        Wait(2500)
+    end
+    if #maps == 0 then
+        print('[parkour_map] Nem jott valasz a szervertol (idotullepes vagy 0 palya).')
+    end
 end)
 
 RegisterNetEvent('parkour_map:meta', function(meta)
