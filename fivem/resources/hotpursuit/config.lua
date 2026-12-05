@@ -246,18 +246,18 @@ Config.Handling = {
     -- A tapadás/fék/gyorsulás/végsebesség az arcade-kényszerből jön (Config.Arcade.bike),
     -- a dőlés pedig a CBikeHandlingData-ba megy (ApplyHandling bikeTune) – valódi motor-handling.
     bike = {
-        fMass = 220.0, fInitialDragCoeff = 11.5, fPercentSubmerged = 70.0,
-        fDriveBiasFront = 0.0, fDriveInertia = 1.0, fSteeringLock = 50.0,
-        fHandBrakeForce = 1.0, fCamberStiffnesss = 0.0,
+        fMass = 180.0, fInitialDragCoeff = 11.5, fPercentSubmerged = 70.0,
+        fDriveBiasFront = 0.0, fDriveInertia = 1.0, fSteeringLock = 62.0,
+        fHandBrakeForce = 1.3, fCamberStiffnesss = 0.0,
         fTractionBiasFront = 0.49, fTractionSpringDeltaMax = 0.15,
         fSuspensionForce = 2.4, fSuspensionCompDamp = 1.2, fSuspensionReboundDamp = 2.0,
         fAntiRollBarForce = 0.5, fRollCentreHeightFront = 0.3, fRollCentreHeightRear = 0.3,
         bikeTune = {
-            fLeanFwdCOMMult = 0.65, fLeanFwdForceMult = 0.70,
-            fLeanBackCOMMult = 0.65, fLeanBackForceMult = 0.70,
-            fMaxBankAngle = 56.0, fFullAnimAngle = 50.0,
-            fDesLeanReturnFrac = 0.38, fStickLeanMult = 2.60,
-            fBrakingStabilityMult = 2.60, fInAirSteerMult = 4.00,
+            fLeanFwdCOMMult = 0.70, fLeanFwdForceMult = 0.75,
+            fLeanBackCOMMult = 0.70, fLeanBackForceMult = 0.75,
+            fMaxBankAngle = 62.0, fFullAnimAngle = 55.0,
+            fDesLeanReturnFrac = 0.28, fStickLeanMult = 5.00,
+            fBrakingStabilityMult = 5.00, fInAirSteerMult = 6.00,
             fWheelieBalancePoint = -4.0, fStoppieBalancePoint = 40.0,
         },
         topSpeedKmh = 230.0,
@@ -291,14 +291,15 @@ Config.Arcade = {
         fBrakeForce = 2.05, fBrakeBiasFront = 0.60,
         topSpeedKmh = 250.0,
     },
-    -- Motor: menekülő-tempó (230), FULL ARCADE – az úthoz ragad, azonnal bedől,
-    -- nem borul, brutál gyorsulás + fék (szinte sínen megy a kanyarban)
+    -- Motor: menekülő-tempó (230), MAX ARCADE – ragad mint a ragasztó, sínen
+    -- megy a kanyarban, azonnal bedől, nem borul, irreális gyorsulás + fék.
+    -- A végsebesség marad 230 (SetVehicleMaxSpeed) – azt NEM lépi túl.
     bike = {
-        fInitialDriveForce = 0.95, fInitialDriveMaxFlatVel = 255.0,
-        fClutchChangeRateScaleUpShift = 8.0, fClutchChangeRateScaleDownShift = 8.0,
-        fTractionCurveMax = 5.20, fTractionCurveMin = 4.90, fTractionCurveLateral = 42.0,
-        fLowSpeedTractionLossMult = 0.0, fTractionLossMult = 0.08,
-        fBrakeForce = 3.60, fBrakeBiasFront = 0.50,
+        fInitialDriveForce = 1.35, fInitialDriveMaxFlatVel = 260.0,
+        fClutchChangeRateScaleUpShift = 12.0, fClutchChangeRateScaleDownShift = 12.0,
+        fTractionCurveMax = 8.50, fTractionCurveMin = 8.20, fTractionCurveLateral = 75.0,
+        fLowSpeedTractionLossMult = 0.0, fTractionLossMult = 0.0,
+        fBrakeForce = 7.00, fBrakeBiasFront = 0.50,
         topSpeedKmh = 230.0,
     },
 }
