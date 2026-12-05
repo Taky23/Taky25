@@ -272,31 +272,32 @@ Config.Handling = {
 --  dinamika: egyenesben utolérnek, kanyarban a menekülő nyer.
 -- ═══════════════════════════════════════════════════════════════
 Config.Arcade = {
-    -- Menekülők: 230 km/h, erős tapadás + fék (arcade)
+    -- Menekülők: 230 km/h, BRUTÁL gyorsulás + erős fék + ragad a kanyarban (arcade)
     racer = {
-        fInitialDriveForce = 0.50, fInitialDriveMaxFlatVel = 240.0,
-        fClutchChangeRateScaleUpShift = 4.2, fClutchChangeRateScaleDownShift = 4.2,
-        fTractionCurveMax = 3.40, fTractionCurveMin = 3.10, fTractionCurveLateral = 23.5,
-        fLowSpeedTractionLossMult = 0.30, fTractionLossMult = 0.50,
-        fBrakeForce = 2.00, fBrakeBiasFront = 0.55,
+        fInitialDriveForce = 0.60, fInitialDriveMaxFlatVel = 245.0,
+        fClutchChangeRateScaleUpShift = 5.2, fClutchChangeRateScaleDownShift = 5.2,
+        fTractionCurveMax = 3.75, fTractionCurveMin = 3.45, fTractionCurveLateral = 25.5,
+        fLowSpeedTractionLossMult = 0.18, fTractionLossMult = 0.38,
+        fBrakeForce = 2.45, fBrakeBiasFront = 0.55,
         topSpeedKmh = 230.0,
     },
-    -- Zsaruk: 250 km/h, de gyengébb kanyar (kisebb tapadás) + gyengébb fék
+    -- Zsaruk: 250 km/h, szintén erős gyorsulás/fék/kanyar, de egy hajszállal
+    -- gyengébb kanyar + fék, mint a menekülőké -> megmarad a dinamika
     cop = {
-        fInitialDriveForce = 0.52, fInitialDriveMaxFlatVel = 265.0,
-        fClutchChangeRateScaleUpShift = 4.2, fClutchChangeRateScaleDownShift = 4.2,
-        fTractionCurveMax = 3.00, fTractionCurveMin = 2.75, fTractionCurveLateral = 20.5,
-        fLowSpeedTractionLossMult = 0.55, fTractionLossMult = 0.70,
-        fBrakeForce = 1.55, fBrakeBiasFront = 0.60,
+        fInitialDriveForce = 0.62, fInitialDriveMaxFlatVel = 270.0,
+        fClutchChangeRateScaleUpShift = 5.2, fClutchChangeRateScaleDownShift = 5.2,
+        fTractionCurveMax = 3.40, fTractionCurveMin = 3.10, fTractionCurveLateral = 23.0,
+        fLowSpeedTractionLossMult = 0.30, fTractionLossMult = 0.52,
+        fBrakeForce = 2.05, fBrakeBiasFront = 0.60,
         topSpeedKmh = 250.0,
     },
-    -- Motor: menekülő-tempó (230) arcade tapadással, de motorhoz hangolva
+    -- Motor: menekülő-tempó (230), erős gyorsulás/fék/tapadás, motorhoz hangolva
     bike = {
-        fInitialDriveForce = 0.55, fInitialDriveMaxFlatVel = 240.0,
-        fClutchChangeRateScaleUpShift = 4.5, fClutchChangeRateScaleDownShift = 4.5,
-        fTractionCurveMax = 3.20, fTractionCurveMin = 2.90, fTractionCurveLateral = 22.0,
-        fLowSpeedTractionLossMult = 0.45, fTractionLossMult = 0.55,
-        fBrakeForce = 1.80, fBrakeBiasFront = 0.50,
+        fInitialDriveForce = 0.66, fInitialDriveMaxFlatVel = 245.0,
+        fClutchChangeRateScaleUpShift = 5.5, fClutchChangeRateScaleDownShift = 5.5,
+        fTractionCurveMax = 3.55, fTractionCurveMin = 3.25, fTractionCurveLateral = 24.0,
+        fLowSpeedTractionLossMult = 0.28, fTractionLossMult = 0.42,
+        fBrakeForce = 2.20, fBrakeBiasFront = 0.50,
         topSpeedKmh = 230.0,
     },
 }
