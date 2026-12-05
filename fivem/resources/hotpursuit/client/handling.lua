@@ -1,5 +1,18 @@
 -- Saját handling ráhúzása egy autóra, menet közben (nem kell hozzá handling.meta).
 
+-- A sebesség-sapkát (SetVehicleMaxSpeed) a motor-tuning (engine upgrade) törölheti,
+-- ezért járművenként eltároljuk, és folyamatosan újrahúzzuk.
+HP_SpeedCaps = HP_SpeedCaps or {}   -- [vehHandle] = kmh
+
+-- Egy jármű sebesség-sapkájának (újra)húzása
+function HP_EnforceSpeedCap(veh, kmh)
+    if not veh or veh == 0 or not DoesEntityExist(veh) then return end
+    kmh = kmh or HP_SpeedCaps[veh]
+    if not kmh then return end
+    HP_SpeedCaps[veh] = kmh
+    SetVehicleMaxSpeed(veh, kmh / 3.6)
+end
+
 function ApplyHandling(veh, h)
     if not h or not DoesEntityExist(veh) then return end
     for field, value in pairs(h) do
@@ -23,6 +36,30 @@ function ApplyHandling(veh, h)
         end
     end
     if h.topSpeedKmh then
-        SetVehicleMaxSpeed(veh, h.topSpeedKmh / 3.6)
+        HP_EnforceSpeedCap(veh, h.topSpeedKmh)
     end
 end
+
+-- Folyamatos kényszerítés: ha a tuning / respawn / bármi letörölte a sapkát,
+-- az aktuális járműre rendszeresen visszahúzzuk (így tuninggal se megy többet).
+CreateThread(function()
+    while true do
+        local veh = GetVehiclePedIsIn(PlayerPedId(), false)
+        if veh ~= 0 and HP_SpeedCaps[veh] then
+            SetVehicleMaxSpeed(veh, HP_SpeedCaps[veh] / 3.6)
+            Wait(500)
+        else
+            Wait(1000)
+        end
+    end
+end)
+
+-- Megszűnt járművek takarítása (ne hízzon a tábla)
+CreateThread(function()
+    while true do
+        Wait(30000)
+        for veh in pairs(HP_SpeedCaps) do
+            if not DoesEntityExist(veh) then HP_SpeedCaps[veh] = nil end
+        end
+    end
+end)

@@ -70,6 +70,8 @@ function ApplyCosmetics(veh, t)
         SetVehicleExtraColours(veh, pearl, WHEEL_COLORS[t.wheelColor][1])
     end
     for _, m in ipairs(t.mods or {}) do SetVehicleMod(veh, m[1], m[2], false) end
+    -- a motor-upgrade törölheti a sebesség-sapkát -> azonnal visszahúzzuk
+    if HP_EnforceSpeedCap then HP_EnforceSpeedCap(veh) end
     if t.tint and TINTS[t.tint] then SetVehicleWindowTint(veh, TINTS[t.tint][1]) end
     if t.neon ~= nil then
         for i = 0, 3 do SetVehicleNeonLightEnabled(veh, i, t.neon) end
