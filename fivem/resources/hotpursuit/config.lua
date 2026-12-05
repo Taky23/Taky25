@@ -242,6 +242,63 @@ Config.Handling = {
         fAntiRollBarForce = 0.9, fRollCentreHeightFront = 0.25, fRollCentreHeightRear = 0.25,
         topSpeedKmh = 265.0,
     },
+    -- Motor: csak a "személyiség" mezők (súly, hajtás, rugózás) + motor-dőlés.
+    -- A tapadás/fék/gyorsulás/végsebesség az arcade-kényszerből jön (Config.Arcade.bike),
+    -- a dőlés pedig a CBikeHandlingData-ba megy (ApplyHandling bikeTune) – valódi motor-handling.
+    bike = {
+        fMass = 250.0, fInitialDragCoeff = 11.5, fPercentSubmerged = 70.0,
+        fDriveBiasFront = 0.0, fDriveInertia = 1.0, fSteeringLock = 42.0,
+        fHandBrakeForce = 0.9, fCamberStiffnesss = 0.0,
+        fTractionBiasFront = 0.49, fTractionSpringDeltaMax = 0.15,
+        fSuspensionForce = 2.4, fSuspensionCompDamp = 1.2, fSuspensionReboundDamp = 2.0,
+        fAntiRollBarForce = 0.5, fRollCentreHeightFront = 0.3, fRollCentreHeightRear = 0.3,
+        bikeTune = {
+            fLeanFwdCOMMult = 0.55, fLeanFwdForceMult = 0.60,
+            fLeanBackCOMMult = 0.55, fLeanBackForceMult = 0.60,
+            fMaxBankAngle = 45.0, fFullAnimAngle = 37.5,
+            fDesLeanReturnFrac = 0.60, fStickLeanMult = 1.20,
+            fBrakingStabilityMult = 1.30, fInAirSteerMult = 2.50,
+            fWheelieBalancePoint = -4.0, fStoppieBalancePoint = 40.0,
+        },
+        topSpeedKmh = 230.0,
+    },
+}
+
+-- ═══════════════════════════════════════════════════════════════
+--  ARCADE-KÉNYSZER (szerep szerint felülírja a per-car tune magját)
+--  Így MINDEN menekülő egyforma tempójú/tapadású lesz (csak apró eltérés
+--  marad: súly, hajtáselosztás, kormány, rugózás), a zsaruk pedig
+--  gyorsabbak egyenesben (250), de rosszabb kanyar + fék → megmarad a
+--  dinamika: egyenesben utolérnek, kanyarban a menekülő nyer.
+-- ═══════════════════════════════════════════════════════════════
+Config.Arcade = {
+    -- Menekülők: 230 km/h, erős tapadás + fék (arcade)
+    racer = {
+        fInitialDriveForce = 0.50, fInitialDriveMaxFlatVel = 240.0,
+        fClutchChangeRateScaleUpShift = 4.2, fClutchChangeRateScaleDownShift = 4.2,
+        fTractionCurveMax = 3.40, fTractionCurveMin = 3.10, fTractionCurveLateral = 23.5,
+        fLowSpeedTractionLossMult = 0.30, fTractionLossMult = 0.50,
+        fBrakeForce = 2.00, fBrakeBiasFront = 0.55,
+        topSpeedKmh = 230.0,
+    },
+    -- Zsaruk: 250 km/h, de gyengébb kanyar (kisebb tapadás) + gyengébb fék
+    cop = {
+        fInitialDriveForce = 0.52, fInitialDriveMaxFlatVel = 265.0,
+        fClutchChangeRateScaleUpShift = 4.2, fClutchChangeRateScaleDownShift = 4.2,
+        fTractionCurveMax = 3.00, fTractionCurveMin = 2.75, fTractionCurveLateral = 20.5,
+        fLowSpeedTractionLossMult = 0.55, fTractionLossMult = 0.70,
+        fBrakeForce = 1.55, fBrakeBiasFront = 0.60,
+        topSpeedKmh = 250.0,
+    },
+    -- Motor: menekülő-tempó (230) arcade tapadással, de motorhoz hangolva
+    bike = {
+        fInitialDriveForce = 0.55, fInitialDriveMaxFlatVel = 240.0,
+        fClutchChangeRateScaleUpShift = 4.5, fClutchChangeRateScaleDownShift = 4.5,
+        fTractionCurveMax = 3.20, fTractionCurveMin = 2.90, fTractionCurveLateral = 22.0,
+        fLowSpeedTractionLossMult = 0.45, fTractionLossMult = 0.55,
+        fBrakeForce = 1.80, fBrakeBiasFront = 0.50,
+        topSpeedKmh = 230.0,
+    },
 }
 
 -- ═══════════════════════════════════════════════════════════════
@@ -294,9 +351,8 @@ Config.RacerCars = {
     { label = 'Ford Mustang GT',          model = 'rmodmustang', sound = 'dominator', fallback = 'dominator', class = 'muscle',
       tune = { fInitialDriveForce = 0.47, fInitialDriveMaxFlatVel = 172.0, topSpeedKmh = 270.0 } },
     -- Kawasaki ZX10R (zx10r) – sportmotor: brutális gyorsulás, magas végsebesség
-    { label = 'Kawasaki ZX10R',           model = 'zx10r', sound = 'bati',       fallback = 'bati',     class = 'sport',
-      tune = { fMass = 280.0, fDriveBiasFront = 0.0, fInitialDriveForce = 0.58, fInitialDriveMaxFlatVel = 205.0,
-               fTractionCurveMax = 3.0, fTractionCurveMin = 2.7, fBrakeForce = 1.7, topSpeedKmh = 310.0 } },
+    -- MOTOR: motor-handling (CBikeHandlingData dőlés), menekülő-tempó (230) arcade tapadással
+    { label = 'Kawasaki ZX10R',           model = 'zx10r', sound = 'bati',       fallback = 'bati',     class = 'bike' },
     -- Mercedes-AMG GT63S 4-ajtós (2022) – V8 4MATIC+ összkerékhajtás, nehéz, de nagyon gyors
     { label = 'Mercedes-AMG GT63S',       model = 'mercedesgt63samg2022wb', sound = 'coquette', fallback = 'coquette', class = 'sport',
       tune = { fMass = 2158.0, fDriveBiasFront = 0.40, fInitialDriveForce = 0.52, fInitialDriveMaxFlatVel = 195.0,
@@ -460,12 +516,20 @@ if Config.CopsCanUseRacerCars then
     for _, car in ipairs(Config.RacerCars) do Config.CopCars[#Config.CopCars + 1] = car end
 end
 
--- Összefésüli a kategória handlingját az autó saját `tune` beállításaival.
+-- Összefésüli a kategória handlingját az autó saját `tune` beállításaival,
+-- majd ráhúzza a szerep szerinti ARCADE-kényszert (ez felülírja a tune magját:
+-- tapadás, fék, gyorsulás, végsebesség) – így minden menekülő egyforma tempójú,
+-- a zsaruk gyorsabbak de rosszabb kanyar/fék, a motor pedig motor-handlinget kap.
 function Config.HandlingFor(car)
     local base = Config.Handling[car.class] or Config.Handling.sport
     local h = {}
     for k, v in pairs(base) do h[k] = v end
     if car.tune then for k, v in pairs(car.tune) do h[k] = v end end
+    -- szerep: cop = zsaru, bike = motor, minden más = menekülő
+    local lock = Config.Arcade.racer
+    if car.class == 'cop' then lock = Config.Arcade.cop
+    elseif car.class == 'bike' then lock = Config.Arcade.bike end
+    for k, v in pairs(lock) do h[k] = v end
     return h
 end
 
