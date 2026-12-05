@@ -514,6 +514,11 @@ Config.CopCars = {
       tune = { fMass = 1750.0, fDriveBiasFront = 0.0, fInitialDriveForce = 0.48, fInitialDriveMaxFlatVel = 175.0,
                fTractionCurveMax = 2.90, fTractionCurveMin = 2.65, fHandBrakeForce = 0.8,
                fLowSpeedTractionLossMult = 0.7, topSpeedKmh = 275.0 } },
+    -- 2015 Police Mustang GT (2015polstang): hátsókerék-hajtású rendőr muscle
+    -- A többi zsaru autóval azonos handling (cop arcade lock, 250), csak stabilizáló beállítások
+    { label = 'Police Mustang GT',  model = '2015polstang', sound = 'dominator', fallback = 'police2', class = 'cop',
+      tune = { fDriveBiasFront = 0.0, vecCentreOfMassOffset = { 0.0, 0.0, -0.22 },
+               fAntiRollBarForce = 1.4, fRollCentreHeightFront = 0.36, fRollCentreHeightRear = 0.36 } },
 }
 
 -- A rendőrök a versenyautók közül is választhatnak (a rendőrautók után, 4-től).
