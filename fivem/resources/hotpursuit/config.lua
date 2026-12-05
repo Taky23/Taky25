@@ -361,11 +361,10 @@ Config.RacerCars = {
       tune = { fMass = 2158.0, fDriveBiasFront = 0.40, fInitialDriveForce = 0.52, fInitialDriveMaxFlatVel = 195.0,
                fTractionCurveMax = 3.05, fTractionCurveMin = 2.80, fTractionCurveLateral = 21.5,
                fBrakeForce = 1.75, fSteeringLock = 40.0, fLowSpeedTractionLossMult = 0.5, topSpeedKmh = 300.0 } },
-    -- Mitsubishi Lancer Evo X Final Edition (esnevox) – összkerékhajtású rally-tuner, fürge, jó tapadás
+    -- Mitsubishi Lancer Evo X Final Edition (esnevox) – összkerékhajtású rally-tuner
+    -- A flotta többi kocsijával azonos handling (arcade lock), csak az AWD-jelleg marad meg (mint a Sultan RS)
     { label = 'Mitsubishi Lancer Evo X',  model = 'esnevox', sound = 'sultanrs', fallback = 'sultanrs', class = 'sport',
-      tune = { fMass = 1540.0, fDriveBiasFront = 0.50, fInitialDriveForce = 0.48, fInitialDriveMaxFlatVel = 180.0,
-               fTractionCurveMax = 3.15, fTractionCurveMin = 2.90, fTractionCurveLateral = 22.0,
-               fBrakeForce = 1.75, fSteeringLock = 42.0, fHandBrakeForce = 1.2, fLowSpeedTractionLossMult = 0.4, topSpeedKmh = 258.0 } },
+      tune = { fDriveBiasFront = 0.45, fSteeringLock = 42.0 } },
 
     -- ─── Karin tuner-autók (alapjátékos modellek, sok tuning-elem) ───
     -- Karin Sultan Classic (sultan3) – a "blobeye" Subaru Impreza WRX STI, összkerékhajtás, erős tapadás
