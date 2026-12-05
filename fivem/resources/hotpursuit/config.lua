@@ -356,11 +356,10 @@ Config.RacerCars = {
     -- Kawasaki ZX10R (zx10r) – sportmotor: brutális gyorsulás, magas végsebesség
     -- MOTOR: motor-handling (CBikeHandlingData dőlés), menekülő-tempó (230) arcade tapadással
     { label = 'Kawasaki ZX10R',           model = 'zx10r', sound = 'bati',       fallback = 'bati',     class = 'bike' },
-    -- Mercedes-AMG GT63S 4-ajtós (2022) – V8 4MATIC+ összkerékhajtás, nehéz, de nagyon gyors
+    -- Mercedes-AMG GT63S 4-ajtós (2022) – V8 4MATIC+ összkerékhajtás
+    -- A flotta többi kocsijával azonos handling (arcade lock), csak az AWD-jelleg marad meg (mint a Sultan RS)
     { label = 'Mercedes-AMG GT63S',       model = 'mercedesgt63samg2022wb', sound = 'coquette', fallback = 'coquette', class = 'sport',
-      tune = { fMass = 2158.0, fDriveBiasFront = 0.40, fInitialDriveForce = 0.52, fInitialDriveMaxFlatVel = 195.0,
-               fTractionCurveMax = 3.05, fTractionCurveMin = 2.80, fTractionCurveLateral = 21.5,
-               fBrakeForce = 1.75, fSteeringLock = 40.0, fLowSpeedTractionLossMult = 0.5, topSpeedKmh = 300.0 } },
+      tune = { fDriveBiasFront = 0.45, fSteeringLock = 42.0 } },
     -- Mitsubishi Lancer Evo X Final Edition (esnevox) – összkerékhajtású rally-tuner
     -- A flotta többi kocsijával azonos handling (arcade lock), csak az AWD-jelleg marad meg (mint a Sultan RS)
     { label = 'Mitsubishi Lancer Evo X',  model = 'esnevox', sound = 'sultanrs', fallback = 'sultanrs', class = 'sport',
