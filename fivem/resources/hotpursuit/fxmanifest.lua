@@ -45,7 +45,7 @@ server_scripts {
     'server/containers.lua',
     'server/ffa.lua',
     'server/admin.lua',
-    'server/parkour.lua',
+    'server/rc_results.lua',
 }
 
 dependencies {
