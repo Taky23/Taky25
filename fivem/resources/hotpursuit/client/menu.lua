@@ -62,6 +62,10 @@ end
 
 local function buildPedItems()
     local items = {}
+    -- elöl: a teljes karakterkészítő megnyitása
+    if GetResourceState('hp_karakter') == 'started' then
+        items[#items + 1] = { id = '__creator__', label = '🧍 Karakterkészítő', desc = 'Saját karakter testreszabása' }
+    end
     for _, p in ipairs(Config.PedMenu or {}) do
         items[#items + 1] = { id = p.model, label = p.label or p.model, desc = p.cat or 'Ped' }
     end
@@ -89,7 +93,9 @@ RegisterNUICallback('pk:pick', function(d, cb)
     if mode == 'car' then
         ExecuteCommand('car ' .. id)
     elseif mode == 'ped' then
-        if id == '__self__' then
+        if id == '__creator__' then
+            ExecuteCommand('karakter')
+        elseif id == '__self__' then
             ExecuteCommand('ped')
         else
             ExecuteCommand('ped ' .. id)

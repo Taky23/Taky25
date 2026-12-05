@@ -7,6 +7,7 @@ local cam = nil
 local camMode = 'body'
 local zoom = 1.0
 local onDone = nil
+local firstJoin = false
 
 local MALE, FEMALE = 'mp_m_freemode_01', 'mp_f_freemode_01'
 
@@ -42,6 +43,59 @@ local function defaultLook(model)
     end
     for _, id in ipairs(PROPS) do l.props[k(id)] = { -1, 0 } end
     return l
+end
+
+-- ───────────── presetek (kiinduló kinézetek) ─────────────
+-- Mindegyik az adott nemhez tartozó defaultLook-ra épül rá (csak az eltéréseket adjuk meg).
+local PRESETS = {
+    { id = 'm_street', label = 'Utcai srác', cat = 'Férfi', model = MALE,
+      head = { mother = 4, father = 2, shape = 0.45, skin = 0.5 }, hair = { style = 6, color = 1, highlight = 0 }, eye = 4,
+      overlays = { ['1'] = { idx = 1, op = 0.6, color = 1 }, ['2'] = { idx = 5, op = 0.9, color = 1 } },
+      comps = { ['11'] = { 5, 0 }, ['8'] = { 15, 0 }, ['4'] = { 4, 0 }, ['6'] = { 1, 0 } } },
+    { id = 'm_sport', label = 'Sportos srác', cat = 'Férfi', model = MALE,
+      head = { mother = 0, father = 10, shape = 0.5, skin = 0.4 }, hair = { style = 3, color = 0, highlight = 0 }, eye = 1,
+      overlays = { ['2'] = { idx = 3, op = 1.0, color = 0 } },
+      comps = { ['11'] = { 1, 0 }, ['8'] = { 15, 0 }, ['4'] = { 1, 0 }, ['6'] = { 1, 0 } } },
+    { id = 'm_suit', label = 'Öltönyös', cat = 'Férfi', model = MALE,
+      head = { mother = 8, father = 4, shape = 0.5, skin = 0.6 }, hair = { style = 2, color = 2, highlight = 0 }, eye = 3,
+      overlays = { ['2'] = { idx = 2, op = 1.0, color = 2 } },
+      comps = { ['11'] = { 4, 0 }, ['8'] = { 0, 0 }, ['4'] = { 0, 0 }, ['6'] = { 0, 0 } } },
+    { id = 'f_sport', label = 'Sport lány', cat = 'Nő', model = FEMALE,
+      head = { mother = 21, father = 0, shape = 0.1, skin = 0.5 }, hair = { style = 5, color = 4, highlight = 0 }, eye = 2,
+      overlays = { ['2'] = { idx = 4, op = 0.9, color = 4 } },
+      comps = { ['11'] = { 2, 0 }, ['8'] = { 2, 0 }, ['4'] = { 2, 0 }, ['6'] = { 2, 0 } } },
+    { id = 'f_business', label = 'Üzletasszony', cat = 'Nő', model = FEMALE,
+      head = { mother = 15, father = 3, shape = 0.2, skin = 0.55 }, hair = { style = 3, color = 1, highlight = 0 }, eye = 4,
+      overlays = { ['2'] = { idx = 3, op = 1.0, color = 1 }, ['8'] = { idx = 2, op = 0.6, color = 2 } },
+      comps = { ['11'] = { 5, 0 }, ['8'] = { 5, 0 }, ['4'] = { 5, 0 }, ['6'] = { 5, 0 } } },
+    { id = 'f_street', label = 'Utcai lány', cat = 'Nő', model = FEMALE,
+      head = { mother = 25, father = 8, shape = 0.3, skin = 0.45 }, hair = { style = 8, color = 3, highlight = 0 }, eye = 5,
+      overlays = { ['2'] = { idx = 6, op = 0.9, color = 3 } },
+      comps = { ['11'] = { 3, 0 }, ['8'] = { 3, 0 }, ['4'] = { 3, 0 }, ['6'] = { 1, 0 } } },
+}
+
+local function buildPreset(p)
+    local l = defaultLook(p.model)
+    if p.head then for kk, vv in pairs(p.head) do l.head[kk] = vv end end
+    if p.hair then for kk, vv in pairs(p.hair) do l.hair[kk] = vv end end
+    if p.eye ~= nil then l.eye = p.eye end
+    if p.overlays then for id, vv in pairs(p.overlays) do l.overlays[id] = vv end end
+    if p.comps then for id, vv in pairs(p.comps) do l.comps[id] = vv end end
+    if p.props then for id, vv in pairs(p.props) do l.props[id] = vv end end
+    return l
+end
+
+local function presetItems()
+    local items = {}
+    if saved then
+        items[#items + 1] = { id = '__saved__', label = '⭐ Mentett karakterem', desc = 'A korábban elmentett kinézeted' }
+    end
+    items[#items + 1] = { id = '__blank_m__', label = 'Üres – Férfi', desc = 'Alap freemode férfi, nulláról' }
+    items[#items + 1] = { id = '__blank_f__', label = 'Üres – Nő', desc = 'Alap freemode nő, nulláról' }
+    for _, p in ipairs(PRESETS) do
+        items[#items + 1] = { id = p.id, label = p.label, desc = p.cat }
+    end
+    return items
 end
 
 local function loadSaved()
@@ -159,6 +213,7 @@ local function open(cb)
     isOpen = true
     onDone = cb
     saved = loadSaved()
+    firstJoin = saved == nil
     look = json.decode(json.encode(saved or defaultLook(MALE)))
     apply(look)
     local ped = PlayerPedId()
@@ -169,9 +224,34 @@ local function open(cb)
     cam = CreateCam('DEFAULT_SCRIPTED_CAMERA', true)
     updateCam()
     RenderScriptCams(true, true, 500, true, true)
-    SendNUIMessage({ action = 'open', look = look, limits = limits(), first = saved == nil })
+    -- Először a preset-választó (grid) jelenik meg; a részletes szerkesztő a választás után nyílik.
+    SendNUIMessage({ action = 'presets', items = presetItems(), first = firstJoin })
     SetNuiFocus(true, true)
 end
+
+-- Preset kiválasztása a kezdő grid-ből -> beállítja a look-ot és megnyitja a szerkesztőt
+RegisterNUICallback('preset', function(d, cb)
+    if not isOpen then cb({}) return end
+    local id = d and d.id
+    if id == '__saved__' and saved then
+        look = json.decode(json.encode(saved))
+    elseif id == '__blank_f__' then
+        look = defaultLook(FEMALE)
+    elseif id == '__blank_m__' then
+        look = defaultLook(MALE)
+    else
+        for _, p in ipairs(PRESETS) do
+            if p.id == id then look = buildPreset(p) break end
+        end
+    end
+    if not look then look = defaultLook(MALE) end
+    apply(look)
+    camMode = 'body'
+    zoom = 1.0
+    updateCam()
+    SendNUIMessage({ action = 'open', look = look, limits = limits(), first = firstJoin })
+    cb({})
+end)
 
 -- ───────────── NUI ─────────────
 
