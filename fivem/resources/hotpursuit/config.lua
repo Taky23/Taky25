@@ -106,6 +106,40 @@ Config.RacerPed  = 'a_m_y_motox_01'
 Config.CopPed    = 's_m_y_hwaycop_01'
 
 -- ═══════════════════════════════════════════════════════════════
+--  MENÜK (NUI választók) – billentyűk és a ped-választó listája
+--    Autóválasztó: a Config.RacerCars + Config.CopCars listából épül.
+--    Ped-választó:  az alábbi Config.PedMenu listából.
+--    model = a ped spawn-neve;  cat = kategória-felirat a kártyán
+-- ═══════════════════════════════════════════════════════════════
+Config.CarMenuKey = 'F5'   -- autóválasztó menü (átállítható a FiveM beállításokban is)
+Config.PedMenuKey = 'F7'   -- ped-választó menü
+
+Config.PedMenu = {
+    { label = 'Saját karakter (vissza)', model = '__self__',             cat = 'Alap' },
+    { label = 'Freemode férfi',          model = 'mp_m_freemode_01',     cat = 'Alap' },
+    { label = 'Freemode nő',             model = 'mp_f_freemode_01',     cat = 'Alap' },
+    -- add-on pedek (hp_peds)
+    { label = 'Cyberpunk lány',          model = 'Cyberpunk_Girl',       cat = 'Add-on' },
+    { label = 'Liana – Gamer GF',        model = 'Liana_GamerGirlfriend',cat = 'Add-on' },
+    -- főszereplők
+    { label = 'Michael',                 model = 'player_zero',          cat = 'Főszereplő' },
+    { label = 'Franklin',                model = 'player_one',           cat = 'Főszereplő' },
+    { label = 'Trevor',                  model = 'player_two',           cat = 'Főszereplő' },
+    -- rendőrség / hatóság
+    { label = 'Rendőr',                  model = 's_m_y_cop_01',         cat = 'Hatóság' },
+    { label = 'Rendőrnő',                model = 's_f_y_cop_01',         cat = 'Hatóság' },
+    { label = 'Autópálya-rendőr',        model = 's_m_y_hwaycop_01',     cat = 'Hatóság' },
+    { label = 'FIB ügynök',              model = 's_m_m_fibsec_01',      cat = 'Hatóság' },
+    { label = 'SWAT',                    model = 's_m_y_swat_01',        cat = 'Hatóság' },
+    -- civilek / egyéb
+    { label = 'Hipster férfi',           model = 'a_m_y_hipster_01',     cat = 'Civil' },
+    { label = 'Hipster nő',              model = 'a_f_y_hipster_02',     cat = 'Civil' },
+    { label = 'Üzletember',              model = 'a_m_y_business_01',    cat = 'Civil' },
+    { label = 'Benny (szerelő)',         model = 'ig_benny',             cat = 'Egyéb' },
+    { label = 'Csimpánz 🐒 (vicc)',       model = 'a_c_chimp',            cat = 'Egyéb' },
+}
+
+-- ═══════════════════════════════════════════════════════════════
 --  HANDLING – arcade alap, realisztikusabb tapadással, gyorsabb autók, erősebb fékek
 --  Kategóriánként, autónként a `tune` mezővel finomítható.
 -- ═══════════════════════════════════════════════════════════════

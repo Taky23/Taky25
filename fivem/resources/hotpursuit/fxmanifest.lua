@@ -32,6 +32,7 @@ client_scripts {
     'client/sounds.lua',
     'client/stabilizer.lua',
     'client/peds.lua',
+    'client/menu.lua',
     'client/ffa.lua',
     'client/admin.lua',
     'client/rcrace.lua',
