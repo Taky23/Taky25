@@ -147,8 +147,8 @@ Config.PedMenu = {
 --  ChameleonBaseIndex-et (pl. 161 <-> 223), és/vagy csökkentsd a Count-ot.
 --  (A ~62 gyári színhez nem kell letöltés; add-on színekhez vehicle_paint_ramps csomag kell.)
 -- ═══════════════════════════════════════════════════════════════
-Config.ChameleonBaseIndex = 161   -- a kaméleon-színek kezdő szín-indexe
-Config.ChameleonCount     = 62    -- hány kaméleon-szín jelenjen meg a menüben
+Config.ChameleonBaseIndex = 223   -- újabb FXServer buildeken 223 körül; ha rossz a szín, próbáld: 161
+Config.ChameleonCount     = 60    -- hány kaméleon-szín jelenjen meg a menüben
 
 -- ═══════════════════════════════════════════════════════════════
 --  HANDLING – arcade alap, realisztikusabb tapadással, gyorsabb autók, erősebb fékek
@@ -284,6 +284,10 @@ Config.RacerCars = {
     -- Ford Mustang GT (Rmod Customs) – amerikai izomautó, hátsókerék-hajtás
     { label = 'Ford Mustang GT',          model = 'rmodmustang', sound = 'dominator', fallback = 'dominator', class = 'muscle',
       tune = { fInitialDriveForce = 0.47, fInitialDriveMaxFlatVel = 172.0, topSpeedKmh = 270.0 } },
+    -- Kawasaki ZX10R (zx10r) – sportmotor: brutális gyorsulás, magas végsebesség
+    { label = 'Kawasaki ZX10R',           model = 'zx10r', sound = 'bati',       fallback = 'bati',     class = 'sport',
+      tune = { fMass = 280.0, fDriveBiasFront = 0.0, fInitialDriveForce = 0.58, fInitialDriveMaxFlatVel = 205.0,
+               fTractionCurveMax = 3.0, fTractionCurveMin = 2.7, fBrakeForce = 1.7, topSpeedKmh = 310.0 } },
 
     -- ─── Karin tuner-autók (alapjátékos modellek, sok tuning-elem) ───
     -- Karin Sultan Classic (sultan3) – a "blobeye" Subaru Impreza WRX STI, összkerékhajtás, erős tapadás
