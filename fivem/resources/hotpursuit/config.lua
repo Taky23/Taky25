@@ -147,8 +147,17 @@ Config.PedMenu = {
 --  ChameleonBaseIndex-et (pl. 161 <-> 223), és/vagy csökkentsd a Count-ot.
 --  (A ~62 gyári színhez nem kell letöltés; add-on színekhez vehicle_paint_ramps csomag kell.)
 -- ═══════════════════════════════════════════════════════════════
-Config.ChameleonBaseIndex = 223   -- újabb FXServer buildeken 223 körül; ha rossz a szín, próbáld: 161
-Config.ChameleonCount     = 60    -- hány kaméleon-szín jelenjen meg a menüben
+--  A kaméleonhoz KELL a 'hp_chameleon' resource (vehicle_paint_ramps + gen9 meták),
+--  és a szerveren GameBuild 2699+:  server.cfg -> sv_enforceGameBuild 2699
+--  A 16 gyári kaméleon-szín a 223-as indextől indul.
+Config.ChameleonBaseIndex = 223
+Config.ChameleonNames = {
+    'Monochrome', 'Night & Day', 'The Verlierer', 'Sprunk Extreme',
+    'Vice City', 'Synthwave Nights', 'Four Seasons', 'Maisonette 9',
+    'Bubblegum', 'Full Rainbow', 'Sunset', 'The Seven',
+    'Kamen Rider', 'Chromatic Aberration', "It's Christmas!", 'Temperature',
+}
+Config.ChameleonCount = #Config.ChameleonNames
 
 -- ═══════════════════════════════════════════════════════════════
 --  HANDLING – arcade alap, realisztikusabb tapadással, gyorsabb autók, erősebb fékek

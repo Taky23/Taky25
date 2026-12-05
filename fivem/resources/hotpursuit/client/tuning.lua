@@ -206,11 +206,11 @@ local function colorOptions()
 end
 
 local function chameleonOptions()
-    local base = Config.ChameleonBaseIndex or 223
+    local names = Config.ChameleonNames or {}
+    local count = Config.ChameleonCount or #names
     local opts = { { label = 'Nincs', value = 0 } }
-    for i = 1, (Config.ChameleonCount or 60) do
-        -- a label-ben a valódi szín-index is látszik, hogy könnyű legyen a jó színt megtalálni
-        opts[#opts + 1] = { label = ('Kaméleon #%d'):format(base + i - 1), value = i }
+    for i = 1, count do
+        opts[#opts + 1] = { label = names[i] or ('Kaméleon %d'):format(i), value = i }
     end
     return opts
 end
