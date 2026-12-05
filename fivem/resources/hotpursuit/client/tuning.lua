@@ -48,9 +48,17 @@ function ApplyCosmetics(veh, t)
         SetVehicleModColor_1(veh, pt, col1, pearl)
         SetVehicleModColor_2(veh, pt, col2)
     end
-    local c1, c2 = COLORS[t.c1 or 0], COLORS[t.c2 or 0]
-    if c1 then SetVehicleCustomPrimaryColour(veh, c1[2], c1[3], c1[4]) end
-    if c2 then SetVehicleCustomSecondaryColour(veh, c2[2], c2[3], c2[4]) end
+    if t.chameleon then
+        -- Kaméleon festés: a gyári szín-index alapján (a custom színeket törölni kell, különben elnyomná)
+        ClearVehicleCustomPrimaryColour(veh)
+        ClearVehicleCustomSecondaryColour(veh)
+        local idx = (Config.ChameleonBaseIndex or 161) + (t.chameleon - 1)
+        SetVehicleColours(veh, idx, idx)
+    else
+        local c1, c2 = COLORS[t.c1 or 0], COLORS[t.c2 or 0]
+        if c1 then SetVehicleCustomPrimaryColour(veh, c1[2], c1[3], c1[4]) end
+        if c2 then SetVehicleCustomSecondaryColour(veh, c2[2], c2[3], c2[4]) end
+    end
     if t.wheelType and WHEEL_TYPES[t.wheelType] then SetVehicleWheelType(veh, WHEEL_TYPES[t.wheelType][1]) end
     if t.wheel then
         SetVehicleMod(veh, 23, t.wheel, t.customTires or false)
@@ -197,6 +205,14 @@ local function colorOptions()
     return opts
 end
 
+local function chameleonOptions()
+    local opts = { { label = 'Nincs', value = 0 } }
+    for i = 1, (Config.ChameleonCount or 62) do
+        opts[#opts + 1] = { label = ('Kaméleon %d'):format(i), value = i }
+    end
+    return opts
+end
+
 local WHEEL_RGB = { [0] = 'rgb(15,15,15)', [120] = 'rgb(220,220,230)', [111] = 'rgb(245,245,245)', [4] = 'rgb(170,170,175)',
     [27] = 'rgb(190,20,25)', [64] = 'rgb(30,70,200)', [37] = 'rgb(200,160,60)', [92] = 'rgb(140,220,40)' }
 
@@ -216,6 +232,7 @@ local function resetCosmetics(veh)
     SetVehicleWindowTint(veh, 0)
     ClearVehicleCustomPrimaryColour(veh)
     ClearVehicleCustomSecondaryColour(veh)
+    if cur then SetVehicleColours(veh, cur.origCol1 or 0, cur.origCol2 or 0) end
 end
 
 local function applyCur()
@@ -240,6 +257,7 @@ local function buildCats()
             { id = 'paint', label = 'Fényezés típusa', kind = 'chips', options = listOptions(PAINT_TYPES, function(e) return e end), value = t.paint or 0 },
             { id = 'c1', label = 'Fő szín', kind = 'colors', options = colors, value = t.c1 or 0 },
             { id = 'c2', label = 'Másodlagos szín', kind = 'colors', options = colors, value = t.c2 or 0 },
+            { id = 'chameleon', label = 'Kaméleon fényezés', kind = 'list', options = chameleonOptions(), value = t.chameleon or 0 },
         } },
         { id = 'wheels', label = 'Felnik', items = {
             { id = 'wheelType', label = 'Felni kategória', kind = 'chips', options = listOptions(WHEEL_TYPES, function(e) return e[2] end), value = t.wheelType or 0 },
@@ -286,8 +304,9 @@ function OpenTuningMenu(veh)
     if cur then return end
     local key = tostring(GetEntityModel(veh))
     local saved = HPTunes[key]
+    local oc1, oc2 = GetVehicleColours(veh)
     cur = { veh = veh, key = key, saved = saved, t = json.decode(json.encode(saved or {})),
-            origWheelType = GetVehicleWheelType(veh) }
+            origWheelType = GetVehicleWheelType(veh), origCol1 = oc1, origCol2 = oc2 }
     SetVehicleModKit(veh, 0)
     FreezeEntityPosition(veh, true)
     camAngle = 35.0
@@ -309,6 +328,9 @@ RegisterNUICallback('set', function(d, cb)
     if id == 'paint' then t.paint = v ~= 0 and v or nil
     elseif id == 'c1' then t.c1 = v ~= 0 and v or nil
     elseif id == 'c2' then t.c2 = v ~= 0 and v or nil
+    elseif id == 'chameleon' then
+        t.chameleon = v ~= 0 and v or nil
+        if not t.chameleon then SetVehicleColours(veh, cur.origCol1 or 0, cur.origCol2 or 0) end
     elseif id == 'wheelType' then
         t.wheelType = v ~= 0 and v or nil
         t.wheel = -1

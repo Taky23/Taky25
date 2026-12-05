@@ -140,6 +140,17 @@ Config.PedMenu = {
 }
 
 -- ═══════════════════════════════════════════════════════════════
+--  KAMÉLEON FESTÉS (tuning-telep)
+--  A gyári kaméleon-színek indexe build-függő:
+--    régebbi FXServer buildeken 161-től, újabbakon (kb. b2612+) 223-tól.
+--  Ha a kaméleon-színek rossz színt adnak / nem látszanak, állítsd át a
+--  ChameleonBaseIndex-et (pl. 161 <-> 223), és/vagy csökkentsd a Count-ot.
+--  (A ~62 gyári színhez nem kell letöltés; add-on színekhez vehicle_paint_ramps csomag kell.)
+-- ═══════════════════════════════════════════════════════════════
+Config.ChameleonBaseIndex = 161   -- a kaméleon-színek kezdő szín-indexe
+Config.ChameleonCount     = 62    -- hány kaméleon-szín jelenjen meg a menüben
+
+-- ═══════════════════════════════════════════════════════════════
 --  HANDLING – arcade alap, realisztikusabb tapadással, gyorsabb autók, erősebb fékek
 --  Kategóriánként, autónként a `tune` mezővel finomítható.
 -- ═══════════════════════════════════════════════════════════════
