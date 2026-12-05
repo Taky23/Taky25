@@ -253,11 +253,11 @@ Config.Handling = {
         fSuspensionForce = 2.4, fSuspensionCompDamp = 1.2, fSuspensionReboundDamp = 2.0,
         fAntiRollBarForce = 0.5, fRollCentreHeightFront = 0.3, fRollCentreHeightRear = 0.3,
         bikeTune = {
-            fLeanFwdCOMMult = 0.55, fLeanFwdForceMult = 0.60,
-            fLeanBackCOMMult = 0.55, fLeanBackForceMult = 0.60,
-            fMaxBankAngle = 45.0, fFullAnimAngle = 37.5,
-            fDesLeanReturnFrac = 0.60, fStickLeanMult = 1.20,
-            fBrakingStabilityMult = 1.30, fInAirSteerMult = 2.50,
+            fLeanFwdCOMMult = 0.60, fLeanFwdForceMult = 0.65,
+            fLeanBackCOMMult = 0.60, fLeanBackForceMult = 0.65,
+            fMaxBankAngle = 49.0, fFullAnimAngle = 43.0,
+            fDesLeanReturnFrac = 0.50, fStickLeanMult = 1.75,
+            fBrakingStabilityMult = 1.65, fInAirSteerMult = 2.80,
             fWheelieBalancePoint = -4.0, fStoppieBalancePoint = 40.0,
         },
         topSpeedKmh = 230.0,
@@ -291,13 +291,13 @@ Config.Arcade = {
         fBrakeForce = 2.05, fBrakeBiasFront = 0.60,
         topSpeedKmh = 250.0,
     },
-    -- Motor: menekülő-tempó (230), erős gyorsulás/fék/tapadás, motorhoz hangolva
+    -- Motor: menekülő-tempó (230), DURVA gyorsulás/fék + nagyon éles kanyar
     bike = {
-        fInitialDriveForce = 0.66, fInitialDriveMaxFlatVel = 245.0,
-        fClutchChangeRateScaleUpShift = 5.5, fClutchChangeRateScaleDownShift = 5.5,
-        fTractionCurveMax = 3.55, fTractionCurveMin = 3.25, fTractionCurveLateral = 24.0,
-        fLowSpeedTractionLossMult = 0.28, fTractionLossMult = 0.42,
-        fBrakeForce = 2.20, fBrakeBiasFront = 0.50,
+        fInitialDriveForce = 0.76, fInitialDriveMaxFlatVel = 250.0,
+        fClutchChangeRateScaleUpShift = 6.2, fClutchChangeRateScaleDownShift = 6.2,
+        fTractionCurveMax = 4.05, fTractionCurveMin = 3.75, fTractionCurveLateral = 29.0,
+        fLowSpeedTractionLossMult = 0.12, fTractionLossMult = 0.28,
+        fBrakeForce = 2.75, fBrakeBiasFront = 0.50,
         topSpeedKmh = 230.0,
     },
 }

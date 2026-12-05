@@ -1,18 +1,26 @@
--- Motoros sisak teljes letiltása.
+-- Motoros sisak TELJES letiltása.
 -- Senki karaktere ne vegyen fel sisakot, amikor motorra száll.
 -- (Kliens-oldali, így minden játékosnál működik.)
 
 CreateThread(function()
     while true do
         local ped = PlayerPedId()
-        -- 35-ös config flag = ne szereljen fel automatikusan sisakot motoron
-        SetPedConfigFlag(ped, 35, false)
-        -- egyáltalán ne viselhessen sisakot
+
+        -- soha ne viselhessen sisakot, és a játék se tegye fel automatikusan
         SetPedHelmet(ped, false)
-        -- biztonsági háló: ha valahogy mégis felkerült, vedd le
+        SetPedConfigFlag(ped, 35, false)   -- ne kényszerítse a sisakot motoron
+
+        -- ha mégis felkerült, azonnal le: sisak + sisak-prop (0-s prop slot)
         if IsPedWearingHelmet(ped) then
             RemovePedHelmet(ped, true)
+            ClearPedProp(ped, 0)
         end
-        Wait(1000)
+
+        -- motoron / motorra szállás közben MINDEN képkockában figyelünk,
+        -- hogy a sisak fel se villanjon; egyébként ritkán (nem terheli a gépet)
+        local entering = GetVehiclePedIsEntering(ped)
+        local fast = IsPedOnAnyBike(ped)
+            or (entering ~= 0 and IsThisModelABike(GetEntityModel(entering)))
+        if fast then Wait(0) else Wait(300) end
     end
 end)
