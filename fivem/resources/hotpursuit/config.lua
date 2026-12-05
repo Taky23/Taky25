@@ -239,6 +239,47 @@ Config.RacerCars = {
     -- Ford Mustang GT (Rmod Customs) – amerikai izomautó, hátsókerék-hajtás
     { label = 'Ford Mustang GT',          model = 'rmodmustang', sound = 'dominator', fallback = 'dominator', class = 'muscle',
       tune = { fInitialDriveForce = 0.47, fInitialDriveMaxFlatVel = 172.0, topSpeedKmh = 270.0 } },
+
+    -- ─── Karin tuner-autók (alapjátékos modellek, sok tuning-elem) ───
+    -- Karin Sultan Classic (sultan3) – a "blobeye" Subaru Impreza WRX STI, összkerékhajtás, erős tapadás
+    { label = 'Karin Sultan Classic',     model = 'sultan3', sound = 'sultan3',    fallback = 'sultan3',  class = 'sport',
+      tune = { fDriveBiasFront = 0.45, fInitialDriveForce = 0.45, fInitialDriveMaxFlatVel = 172.0,
+               fTractionCurveMax = 3.05, fTractionCurveMin = 2.80, fTractionCurveLateral = 21.5,
+               fBrakeForce = 1.60, fSteeringLock = 42.0, fLowSpeedTractionLossMult = 0.4, topSpeedKmh = 258.0 } },
+    -- Karin Sultan RS (sultanrs) – rally-szörny, összkerékhajtás, brutál gyorsulás és tapadás
+    { label = 'Karin Sultan RS',          model = 'sultanrs', sound = 'sultanrs',  fallback = 'sultanrs', class = 'sport',
+      tune = { fDriveBiasFront = 0.45, fInitialDriveForce = 0.49, fInitialDriveMaxFlatVel = 182.0,
+               fTractionCurveMax = 3.20, fTractionCurveMin = 2.95, fTractionCurveLateral = 22.0,
+               fBrakeForce = 1.75, fSteeringLock = 42.0, fLowSpeedTractionLossMult = 0.35, topSpeedKmh = 275.0 } },
+    -- Karin Calico GTF (calico) – tuner coupe, összkerékhajtás, jó tapadás
+    { label = 'Karin Calico GTF',         model = 'calico', sound = 'calico',     fallback = 'calico',   class = 'sport',
+      tune = { fDriveBiasFront = 0.4, fInitialDriveForce = 0.47, fInitialDriveMaxFlatVel = 176.0,
+               fTractionCurveMax = 3.10, fTractionCurveMin = 2.85, fTractionCurveLateral = 21.5,
+               fBrakeForce = 1.65, fSteeringLock = 42.0, fLowSpeedTractionLossMult = 0.4, topSpeedKmh = 265.0 } },
+    -- Karin Kuruma (kuruma) – Mitsubishi Evo jellegű, összkerékhajtás, stabil
+    { label = 'Karin Kuruma',             model = 'kuruma', sound = 'kuruma',     fallback = 'kuruma',   class = 'sport',
+      tune = { fDriveBiasFront = 0.45, fInitialDriveForce = 0.44, fInitialDriveMaxFlatVel = 170.0,
+               fTractionCurveMax = 3.00, fTractionCurveMin = 2.78, fTractionCurveLateral = 21.5,
+               fBrakeForce = 1.58, fSteeringLock = 42.0, fLowSpeedTractionLossMult = 0.4, topSpeedKmh = 255.0 } },
+    -- Karin Sultan (sultan) – alap sedan, összkerékhajtás
+    { label = 'Karin Sultan',             model = 'sultan', sound = 'sultan',     fallback = 'sultan',   class = 'sport',
+      tune = { fDriveBiasFront = 0.45, fInitialDriveForce = 0.42, fInitialDriveMaxFlatVel = 166.0,
+               fTractionCurveMax = 2.95, fTractionCurveMin = 2.72, fLowSpeedTractionLossMult = 0.45, topSpeedKmh = 250.0 } },
+    -- Karin Futo GTX (futo2) – AE86 jellegű, hátsókerék-hajtás, driftelős
+    { label = 'Karin Futo GTX',           model = 'futo2', sound = 'futo2',      fallback = 'futo2',    class = 'sport',
+      tune = { fDriveBiasFront = 0.0, fInitialDriveForce = 0.42, fInitialDriveMaxFlatVel = 164.0,
+               fTractionCurveMax = 2.80, fTractionCurveMin = 2.45, fTractionCurveLateral = 19.5,
+               fHandBrakeForce = 0.85, fSteeringLock = 46.0, fLowSpeedTractionLossMult = 0.95, topSpeedKmh = 245.0 } },
+    -- Karin Previon (previon) – 240SX jellegű, hátsókerék-hajtás, driftelős
+    { label = 'Karin Previon',            model = 'previon', sound = 'previon',   fallback = 'previon',  class = 'sport',
+      tune = { fDriveBiasFront = 0.0, fInitialDriveForce = 0.44, fInitialDriveMaxFlatVel = 168.0,
+               fTractionCurveMax = 2.82, fTractionCurveMin = 2.48, fTractionCurveLateral = 19.5,
+               fHandBrakeForce = 0.85, fSteeringLock = 46.0, fLowSpeedTractionLossMult = 0.95, topSpeedKmh = 250.0 } },
+    -- Karin 190z (z190) – Datsun 240Z jellegű klasszikus, hátsókerék-hajtás, driftelős
+    { label = 'Karin 190z',               model = 'z190', sound = 'z190',       fallback = 'z190',     class = 'sport',
+      tune = { fDriveBiasFront = 0.0, fInitialDriveForce = 0.43, fInitialDriveMaxFlatVel = 166.0,
+               fTractionCurveMax = 2.78, fTractionCurveMin = 2.45, fTractionCurveLateral = 19.0,
+               fHandBrakeForce = 0.85, fSteeringLock = 46.0, fLowSpeedTractionLossMult = 1.0, topSpeedKmh = 248.0 } },
 }
 
 -- ═══════════════════════════════════════════════════════════════
