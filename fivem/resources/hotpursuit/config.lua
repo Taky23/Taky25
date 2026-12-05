@@ -297,6 +297,11 @@ Config.RacerCars = {
     { label = 'Kawasaki ZX10R',           model = 'zx10r', sound = 'bati',       fallback = 'bati',     class = 'sport',
       tune = { fMass = 280.0, fDriveBiasFront = 0.0, fInitialDriveForce = 0.58, fInitialDriveMaxFlatVel = 205.0,
                fTractionCurveMax = 3.0, fTractionCurveMin = 2.7, fBrakeForce = 1.7, topSpeedKmh = 310.0 } },
+    -- Mercedes-AMG GT63S 4-ajtós (2022) – V8 4MATIC+ összkerékhajtás, nehéz, de nagyon gyors
+    { label = 'Mercedes-AMG GT63S',       model = 'mercedesgt63samg2022wb', sound = 'coquette', fallback = 'coquette', class = 'sport',
+      tune = { fMass = 2158.0, fDriveBiasFront = 0.40, fInitialDriveForce = 0.52, fInitialDriveMaxFlatVel = 195.0,
+               fTractionCurveMax = 3.05, fTractionCurveMin = 2.80, fTractionCurveLateral = 21.5,
+               fBrakeForce = 1.75, fSteeringLock = 40.0, fLowSpeedTractionLossMult = 0.5, topSpeedKmh = 300.0 } },
 
     -- ─── Karin tuner-autók (alapjátékos modellek, sok tuning-elem) ───
     -- Karin Sultan Classic (sultan3) – a "blobeye" Subaru Impreza WRX STI, összkerékhajtás, erős tapadás
