@@ -38,29 +38,6 @@ local function setMod(t, modType, v)
     t.mods[#t.mods + 1] = { modType, v }
 end
 
--- ───────────── tengelyállás (stance): dőlés / nyomtáv / ültetés ─────────────
--- Csak optikai! A teljesítményt (arcade handling zár) nem befolyásolja.
--- Ha a dőlés iránya fordított lenne a szervereden, a két jelet (cam / -cam) cseréld.
-local function applyStance(veh, t)
-    if not t or not veh or not DoesEntityExist(veh) then return end
-    local n = GetVehicleNumberOfWheels(veh)
-    if n <= 0 then n = 4 end
-    local camF = (t.camberF or 0) * 0.012   -- első kerék dőlés (csúszka -15..15)
-    local camR = (t.camberR or 0) * 0.012   -- hátsó kerék dőlés
-    local poke = (t.poke or 0) * 0.005       -- nyomtáv kifelé, méterben (0..25 -> 0..0.125 m)
-    for i = 0, n - 1 do
-        local isFront = (i == 0 or i == 1)
-        local cam  = isFront and camF or camR
-        local left = (i % 2 == 0)            -- 0,2,4 = bal oldal ; 1,3,5 = jobb oldal
-        -- negatív dőlés: a kerék teteje befelé dől (sportos) – oldalanként tükrözve
-        SetVehicleWheelYRotation(veh, i, left and cam or -cam)
-        -- nyomtáv: a kereket kifelé toljuk (bal: -, jobb: +)
-        SetVehicleWheelXOffset(veh, i, left and -poke or poke)
-    end
-    -- ültetés: a karosszéria magassága a kerekekhez képest (negatív csúszka = lejjebb)
-    SetVehicleHandlingFloat(veh, 'CHandlingData', 'fSuspensionRaise', (t.lower or 0) * 0.006)
-end
-
 function ApplyCosmetics(veh, t)
     if not t or not veh or not DoesEntityExist(veh) then return end
     SetVehicleModKit(veh, 0)
@@ -95,9 +72,6 @@ function ApplyCosmetics(veh, t)
     for _, m in ipairs(t.mods or {}) do SetVehicleMod(veh, m[1], m[2], false) end
     -- a motor-upgrade törölheti a sebesség-sapkát -> azonnal visszahúzzuk
     if HP_EnforceSpeedCap then HP_EnforceSpeedCap(veh) end
-    -- a kerekekhez csak akkor nyúlunk, ha tényleg van tengelyállás beállítva
-    -- (így a sima autók kerekeit meg sem érintjük spawnkor)
-    if t.camberF or t.camberR or t.poke or t.lower then applyStance(veh, t) end
     if t.tint and TINTS[t.tint] then SetVehicleWindowTint(veh, TINTS[t.tint][1]) end
     if t.neon ~= nil then
         for i = 0, 3 do SetVehicleNeonLightEnabled(veh, i, t.neon) end
@@ -263,13 +237,6 @@ local function resetCosmetics(veh)
     ClearVehicleCustomPrimaryColour(veh)
     ClearVehicleCustomSecondaryColour(veh)
     if cur then SetVehicleColours(veh, cur.origCol1 or 0, cur.origCol2 or 0) end
-    -- tengelyállás vissza alapra
-    SetVehicleHandlingFloat(veh, 'CHandlingData', 'fSuspensionRaise', 0.0)
-    local nw = GetVehicleNumberOfWheels(veh); if nw <= 0 then nw = 4 end
-    for i = 0, nw - 1 do
-        SetVehicleWheelYRotation(veh, i, 0.0)
-        SetVehicleWheelXOffset(veh, i, 0.0)
-    end
 end
 
 local function applyCur()
@@ -333,8 +300,6 @@ local function applyField(veh, t, id, v)
         else ToggleVehicleMod(veh, 22, false) end
     elseif id == 'plate' then
         if t.plate and PLATES[t.plate] then SetVehicleNumberPlateTextIndex(veh, PLATES[t.plate][1]) end
-    elseif id == 'camberF' or id == 'camberR' or id == 'poke' or id == 'lower' then
-        applyStance(veh, t)
     elseif id:sub(1, 4) == 'mod_' then
         SetVehicleMod(veh, tonumber(id:sub(5)), v, false)
     end
@@ -365,12 +330,6 @@ local function buildCats()
             { id = 'wheelColor', label = 'Felni színe', kind = 'colors', options = wheelColorOptions(), value = t.wheelColor or 0 },
         } },
         { id = 'body', label = 'Karosszéria', items = body },
-        { id = 'stance', label = 'Tengelyállás', items = {
-            { id = 'camberF', label = 'Első kerék dőlés (camber)', kind = 'range', min = -15, max = 15, step = 1, unit = '°', value = t.camberF or 0 },
-            { id = 'camberR', label = 'Hátsó kerék dőlés (camber)', kind = 'range', min = -15, max = 15, step = 1, unit = '°', value = t.camberR or 0 },
-            { id = 'poke', label = 'Nyomtáv / szélesítés', kind = 'range', min = 0, max = 25, step = 1, value = t.poke or 0 },
-            { id = 'lower', label = 'Ültetés (– lejjebb / + feljebb)', kind = 'range', min = -15, max = 10, step = 1, value = t.lower or 0 },
-        } },
         { id = 'lights', label = 'Világítás', items = {
             { id = 'xenon', label = 'Xenon fényszóró', kind = 'chips', options = listOptions(XENON, function(e) return e[2] end), value = t.xenon or 0 },
             { id = 'neon', label = 'Neon', kind = 'toggle', value = t.neon and 1 or 0 },
@@ -447,30 +406,11 @@ RegisterNUICallback('set', function(d, cb)
     elseif id == 'neonColor' then t.neonColor = v ~= 0 and v or nil
     elseif id == 'tint' then t.tint = v ~= 0 and v or nil
     elseif id == 'plate' then t.plate = v ~= 0 and v or nil
-    elseif id == 'camberF' then t.camberF = v ~= 0 and v or nil
-    elseif id == 'camberR' then t.camberR = v ~= 0 and v or nil
-    elseif id == 'poke' then t.poke = v ~= 0 and v or nil
-    elseif id == 'lower' then t.lower = v ~= 0 and v or nil
     elseif id:sub(1, 4) == 'mod_' then setMod(t, tonumber(id:sub(5)), v)
     end
     applyField(veh, t, id, v)
     if id == 'wheelType' then reply.wheelOptions = modOptions(veh, 23) end
     cb(reply)
-end)
-
--- csúszkák élő (real-time) alkalmazása húzás közben: csak a tengelyállást frissíti,
--- NEM rajzolja újra a menüt és nem futtatja a teljes ApplyCosmetics-et (gyors, nem villog)
-RegisterNUICallback('setLive', function(d, cb)
-    if not cur then cb({}) return end
-    local t, veh = cur.t, cur.veh
-    local id, v = d.id, tonumber(d.value) or 0
-    if id == 'camberF' then t.camberF = v ~= 0 and v or nil
-    elseif id == 'camberR' then t.camberR = v ~= 0 and v or nil
-    elseif id == 'poke' then t.poke = v ~= 0 and v or nil
-    elseif id == 'lower' then t.lower = v ~= 0 and v or nil
-    else cb({}) return end
-    applyStance(veh, t)
-    cb({ ok = true })
 end)
 
 RegisterNUICallback('rotate', function(d, cb)
@@ -554,34 +494,4 @@ end)
 
 AddEventHandler('onClientResourceStart', function(res)
     if res == GetCurrentResourceName() then TriggerServerEvent('hp:tunes:get') end
-end)
-
--- A kerék-dőlést (camber) és nyomtávot (poke) MINDEN KÉPKOCKÁN visszatesszük,
--- mert ezek a natívok maguktól lenullázódnak, és ha nem frissülnek, a kerekek
--- "eltűnnek". Csak akkor pörög gyorsan, ha tényleg van dőlés/nyomtáv beállítva.
-CreateThread(function()
-    while true do
-        local sleep = 1000
-        local ped = PlayerPedId()
-        local veh = GetVehiclePedIsIn(ped, false)
-        if veh ~= 0 and GetPedInVehicleSeat(veh, -1) == ped then
-            local t
-            if cur and cur.veh == veh then t = cur.t
-            else t = HPTunes[tostring(GetEntityModel(veh))] end
-            if t and (t.camberF or t.camberR or t.poke) then
-                local n = GetVehicleNumberOfWheels(veh); if n <= 0 then n = 4 end
-                local camF = (t.camberF or 0) * 0.012
-                local camR = (t.camberR or 0) * 0.012
-                local poke = (t.poke or 0) * 0.005
-                for i = 0, n - 1 do
-                    local cam  = (i == 0 or i == 1) and camF or camR
-                    local left = (i % 2 == 0)
-                    SetVehicleWheelYRotation(veh, i, left and cam or -cam)
-                    SetVehicleWheelXOffset(veh, i, left and -poke or poke)
-                end
-                sleep = 0
-            end
-        end
-        Wait(sleep)
-    end
 end)

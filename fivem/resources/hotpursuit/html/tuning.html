@@ -43,9 +43,6 @@
   .toggle::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%;
     background: #fff; transition: left .15s; }
   .toggle.on { background: var(--accent); border-color: var(--accent); } .toggle.on::after { left: 27px; }
-  .rangeRow { display: flex; align-items: center; gap: 12px; }
-  .rangeRow input[type=range] { flex: 1; accent-color: var(--accent); height: 4px; cursor: pointer; }
-  .rangeRow .rval { min-width: 58px; text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--ink); }
   .row { display: flex; align-items: center; justify-content: space-between; }
   .info { color: var(--dim); font-size: 13px; }
   .count { font-size: 11px; color: var(--dim); font-weight: 600; letter-spacing: 0; text-transform: none; margin-left: 6px; }
@@ -87,21 +84,6 @@
 
   function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
   function findItem(id) { for (const c of cats) for (const it of c.items) if (it.id === id) return it; return null; }
-  function fmtRange(item, v) { v = +v; if (!v) return 'Gyári'; return (v > 0 ? '+' : '') + v + (item.unit || ''); }
-
-  // csúszka élő (real-time) alkalmazás húzás közben – NEM rajzolja újra a menüt
-  // (különben megszakadna a húzás), és throttle-olva, hogy ne spamelje a klienst.
-  let liveTimer = null, livePending = null;
-  function setLive(item, value, flush) {
-    item.value = value;
-    livePending = { id: item.id, value };
-    if (flush) { if (liveTimer) { clearTimeout(liveTimer); liveTimer = null; } post('setLive', livePending); livePending = null; return; }
-    if (liveTimer) return;
-    liveTimer = setTimeout(() => {
-      liveTimer = null;
-      if (livePending) { post('setLive', livePending); livePending = null; }
-    }, 45);
-  }
 
   function setValue(item, value) {
     item.value = value;
@@ -143,18 +125,6 @@
         const t = el('div', 'toggle' + (item.value === 1 ? ' on' : ''));
         t.onclick = () => setValue(item, item.value === 1 ? 0 : 1);
         row.appendChild(t); box.appendChild(row); content.appendChild(box); continue;
-      }
-      if (item.kind === 'range') {
-        box.appendChild(h);
-        const rr = el('div', 'rangeRow');
-        const inp = document.createElement('input');
-        inp.type = 'range'; inp.min = item.min; inp.max = item.max; inp.step = item.step || 1;
-        inp.value = item.value || 0;
-        const val = el('span', 'rval', fmtRange(item, inp.value));
-        inp.oninput = () => { val.textContent = fmtRange(item, inp.value); setLive(item, +inp.value); };        // real-time húzás közben
-        inp.onchange = () => { val.textContent = fmtRange(item, inp.value); setLive(item, +inp.value, true); }; // elengedéskor véglegesítés
-        rr.appendChild(inp); rr.appendChild(val);
-        box.appendChild(rr); content.appendChild(box); continue;
       }
       box.appendChild(h);
       let wrap;
