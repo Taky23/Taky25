@@ -278,6 +278,68 @@ local function applyCur()
     ApplyCosmetics(veh, t)
 end
 
+-- CSAK a megváltoztatott elemet alkalmazza (nem az egész autót) – így pl. egy
+-- karosszéria-elem állításakor a kerékhez (felni-mod) hozzá sem nyúlunk, és nem
+-- tűnik el pár másodpercre az újratöltés miatt.
+local function applyField(veh, t, id, v)
+    SetVehicleModKit(veh, 0)
+    if id == 'paint' then
+        local pt = (t.paint or 1) - 1
+        local _, col1, pearl = GetVehicleModColor_1(veh)
+        local _, col2 = GetVehicleModColor_2(veh)
+        SetVehicleModColor_1(veh, pt, col1, pearl)
+        SetVehicleModColor_2(veh, pt, col2)
+    elseif id == 'c1' or id == 'c2' then
+        if not t.chameleon then
+            local c1, c2 = COLORS[t.c1 or 0], COLORS[t.c2 or 0]
+            if c1 then SetVehicleCustomPrimaryColour(veh, c1[2], c1[3], c1[4]) else ClearVehicleCustomPrimaryColour(veh) end
+            if c2 then SetVehicleCustomSecondaryColour(veh, c2[2], c2[3], c2[4]) else ClearVehicleCustomSecondaryColour(veh) end
+        end
+    elseif id == 'chameleon' then
+        if t.chameleon then
+            ClearVehicleCustomPrimaryColour(veh); ClearVehicleCustomSecondaryColour(veh)
+            local idx = (Config.ChameleonBaseIndex or 161) + (t.chameleon - 1)
+            SetVehicleColours(veh, idx, idx)
+        else
+            SetVehicleColours(veh, cur.origCol1 or 0, cur.origCol2 or 0)
+            local c1, c2 = COLORS[t.c1 or 0], COLORS[t.c2 or 0]
+            if c1 then SetVehicleCustomPrimaryColour(veh, c1[2], c1[3], c1[4]) end
+            if c2 then SetVehicleCustomSecondaryColour(veh, c2[2], c2[3], c2[4]) end
+        end
+    elseif id == 'wheelType' then
+        if t.wheelType and WHEEL_TYPES[t.wheelType] then SetVehicleWheelType(veh, WHEEL_TYPES[t.wheelType][1])
+        else SetVehicleWheelType(veh, cur.origWheelType) end
+        SetVehicleMod(veh, 23, t.wheel or -1, t.customTires or false)
+    elseif id == 'wheel' then
+        SetVehicleMod(veh, 23, t.wheel or -1, t.customTires or false)
+    elseif id == 'customTires' then
+        SetVehicleMod(veh, 23, GetVehicleMod(veh, 23), t.customTires or false)
+    elseif id == 'wheelColor' then
+        if t.wheelColor and WHEEL_COLORS[t.wheelColor] then
+            local pearl = GetVehicleExtraColours(veh)
+            SetVehicleExtraColours(veh, pearl, WHEEL_COLORS[t.wheelColor][1])
+        end
+    elseif id == 'tint' then
+        SetVehicleWindowTint(veh, (t.tint and TINTS[t.tint]) and TINTS[t.tint][1] or 0)
+    elseif id == 'neon' then
+        for i = 0, 3 do SetVehicleNeonLightEnabled(veh, i, t.neon and true or false) end
+    elseif id == 'neonColor' then
+        if t.neonColor and COLORS[t.neonColor] then local c = COLORS[t.neonColor]; SetVehicleNeonLightsColour(veh, c[2], c[3], c[4]) end
+    elseif id == 'xenon' then
+        if t.xenon and XENON[t.xenon] then
+            local x = XENON[t.xenon][1]
+            if x == -2 then ToggleVehicleMod(veh, 22, false)
+            else ToggleVehicleMod(veh, 22, true); SetVehicleXenonLightsColor(veh, x) end
+        else ToggleVehicleMod(veh, 22, false) end
+    elseif id == 'plate' then
+        if t.plate and PLATES[t.plate] then SetVehicleNumberPlateTextIndex(veh, PLATES[t.plate][1]) end
+    elseif id == 'camberF' or id == 'camberR' or id == 'poke' or id == 'lower' then
+        applyStance(veh, t)
+    elseif id:sub(1, 4) == 'mod_' then
+        SetVehicleMod(veh, tonumber(id:sub(5)), v, false)
+    end
+end
+
 local function buildCats()
     local veh, t = cur.veh, cur.t
     local colors = colorOptions()
@@ -377,8 +439,6 @@ RegisterNUICallback('set', function(d, cb)
     elseif id == 'wheelType' then
         t.wheelType = v ~= 0 and v or nil
         t.wheel = -1
-        applyCur()
-        reply.wheelOptions = modOptions(veh, 23)
     elseif id == 'wheel' then t.wheel = v
     elseif id == 'customTires' then t.customTires = v == 1 or nil
     elseif id == 'wheelColor' then t.wheelColor = v ~= 0 and v or nil
@@ -393,7 +453,8 @@ RegisterNUICallback('set', function(d, cb)
     elseif id == 'lower' then t.lower = v ~= 0 and v or nil
     elseif id:sub(1, 4) == 'mod_' then setMod(t, tonumber(id:sub(5)), v)
     end
-    applyCur()
+    applyField(veh, t, id, v)
+    if id == 'wheelType' then reply.wheelOptions = modOptions(veh, 23) end
     cb(reply)
 end)
 
