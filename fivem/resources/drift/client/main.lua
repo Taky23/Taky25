@@ -15,6 +15,7 @@ local DRIFT_CARS = {
     ['chino']   = 'chino2',     -- Vapid Chino Custom
     ['previon'] = 'previon',    -- Annis Previon
     ['comet']   = 'comet2',     -- Pfister Comet
+    ['bmw1m']   = '1m',         -- BMW 1M stance (addon: 1mdrift) – ha fut a resource
 }
 local DEFAULT_CAR = 'zr350'
 

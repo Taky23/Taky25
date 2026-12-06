@@ -364,6 +364,13 @@ Config.RacerCars = {
     -- A flotta többi kocsijával azonos handling (arcade lock), csak az AWD-jelleg marad meg (mint a Sultan RS)
     { label = 'Mitsubishi Lancer Evo X',  model = 'esnevox', sound = 'sultanrs', fallback = 'sultanrs', class = 'sport',
       tune = { fDriveBiasFront = 0.45, fSteeringLock = 42.0 } },
+    -- Roxanne Custom widebody (rrroxannecustom) – hátsókerék-hajtású custom
+    -- A flotta többi kocsijával azonos handling (arcade lock), csak az RWD-jelleg marad meg
+    { label = 'Roxanne Custom',           model = 'rrroxannecustom', sound = 'sultanrs', fallback = 'sultanrs', class = 'sport',
+      tune = { fDriveBiasFront = 0.0, fSteeringLock = 42.0 } },
+    -- BMW 1M stance (1m) – hátsókerék-hajtású drift-tuner
+    { label = 'BMW 1M',                   model = '1m', sound = 'sultanrs', fallback = 'sultanrs', class = 'sport',
+      tune = { fDriveBiasFront = 0.0, fSteeringLock = 42.0 } },
 
     -- ─── Karin tuner-autók (alapjátékos modellek, sok tuning-elem) ───
     -- Karin Sultan Classic (sultan3) – a "blobeye" Subaru Impreza WRX STI, összkerékhajtás, erős tapadás
