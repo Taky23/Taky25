@@ -353,7 +353,8 @@ Config.RacerCars = {
     -- Ford Mustang GT (Rmod Customs) – amerikai izomautó, hátsókerék-hajtás
     -- Flotta-igazított menekülős handling (arcade racer-lock), csak az RWD-jelleg marad meg
     { label = 'Ford Mustang GT',          model = 'rmodmustang', sound = 'dominator', fallback = 'dominator', class = 'sport',
-      tune = { fDriveBiasFront = 0.0, fSteeringLock = 42.0 } },
+      tune = { fDriveBiasFront = 0.16, fSteeringLock = 40.0, fMass = 1720.0, fDriveInertia = 1.0,
+               fTractionBiasFront = 0.47 } },
     -- Kawasaki ZX10R (zx10r) – sportmotor: brutális gyorsulás, magas végsebesség
     -- MOTOR: motor-handling (CBikeHandlingData dőlés), menekülő-tempó (230) arcade tapadással
     { label = 'Kawasaki ZX10R',           model = 'zx10r', sound = 'bati',       fallback = 'bati',     class = 'bike' },
