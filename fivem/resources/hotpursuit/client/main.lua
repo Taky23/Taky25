@@ -417,7 +417,8 @@ function currentOwnVeh(r)
     local ped = PlayerPedId()
     local v = GetVehiclePedIsIn(ped, false)
     if v == 0 or GetPedInVehicleSeat(v, -1) ~= ped or IsEntityDead(v) then return 0 end
-    if r == 'cop' and not carByModel('cop', GetEntityModel(v)) then return 0 end
+    -- A opció: mindenki azzal az autóval indul, amiben ÉPP ül (rendőr is, bármilyen autó).
+    -- (A korábbi rendőr-korlát – csak rendőrautó – kivéve.)
     return v
 end
 
