@@ -395,6 +395,21 @@ RegisterNUICallback('set', function(d, cb)
     cb(reply)
 end)
 
+-- csúszkák élő (real-time) alkalmazása húzás közben: csak a tengelyállást frissíti,
+-- NEM rajzolja újra a menüt és nem futtatja a teljes ApplyCosmetics-et (gyors, nem villog)
+RegisterNUICallback('setLive', function(d, cb)
+    if not cur then cb({}) return end
+    local t, veh = cur.t, cur.veh
+    local id, v = d.id, tonumber(d.value) or 0
+    if id == 'camberF' then t.camberF = v ~= 0 and v or nil
+    elseif id == 'camberR' then t.camberR = v ~= 0 and v or nil
+    elseif id == 'poke' then t.poke = v ~= 0 and v or nil
+    elseif id == 'lower' then t.lower = v ~= 0 and v or nil
+    else cb({}) return end
+    applyStance(veh, t)
+    cb({ ok = true })
+end)
+
 RegisterNUICallback('rotate', function(d, cb)
     camAngle = camAngle + (tonumber(d.dx) or 0) * 0.35
     updateCam()

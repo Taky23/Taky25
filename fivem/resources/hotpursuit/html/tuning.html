@@ -89,6 +89,20 @@
   function findItem(id) { for (const c of cats) for (const it of c.items) if (it.id === id) return it; return null; }
   function fmtRange(item, v) { v = +v; if (!v) return 'Gyári'; return (v > 0 ? '+' : '') + v + (item.unit || ''); }
 
+  // csúszka élő (real-time) alkalmazás húzás közben – NEM rajzolja újra a menüt
+  // (különben megszakadna a húzás), és throttle-olva, hogy ne spamelje a klienst.
+  let liveTimer = null, livePending = null;
+  function setLive(item, value, flush) {
+    item.value = value;
+    livePending = { id: item.id, value };
+    if (flush) { if (liveTimer) { clearTimeout(liveTimer); liveTimer = null; } post('setLive', livePending); livePending = null; return; }
+    if (liveTimer) return;
+    liveTimer = setTimeout(() => {
+      liveTimer = null;
+      if (livePending) { post('setLive', livePending); livePending = null; }
+    }, 45);
+  }
+
   function setValue(item, value) {
     item.value = value;
     post('set', { id: item.id, value }).then(r => {
@@ -137,8 +151,8 @@
         inp.type = 'range'; inp.min = item.min; inp.max = item.max; inp.step = item.step || 1;
         inp.value = item.value || 0;
         const val = el('span', 'rval', fmtRange(item, inp.value));
-        inp.oninput = () => { val.textContent = fmtRange(item, inp.value); };   // húzás közben csak a címke
-        inp.onchange = () => setValue(item, +inp.value);                        // elengedéskor mentés+alkalmazás
+        inp.oninput = () => { val.textContent = fmtRange(item, inp.value); setLive(item, +inp.value); };        // real-time húzás közben
+        inp.onchange = () => { val.textContent = fmtRange(item, inp.value); setLive(item, +inp.value, true); }; // elengedéskor véglegesítés
         rr.appendChild(inp); rr.appendChild(val);
         box.appendChild(rr); content.appendChild(box); continue;
       }
