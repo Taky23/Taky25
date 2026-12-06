@@ -371,6 +371,12 @@ Config.RacerCars = {
     -- BMW 1M stance (1m) – hátsókerék-hajtású drift-tuner
     { label = 'BMW 1M',                   model = '1m', sound = 'sultanrs', fallback = 'sultanrs', class = 'sport',
       tune = { fDriveBiasFront = 0.0, fSteeringLock = 42.0 } },
+    -- Nissan Silvia S13 (ns134) – hátsókerék-hajtású drift-tuner
+    { label = 'Nissan Silvia S13',        model = 'ns134', sound = 'sultanrs', fallback = 'sultanrs', class = 'sport',
+      tune = { fDriveBiasFront = 0.0, fSteeringLock = 42.0 } },
+    -- BMW M3 E46 (hdxbmwe46) – hátsókerék-hajtású drift-tuner (az eredeti MONSTER hang helyett sport hang)
+    { label = 'BMW M3 E46',               model = 'hdxbmwe46', sound = 'sultanrs', fallback = 'sultanrs', class = 'sport',
+      tune = { fDriveBiasFront = 0.0, fSteeringLock = 42.0 } },
 
     -- ─── Karin tuner-autók (alapjátékos modellek, sok tuning-elem) ───
     -- Karin Sultan Classic (sultan3) – a "blobeye" Subaru Impreza WRX STI, összkerékhajtás, erős tapadás

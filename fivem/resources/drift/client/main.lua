@@ -16,6 +16,8 @@ local DRIFT_CARS = {
     ['previon'] = 'previon',    -- Annis Previon
     ['comet']   = 'comet2',     -- Pfister Comet
     ['bmw1m']   = '1m',         -- BMW 1M stance (addon: 1mdrift) – ha fut a resource
+    ['s13']     = 'ns134',      -- Nissan Silvia S13 (addon: ns134) – ha fut a resource
+    ['e46']     = 'hdxbmwe46',  -- BMW M3 E46 drift (addon: hdxbmwe46) – ha fut a resource
 }
 local DEFAULT_CAR = 'zr350'
 
