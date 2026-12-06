@@ -108,8 +108,13 @@
 
   function renderContent() {
     const cat = cats[catIdx];
+    // scroll-pozíciók megőrzése: a sok elemű listák (felnik, karosszéria) ne ugorjanak
+    // vissza az elejükre, amikor kiválasztasz egy elemet és a tartalom újrarajzolódik
+    const outerScroll = content.scrollTop;
+    const innerScroll = {};
+    content.querySelectorAll('[data-scroll-id]').forEach((e) => { innerScroll[e.dataset.scrollId] = e.scrollTop; });
     content.innerHTML = '';
-    if (!cat) return;
+    if (!cat) { content.scrollTop = outerScroll; return; }
     for (const item of cat.items) {
       const box = el('div', 'item');
       if (item.kind === 'info') { box.appendChild(el('div', 'info', item.label)); content.appendChild(box); continue; }
@@ -133,6 +138,7 @@
         }
       } else {
         wrap = el('div', item.kind === 'chips' ? 'chips' : 'list');
+        if (item.kind === 'list') wrap.dataset.scrollId = item.id;  // scroll-megőrzéshez
         for (const o of item.options) {
           const b = el('button', o.value === item.value ? 'on' : '', o.label);
           b.title = o.label;
@@ -143,6 +149,11 @@
       box.appendChild(wrap);
       content.appendChild(box);
     }
+    // scroll-pozíciók visszaállítása az újrarajzolás után
+    content.scrollTop = outerScroll;
+    content.querySelectorAll('[data-scroll-id]').forEach((e) => {
+      if (innerScroll[e.dataset.scrollId] != null) e.scrollTop = innerScroll[e.dataset.scrollId];
+    });
   }
 
   // ───── antilag durranás ─────
