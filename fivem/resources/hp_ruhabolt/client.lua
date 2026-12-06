@@ -273,15 +273,14 @@ CreateThread(function()
             local p = GetEntityCoords(ped)
             for _, s in ipairs(SHOPS) do
                 local d = #(p - s)
-                if d < 20.0 then
+                if d < 1.6 then
                     sleep = 0
-                    DrawMarker(1, s.x, s.y, s.z - 1.0, 0, 0, 0, 0, 0, 0, 1.4, 1.4, 0.5, 255, 46, 126, 120, false, false, 2, false, nil, nil, false)
-                    if d < 1.6 then
-                        BeginTextCommandDisplayHelp('STRING')
-                        AddTextComponentSubstringPlayerName('~INPUT_CONTEXT~ Ruhabolt – öltözködés')
-                        EndTextCommandDisplayHelp(0, false, true, -1)
-                        if IsControlJustPressed(0, 38) then openStore() end
-                    end
+                    BeginTextCommandDisplayHelp('STRING')
+                    AddTextComponentSubstringPlayerName('~INPUT_CONTEXT~ Ruhabolt – öltözködés')
+                    EndTextCommandDisplayHelp(0, false, true, -1)
+                    if IsControlJustPressed(0, 38) then openStore() end
+                elseif d < 20.0 and sleep > 250 then
+                    sleep = 250   -- közeledéskor gyakrabban figyelünk
                 end
             end
         end
