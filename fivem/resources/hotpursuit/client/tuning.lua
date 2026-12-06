@@ -95,7 +95,9 @@ function ApplyCosmetics(veh, t)
     for _, m in ipairs(t.mods or {}) do SetVehicleMod(veh, m[1], m[2], false) end
     -- a motor-upgrade törölheti a sebesség-sapkát -> azonnal visszahúzzuk
     if HP_EnforceSpeedCap then HP_EnforceSpeedCap(veh) end
-    applyStance(veh, t)
+    -- a kerekekhez csak akkor nyúlunk, ha tényleg van tengelyállás beállítva
+    -- (így a sima autók kerekeit meg sem érintjük spawnkor)
+    if t.camberF or t.camberR or t.poke or t.lower then applyStance(veh, t) end
     if t.tint and TINTS[t.tint] then SetVehicleWindowTint(veh, TINTS[t.tint][1]) end
     if t.neon ~= nil then
         for i = 0, 3 do SetVehicleNeonLightEnabled(veh, i, t.neon) end
@@ -493,20 +495,32 @@ AddEventHandler('onClientResourceStart', function(res)
     if res == GetCurrentResourceName() then TriggerServerEvent('hp:tunes:get') end
 end)
 
--- a tengelyállás folyamatos fenntartása: a kerék-offszetek és dőlés
--- streameléskor / felnicserekor lenullázódhatnak, ezért 2 mp-enként visszatesszük
+-- A kerék-dőlést (camber) és nyomtávot (poke) MINDEN KÉPKOCKÁN visszatesszük,
+-- mert ezek a natívok maguktól lenullázódnak, és ha nem frissülnek, a kerekek
+-- "eltűnnek". Csak akkor pörög gyorsan, ha tényleg van dőlés/nyomtáv beállítva.
 CreateThread(function()
     while true do
-        Wait(2000)
+        local sleep = 1000
         local ped = PlayerPedId()
         local veh = GetVehiclePedIsIn(ped, false)
         if veh ~= 0 and GetPedInVehicleSeat(veh, -1) == ped then
             local t
             if cur and cur.veh == veh then t = cur.t
             else t = HPTunes[tostring(GetEntityModel(veh))] end
-            if t and (t.camberF or t.camberR or t.poke or t.lower) then
-                applyStance(veh, t)
+            if t and (t.camberF or t.camberR or t.poke) then
+                local n = GetVehicleNumberOfWheels(veh); if n <= 0 then n = 4 end
+                local camF = (t.camberF or 0) * 0.012
+                local camR = (t.camberR or 0) * 0.012
+                local poke = (t.poke or 0) * 0.005
+                for i = 0, n - 1 do
+                    local cam  = (i == 0 or i == 1) and camF or camR
+                    local left = (i % 2 == 0)
+                    SetVehicleWheelYRotation(veh, i, left and cam or -cam)
+                    SetVehicleWheelXOffset(veh, i, left and -poke or poke)
+                end
+                sleep = 0
             end
         end
+        Wait(sleep)
     end
 end)
