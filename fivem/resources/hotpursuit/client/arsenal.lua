@@ -13,6 +13,7 @@ RegisterNetEvent('hp:arsenal:list', function(d)
     Arsenal.weapons = d.weapons or {}
     Arsenal.mods = d.mods or {}
     armedState = nil   -- kényszerítsük az újraosztást az új listával
+    if refreshInv then refreshInv() end   -- inventory (ha nyitva) mutassa az új fegyvert
 end)
 
 local function isOwned(key)
@@ -50,6 +51,45 @@ local function giveLoadout()
     end
     SetCurrentPedWeapon(ped, GetHashKey('WEAPON_UNARMED'), true)   -- ne húzzon elő magától fegyvert
 end
+
+-- más fájlok (loot.lua inventory) lekérhetik a birtokolt fegyvereket
+function HP_OwnedWeapons()
+    local out = {}
+    for _, key in ipairs(Arsenal.weapons) do
+        local w = Config.Weapons[key]
+        out[#out + 1] = { key = key, label = (w and w.label) or key }
+    end
+    table.sort(out, function(a, b) return a.label < b.label end)
+    return out
+end
+
+-- egy birtokolt fegyver kézbe vétele (az inventoryból)
+function HP_EquipWeapon(key)
+    local w = Config.Weapons[key]
+    if not w or not isOwned(key) then return false end
+    if HP_FFAActive and HP_FFAActive() then return false, 'ffa' end
+    if Config.WeaponDisableInRound and HP_InRound and HP_InRound() then return false, 'round' end
+    local ped = PlayerPedId()
+    local h = GetHashKey(w.hash)
+    if not HasPedGotWeapon(ped, h, false) then
+        GiveWeaponToPed(ped, h, w.ammo or 100, false, false)
+        local m = Arsenal.mods[key]
+        if m then
+            for _, comp in ipairs(m.comps or {}) do GiveWeaponComponentToPed(ped, h, GetHashKey(comp)) end
+            if (m.tint or 0) > 0 then SetPedWeaponTintIndex(ped, h, m.tint) end
+        end
+    end
+    SetCurrentPedWeapon(ped, h, true)
+    return true
+end
+
+-- a TAB-os alap GTA fegyverkerék letiltva – fegyvereket az inventoryból (I) kezelünk
+CreateThread(function()
+    while true do
+        Wait(0)
+        DisableControlAction(0, 37, true)    -- INPUT_SELECT_WEAPON (fegyverkerék / TAB)
+    end
+end)
 
 CreateThread(function()
     TriggerServerEvent('hp:arsenal:get')

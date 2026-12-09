@@ -210,7 +210,11 @@ local function buildInvPayload()
             owned = (HP_Owned and HP_Owned[key]) and true or false,
         }
     end
-    return { money = LootData.money or 0, items = items, cars = cars, players = nearbyPlayers() }
+    return {
+        money = LootData.money or 0, items = items, cars = cars,
+        weapons = (HP_OwnedWeapons and HP_OwnedWeapons()) or {},
+        players = nearbyPlayers(),
+    }
 end
 
 function refreshInv()
@@ -253,6 +257,20 @@ RegisterNUICallback('invNearby', function(_, cb) cb({ players = nearbyPlayers() 
 RegisterNUICallback('invGive', function(d, cb)
     cb({})
     if d and d.key and d.target then TriggerServerEvent('hp:inv:give', tonumber(d.target), d.key) end
+end)
+RegisterNUICallback('invGiveMoney', function(d, cb)
+    cb({})
+    if d and d.target and d.amount then TriggerServerEvent('hp:inv:givemoney', tonumber(d.target), tonumber(d.amount)) end
+end)
+RegisterNUICallback('invEquip', function(d, cb)
+    cb({})
+    if not (d and d.key) then return end
+    if not HP_EquipWeapon then return Notify('Nem sikerült elővenni a fegyvert.') end
+    local ok, reason = HP_EquipWeapon(d.key)
+    if ok then closeInv()
+    elseif reason == 'round' then Notify('Üldözés/verseny közben nincs fegyver.')
+    elseif reason == 'ffa' then Notify('FFA-ban a fegyvereket az aréna kezeli.')
+    else Notify('Nem sikerült elővenni a fegyvert.') end
 end)
 RegisterNUICallback('invDrop', function(d, cb)
     cb({})

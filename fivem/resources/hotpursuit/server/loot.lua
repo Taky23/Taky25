@@ -258,6 +258,26 @@ RegisterNetEvent('hp:inv:give', function(targetId, key)
     sendData(targetId)
 end)
 
+-- ───────────── pénz átadása másik játékosnak ─────────────
+RegisterNetEvent('hp:inv:givemoney', function(targetId, amount)
+    local src = source
+    local lic = HP_License(src)
+    targetId, amount = tonumber(targetId), tonumber(amount)
+    if not lic or not targetId or not amount then return end
+    amount = math.floor(amount)
+    if amount <= 0 then return deny(src, 'Érvénytelen összeg.') end
+    if targetId == src then return deny(src, 'Magadnak nem adhatsz.') end
+    local tlic = HP_License(targetId)
+    if not tlic then return deny(src, 'A másik játékos nem elérhető.') end
+    if getMoney(lic) < amount then return deny(src, 'Nincs ennyi pénzed.') end
+    addMoney(lic, -amount)
+    addMoney(tlic, amount)
+    msg(src, ('Átutaltál %d $-t → %s'):format(amount, GetPlayerName(targetId) or ('#' .. targetId)))
+    msg(targetId, ('Kaptál %d $-t ← %s'):format(amount, GetPlayerName(src) or ('#' .. src)))
+    sendData(src)
+    sendData(targetId)
+end)
+
 -- ───────────── földre rakás (drop) + felvétel ─────────────
 local drops = {}       -- drops[id] = { key, x, y, z }
 local dropSeq = 0
@@ -342,6 +362,20 @@ RegisterCommand('penzad', function(src, args)
     addMoney(lic, amount)
     msg(target, ('Egy admin %+d $-t írt a számládra. Egyenleg: %d $'):format(amount, getMoney(lic)))
     adminReply(src, ('%s egyenlege módosítva (%+d $). Új: %d $'):format(name, amount, getMoney(lic)))
+    sendData(target)
+end, true)
+
+-- /penzel <ID> <összeg>   (pénz elvétele; az összeget pozitívan írd)
+RegisterCommand('penzel', function(src, args)
+    local target, amount = tonumber(args[1]), tonumber(args[2])
+    if not target or not amount then return adminReply(src, 'Használat: /penzel <ID> <összeg>') end
+    amount = math.abs(amount)
+    local name = GetPlayerName(target)
+    local lic = name and HP_License(target)
+    if not lic then return adminReply(src, ('Nincs fent játékos ezzel az ID-val: %d'):format(target)) end
+    addMoney(lic, -amount)
+    msg(target, ('Egy admin levont %d $-t. Egyenleg: %d $'):format(amount, getMoney(lic)))
+    adminReply(src, ('%s egyenlegéből levonva %d $. Új: %d $'):format(name, amount, getMoney(lic)))
     sendData(target)
 end, true)
 

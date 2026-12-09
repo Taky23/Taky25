@@ -855,6 +855,14 @@
   #inv .sheet .cx { margin-top: 14px; background: transparent; border: 1px solid rgba(255,255,255,.15);
     color: #8c97a5; padding: 9px 16px; border-radius: 9px; cursor: pointer; font: 700 12.5px inherit; }
   #inv .sheet .cx:hover { color: #eef2f6; }
+  #inv .sheet .amt { margin-bottom: 12px; }
+  #inv .sheet .amt input { width: min(260px, 60%); padding: 11px 14px; border-radius: 10px; border: 1px solid rgba(255,255,255,.18);
+    background: rgba(255,255,255,.06); color: #eef2f6; font: 700 15px inherit; outline: none; }
+  #inv .sheet .amt input:focus { border-color: #7fe0a0; }
+  #inv .card.money .ico { color: #b9ffd0; }
+  #inv .card.money .big { font-size: 25px; font-weight: 800; color: #b9ffd0; font-variant-numeric: tabular-nums; }
+  #inv .card.wpn .ico { font-size: 34px; }
+  #inv .card.wpn .vl { color: #ffd97a; }
 </style>
 <div id="inv" hidden>
   <div class="iw">
@@ -867,6 +875,7 @@
     <div class="ifoot" id="iFoot">Esc: bezárás</div>
     <div class="sheet" id="iSheet">
       <h4 id="iSheetTitle">Kinek adod?</h4>
+      <div class="amt" id="iAmtWrap" style="display:none"><input id="iAmt" type="number" min="1" step="1" placeholder="Összeg ($)"></div>
       <div class="ppl" id="iPpl"></div>
       <button class="cx" id="iSheetCancel">Mégse</button>
     </div>
@@ -890,12 +899,15 @@
 
   function renderItems() {
     const have = data.items.filter((it) => it.count > 0);
-    if (!have.length) {
-      body.innerHTML = `<div class="empty"><div class="big">🎒</div>A zsebeid üresek.<br>Törj fel egy ládát vagy széfet a térképen!</div>`;
-      return;
-    }
+    const wpns = data.weapons || [];
+
+    const moneyCard = `<div class="card money"><div class="ico">💵</div>
+      <div class="nm">Készpénz</div>
+      <div class="big">${fmt(data.money)} $</div>
+      <div class="acts"><button class="act give full" data-givemoney="1">Átad pénzt</button></div></div>`;
+
     let total = 0;
-    const cards = have.map((it) => {
+    const itemCards = have.map((it) => {
       const unit = it.value || 0; total += it.use ? 0 : unit * it.count;
       const primary = it.use
         ? `<button class="act use full" data-use="${esc(it.key)}">Használ</button>`
@@ -907,7 +919,16 @@
           <button class="act give" data-give="${esc(it.key)}">Átad</button>
           <button class="act drop" data-drop="${esc(it.key)}">Lerak</button></div></div>`;
     }).join('');
-    body.innerHTML = `<div class="ig">${cards}</div>
+
+    const wpnCards = wpns.map((w) => `<div class="card wpn"><div class="ico">🔫</div>
+      <div class="nm">${esc(w.label)}</div>
+      <div class="vl">birtokolt fegyver</div>
+      <div class="acts"><button class="act use full" data-equip="${esc(w.key)}">Kézbe vesz</button></div></div>`).join('');
+
+    const emptyNote = (!have.length && !wpns.length)
+      ? `<div class="empty" style="padding:26px 20px"><div class="big">🎒</div>Nincs zsákmányod még.<br>Törj fel egy ládát vagy széfet a térképen!</div>` : '';
+
+    body.innerHTML = `<div class="ig">${moneyCard}${itemCards}${wpnCards}</div>${emptyNote}
       <div class="bar"><div class="tot">Eladható érték összesen: <b>${fmt(total)} $</b></div>
       <button class="sellall" id="iSellAll" ${total > 0 ? '' : 'disabled'}>Mindent elad</button></div>`;
   }
@@ -934,20 +955,31 @@
       ? 'Kattints egy autóra a vásárláshoz · Esc: bezárás'
       : 'Használ · Elad · Átad másiknak · Lerak a földre · Esc: bezárás';
     (mode === 'shop' ? renderShop : renderItems)();
-    if (giveKey && !data.items.find((x) => x.key === giveKey && x.count > 0)) closeGive();
+    if (giveKey && giveKey !== '$money' && !data.items.find((x) => x.key === giveKey && x.count > 0)) closeGive();
   }
 
-  function renderGive(players) {
-    $('iSheetTitle').textContent = 'Kinek adod: ' + itemLabel(giveKey);
+  function renderGivePlayers(players) {
     $('iPpl').innerHTML = (players && players.length)
       ? players.map((p) => `<button data-to="${p.id}">${esc(p.name)} <span style="opacity:.6">· ${p.dist} m</span></button>`).join('')
       : '<div class="none">Nincs játékos a közelben (12 m).</div>';
   }
   function openGive(key) {
     giveKey = key;
-    renderGive(data.players || []);
+    $('iAmtWrap').style.display = 'none';
+    $('iSheetTitle').textContent = 'Kinek adod: ' + itemLabel(key);
+    renderGivePlayers(data.players || []);
     sheet.classList.add('on');
-    ask('invNearby').then((j) => { if (giveKey === key) { data.players = j.players || []; renderGive(data.players); } });
+    ask('invNearby').then((j) => { if (giveKey === key) { data.players = j.players || []; renderGivePlayers(data.players); } });
+  }
+  function openGiveMoney() {
+    giveKey = '$money';
+    $('iAmtWrap').style.display = '';
+    $('iAmt').value = '';
+    $('iSheetTitle').textContent = 'Pénz átadása – kinek?';
+    renderGivePlayers(data.players || []);
+    sheet.classList.add('on');
+    ask('invNearby').then((j) => { if (giveKey === '$money') { data.players = j.players || []; renderGivePlayers(data.players); } });
+    setTimeout(() => $('iAmt').focus(), 60);
   }
   function closeGive() { giveKey = null; sheet.classList.remove('on'); }
 
@@ -956,6 +988,8 @@
     if (b.dataset.sell) post('invSell', { key: b.dataset.sell });
     else if (b.dataset.use) post('invUse', { key: b.dataset.use });
     else if (b.dataset.buy) post('invBuy', { key: b.dataset.buy });
+    else if (b.dataset.equip) post('invEquip', { key: b.dataset.equip });
+    else if (b.dataset.givemoney) openGiveMoney();
     else if (b.dataset.give) openGive(b.dataset.give);
     else if (b.dataset.drop) post('invDrop', { key: b.dataset.drop });
     else if (b.id === 'iSellAll') post('invSellAll');
@@ -963,7 +997,15 @@
   sheet.addEventListener('click', (e) => {
     const b = e.target.closest('button'); if (!b) return;
     if (b.id === 'iSheetCancel') { closeGive(); return; }
-    if (b.dataset.to && giveKey) { post('invGive', { target: +b.dataset.to, key: giveKey }); closeGive(); }
+    if (!b.dataset.to || !giveKey) return;
+    if (giveKey === '$money') {
+      const amt = parseInt($('iAmt').value, 10);
+      if (!amt || amt <= 0) { $('iAmt').focus(); return; }
+      post('invGiveMoney', { target: +b.dataset.to, amount: amt });
+    } else {
+      post('invGive', { target: +b.dataset.to, key: giveKey });
+    }
+    closeGive();
   });
   $('iClose').onclick = () => post('invClose');
   window.addEventListener('keydown', (e) => {
@@ -976,11 +1018,11 @@
     const d = e.data || {};
     if (d.action !== 'inv') return;
     if (d.type === 'open') {
-      data = { money: d.money || 0, items: d.items || [], cars: d.cars || [], players: d.players || [] };
+      data = { money: d.money || 0, items: d.items || [], cars: d.cars || [], weapons: d.weapons || [], players: d.players || [] };
       mode = d.tab || 'items'; closeGive();
       root.hidden = false; render();
     } else if (d.type === 'data') {
-      data = { money: d.money || 0, items: d.items || [], cars: d.cars || [], players: d.players || [] };
+      data = { money: d.money || 0, items: d.items || [], cars: d.cars || [], weapons: d.weapons || [], players: d.players || [] };
       render();
     } else if (d.type === 'close') {
       closeGive(); root.hidden = true;
