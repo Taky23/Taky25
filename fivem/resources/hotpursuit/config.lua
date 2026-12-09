@@ -661,49 +661,90 @@ Config.Items = {
 }
 
 -- Loot-beállítások (egy széf feltörésekor)
-Config.LootMoneyMin  = 500     -- minimum pénz egy feltörésből ($)
-Config.LootMoneyMax  = 3000    -- maximum pénz ($)
-Config.LootItemRolls = 2       -- hány tárgy-húzás feltörésenként (lehet "semmi" is)
-
--- Súlyozott loot-tábla: nagyobb weight = gyakoribb. item = nil -> "semmi" (csak pénz).
-Config.LootTable = {
-    { item = 'telefon',  weight = 30 },
-    { item = 'lockpick', weight = 18 },
-    { item = 'ora',      weight = 20 },
-    { item = 'usb',      weight = 14 },
-    { item = 'arany',    weight = 12 },
-    { item = 'festmeny', weight = 7 },
-    { item = 'gyemant',  weight = 4 },
-    { item = nil,        weight = 22 },   -- semmi
+-- ───────────── FELTÖRÉSI SZINTEK (nehézség ↔ loot értéke összekötve) ─────────────
+-- Minden loot-pontnak van egy `level`-je. A nehezebb szint:
+--   - több lépés, keskenyebb zöld mező, gyorsabb jelölő  → NEHEZEBB feltörni
+--   - cserébe több pénz + értékesebb tárgyak
+-- Minijáték-paraméterek:
+--   steps   = hány találat kell egymás után (bármelyik hiba → az egész bukik)
+--   zoneW   = a zöld mező szélessége (kisebb = nehezebb)
+--   speed   = a jelölő kezdősebessége (nagyobb = nehezebb)
+--   speedUp = minden találat után ennyiszeresére gyorsul
+--   shrink  = minden találat után a zöld mező ennyiszeresére szűkül
+-- A Lockpick tárgy egy szintet "könnyít" (szélesebb mező + lassabb jelölő).
+Config.CrackLevels = {
+    -- KÖNNYŰ: értékláda – megoldható, de nem trivi; gyenge loot
+    lada = {
+        label = 'Értékláda',
+        prop = 'prop_mil_crate_01', blipSprite = 478, blipColour = 47, cooldown = 300,
+        steps = 3, zoneW = 0.115, speed = 1.25, speedUp = 1.22, shrink = 0.85,
+        moneyMin = 150, moneyMax = 800, rolls = 1,
+        table = {
+            { item = 'telefon',  weight = 34 },
+            { item = 'lockpick', weight = 22 },
+            { item = 'ora',      weight = 12 },
+            { item = 'usb',      weight = 9 },
+            { item = nil,        weight = 33 },   -- semmi (csak pénz)
+        },
+    },
+    -- NEHÉZ: széf – kemény feltörés (5 lépés, keskeny mező, gyors jelölő); értékes loot
+    szef = {
+        label = 'Széf',
+        prop = 'p_v_43_safe_s', blipSprite = 500, blipColour = 5, cooldown = 900,
+        steps = 5, zoneW = 0.075, speed = 1.75, speedUp = 1.34, shrink = 0.80,
+        moneyMin = 2000, moneyMax = 6000, rolls = 3,
+        table = {
+            { item = 'ora',      weight = 20 },
+            { item = 'usb',      weight = 16 },
+            { item = 'arany',    weight = 20 },
+            { item = 'festmeny', weight = 14 },
+            { item = 'gyemant',  weight = 9 },
+            { item = 'lockpick', weight = 9 },
+            { item = nil,        weight = 12 },
+        },
+    },
 }
+Config.CrackLevelDefault = 'szef'   -- ha egy loot-pontnál nincs megadva level
 
--- Széfek (loot-pontok). Mint a konténerek: mindegyiknek több helye van,
--- és időnként máshova kerül. Játékosonkénti cooldown (nem zárja ki a többieket).
-Config.SafeProp         = 'p_v_43_safe_s'   -- a széf prop modellje
-Config.SafeCooldown     = 600               -- mp: feltörés után ennyi ideig NEKED zárva az a széf (10 perc)
-Config.SafeMoveInterval = 5400              -- mp: a széfek ennyi időnként új helyre kerülnek (1,5 óra)
-Config.SafeBlips        = true              -- true = a széfek látszanak a térképen (sárga jel)
+-- Lockpick-könnyítés mértéke (a megadott szint paramétereihez képest)
+Config.CrackEasyZoneMult  = 1.6   -- ennyiszer szélesebb zöld mező
+Config.CrackEasySpeedMult = 0.6   -- ennyiszer lassabb jelölő
+
+Config.SafeMoveInterval = 5400   -- mp: a loot-pontok ennyi időnként új helyre kerülnek (1,5 óra)
+Config.SafeBlips        = true    -- true = a loot-pontok látszanak a térképen
+
+-- Loot-pontok. Minden ponthoz: level (lada/szef) + a lehetséges helyek.
+-- A láda könnyű+gyenge, a széf nehéz+értékes. /koord paranccsal adhatsz új helyeket.
 Config.Safes = {
-    { locations = {
+    -- ── Értékládák (könnyebb) ──
+    { level = 'lada', locations = {
         { x = 25.6,    y = -1347.4, z = 29.5,  heading = 270.0 },   -- 24/7 bolt, Strawberry
         { x = -47.5,   y = -1757.5, z = 29.4,  heading = 50.0 },    -- Grove Street bolt
         { x = 1163.0,  y = -323.0,  z = 69.2,  heading = 100.0 },   -- Mirror Park bolt
         { x = 1135.0,  y = -982.0,  z = 46.4,  heading = 275.0 },   -- Mission Row környéke
         { x = -707.5,  y = -914.3,  z = 19.2,  heading = 90.0 },    -- Little Seoul
     } },
-    { locations = {
-        { x = -1222.0, y = -908.0,  z = 12.3,  heading = 30.0 },    -- Del Perro bolt
-        { x = -2967.5, y = 390.0,   z = 15.0,  heading = 85.0 },    -- Great Ocean Hwy bolt
+    { level = 'lada', locations = {
         { x = 1728.0,  y = 6416.5,  z = 35.0,  heading = 240.0 },   -- Paleto bolt
         { x = 1961.5,  y = 3740.0,  z = 32.3,  heading = 300.0 },   -- Sandy Shores bolt
         { x = 548.0,   y = 2671.0,  z = 42.1,  heading = 95.0 },    -- Harmony bolt
-    } },
-    { locations = {
-        { x = -1393.0, y = -606.5,  z = 30.3,  heading = 30.0 },    -- Morningwood bank környéke
-        { x = 253.0,   y = 225.0,   z = 101.7, heading = 160.0 },   -- Alta bolt
         { x = -3042.0, y = 585.0,   z = 7.6,   heading = 15.0 },    -- Banham Canyon bolt
-        { x = 2557.0,  y = 382.0,   z = 108.6, heading = 357.0 },   -- Tataviam bolt
-        { x = 373.0,   y = 326.0,   z = 103.6, heading = 255.0 },   -- Vinewood bolt
+        { x = 253.0,   y = 225.0,   z = 101.7, heading = 160.0 },   -- Alta bolt
+    } },
+    -- ── Széfek (nehéz, értékes) ──
+    { level = 'szef', locations = {
+        { x = -1222.0, y = -908.0,  z = 12.3,  heading = 30.0 },    -- Del Perro
+        { x = -2967.5, y = 390.0,   z = 15.0,  heading = 85.0 },    -- Great Ocean Hwy
+        { x = -1393.0, y = -606.5,  z = 30.3,  heading = 30.0 },    -- Morningwood bank környéke
+        { x = 2557.0,  y = 382.0,   z = 108.6, heading = 357.0 },   -- Tataviam
+        { x = 373.0,   y = 326.0,   z = 103.6, heading = 255.0 },   -- Vinewood
+    } },
+    { level = 'szef', locations = {
+        { x = -707.5,  y = -914.3,  z = 19.2,  heading = 270.0 },   -- Little Seoul tető
+        { x = 1135.0,  y = -982.0,  z = 46.4,  heading = 95.0 },    -- Mission Row
+        { x = 1163.0,  y = -323.0,  z = 69.2,  heading = 280.0 },   -- Mirror Park
+        { x = -1037.0, y = -2737.0, z = 20.2,  heading = 330.0 },   -- LSIA
+        { x = 2675.1,  y = 3514.2,  z = 52.7,  heading = 62.0 },    -- YouTool környéke
     } },
 }
 

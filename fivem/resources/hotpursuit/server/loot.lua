@@ -102,14 +102,22 @@ RegisterNetEvent('hp:loot:crack:fail', function(i)
     if lic and started[lic] then started[lic][i] = nil end
 end)
 
--- súlyozott húzás a loot-táblából
-local function rollItem()
+-- az i. loot-pont szint-profilja (lada / szef)
+local function profFor(i)
+    local s = Config.Safes[i]
+    local key = (s and s.level) or Config.CrackLevelDefault
+    return Config.CrackLevels[key] or Config.CrackLevels[Config.CrackLevelDefault]
+end
+
+-- súlyozott húzás egy adott loot-táblából
+local function rollItem(tbl)
+    tbl = tbl or {}
     local total = 0
-    for _, e in ipairs(Config.LootTable) do total = total + (e.weight or 0) end
+    for _, e in ipairs(tbl) do total = total + (e.weight or 0) end
     if total <= 0 then return nil end
     local r = math.random(total)
     local acc = 0
-    for _, e in ipairs(Config.LootTable) do
+    for _, e in ipairs(tbl) do
         acc = acc + (e.weight or 0)
         if r <= acc then return e.item end
     end
@@ -126,23 +134,25 @@ RegisterNetEvent('hp:loot:crack:done', function(i)
     started[lic][i] = nil
     if cdLeft(lic, i) > 0 then return end
 
-    -- pénz
-    local money = math.random(Config.LootMoneyMin or 0, Config.LootMoneyMax or 0)
+    local prof = profFor(i)
+
+    -- pénz (szint szerint)
+    local money = math.random(prof.moneyMin or 0, prof.moneyMax or 0)
     addMoney(lic, money)
 
-    -- tárgyak
-    local got = {}   -- { {key=, label=, emoji=}, ... }
-    for _ = 1, (Config.LootItemRolls or 1) do
-        local key = rollItem()
+    -- tárgyak (szint loot-táblájából)
+    local got = {}   -- { key, ... }
+    for _ = 1, (prof.rolls or 1) do
+        local key = rollItem(prof.table)
         if key and Config.Items[key] then
             addItem(lic, key, 1)
             got[#got + 1] = key
         end
     end
 
-    -- cooldown
+    -- cooldown (szint szerint)
     cooldown[lic] = cooldown[lic] or {}
-    cooldown[lic][i] = os.time() + (Config.SafeCooldown or 600)
+    cooldown[lic][i] = os.time() + (prof.cooldown or 600)
 
     -- pár pont is jár a ranglistához
     if HP_Award then HP_Award(src, 10, { safes = 1 }) end

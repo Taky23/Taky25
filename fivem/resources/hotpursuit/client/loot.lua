@@ -6,11 +6,18 @@ local sLocs = {}             -- [i] = aktuális hely indexe (szervertől)
 local cracking = nil
 local shopPed = nil
 
--- az i. széf aktuális helye
+-- az i. loot-pont aktuális helye
 local function locOf(i)
     local s = Config.Safes[i]
     if not s or not s.locations then return nil end
     return s.locations[sLocs[i] or 1] or s.locations[1]
+end
+
+-- az i. loot-pont szint-profilja (lada / szef)
+local function profOf(i)
+    local s = Config.Safes[i]
+    local key = (s and s.level) or Config.CrackLevelDefault
+    return Config.CrackLevels[key] or Config.CrackLevels[Config.CrackLevelDefault]
 end
 
 -- ───────────── szerver → kliens adat ─────────────
@@ -37,13 +44,22 @@ RegisterNetEvent('hp:loot:denied', function(text) Notify(text) end)
 
 -- ───────────── feltörő minijáték ─────────────
 RegisterNetEvent('hp:loot:crack:go', function(i, easy)
+    local prof = profOf(i)
     local ped = PlayerPedId()
     TaskStartScenarioInPlace(ped, 'PROP_HUMAN_BUM_BIN', 0, true)
-    cracking = { i = i, step = 1, steps = 3, pos = 0.0, dir = 1,
-                 speed = easy and 0.55 or 0.85, zone = 0.2 + math.random() * 0.5,
-                 zw = easy and 0.26 or 0.18, origin = GetEntityCoords(ped) }
-    Notify(easy and 'Feltörés (lockpickkel, könnyebb): SPACE a zöld mezőnél (3×)!'
-                 or 'Széf feltörése: SPACE a zöld mezőnél (3×)!')
+    local zw = prof.zoneW or 0.12
+    local sp = prof.speed or 1.2
+    if easy then
+        zw = zw * (Config.CrackEasyZoneMult or 1.6)
+        sp = sp * (Config.CrackEasySpeedMult or 0.6)
+    end
+    cracking = {
+        i = i, label = prof.label or 'Feltörés', step = 1, steps = prof.steps or 3,
+        pos = 0.0, dir = 1, speed = sp, zw = zw, zone = 0.05 + math.random() * (0.9 - zw),
+        speedUp = prof.speedUp or 1.28, shrink = prof.shrink or 0.82, origin = GetEntityCoords(ped),
+    }
+    Notify((easy and 'Feltörés (lockpickkel, könnyebb) – ' or 'Feltörés – ')
+        .. (prof.label or '') .. (': SPACE a zöld mezőnél (%d×)!'):format(prof.steps or 3))
 end)
 
 RegisterNetEvent('hp:loot:reward', function(d)
@@ -81,7 +97,7 @@ CreateThread(function()
             DrawRect(x, y, w + 0.006, h + 0.01, 0, 0, 0, 190)
             DrawRect(x - w / 2 + (c.zone + c.zw / 2) * w, y, c.zw * w, h, 60, 220, 110, 230)
             DrawRect(x - w / 2 + c.pos * w, y, 0.004, h + 0.012, 255, 255, 255, 255)
-            DrawTxt(0.5, 0.765, 0.45, ('SZÉF FELTÖRÉSE  %d / %d  –  SPACE a zöld mezőnél'):format(c.step, c.steps), 255, 255, 255, 255, true, 4)
+            DrawTxt(0.5, 0.765, 0.45, ('%s feltörése  %d / %d  –  SPACE a zöld mezőnél'):format(c.label or 'Loot', c.step, c.steps), 255, 255, 255, 255, true, 4)
 
             if IsDisabledControlJustPressed(0, 22) then
                 if c.pos >= c.zone and c.pos <= c.zone + c.zw then
@@ -92,8 +108,8 @@ CreateThread(function()
                         stopCracking(false)
                         TriggerServerEvent('hp:loot:crack:done', i)
                     else
-                        c.zw = c.zw * 0.82
-                        c.speed = c.speed * 1.28
+                        c.zw = c.zw * (c.shrink or 0.82)
+                        c.speed = c.speed * (c.speedUp or 1.28)
                         c.zone = 0.05 + math.random() * (0.9 - c.zw)
                     end
                 else
@@ -237,18 +253,19 @@ CreateThread(function()
         shopPed = spawnShopPed()
     end
 
-    -- széf blipek
+    -- loot-pont blipek (szint szerint: láda / széf)
     if Config.SafeBlips then
         for i in ipairs(Config.Safes) do
             local l = locOf(i)
-            if l then
+            local prof = profOf(i)
+            if l and prof then
                 local b = AddBlipForCoord(l.x, l.y, l.z)
-                SetBlipSprite(b, 500)     -- széf-szerű jel
-                SetBlipColour(b, 5)       -- sárga
+                SetBlipSprite(b, prof.blipSprite or 500)
+                SetBlipColour(b, prof.blipColour or 5)
                 SetBlipScale(b, 0.8)
                 SetBlipAsShortRange(b, false)
                 BeginTextCommandSetBlipName('STRING')
-                AddTextComponentSubstringPlayerName(HuFix('Széf'))
+                AddTextComponentSubstringPlayerName(HuFix(prof.label or 'Loot'))
                 EndTextCommandSetBlipName(b)
                 sBlips[i] = b
             end
@@ -275,14 +292,15 @@ CreateThread(function()
             end
         end
 
-        -- széfek: prop + felirat + E
+        -- loot-pontok: prop + felirat + E (szint szerint)
         for i, s in ipairs(Config.Safes or {}) do
             local l = locOf(i)
-            if l then
+            local prof = profOf(i)
+            if l and prof then
                 local cpos = vector3(l.x, l.y, l.z)
                 local d = #(p - cpos)
                 if d < 150.0 and (not sProps[i] or not DoesEntityExist(sProps[i])) then
-                    local hash = GetHashKey(Config.SafeProp or 'p_v_43_safe_s')
+                    local hash = GetHashKey(prof.prop or 'p_v_43_safe_s')
                     RequestModel(hash)
                     local t = GetGameTimer()
                     while not HasModelLoaded(hash) and GetGameTimer() - t < 5000 do Wait(20) end
@@ -300,11 +318,11 @@ CreateThread(function()
                     local left = LootData.cd[i] or 0
                     local text
                     if left > 0 then
-                        text = ('Széf zárva – még %d perc'):format(math.ceil(left / 60))
+                        text = ('%s zárva – még %d perc'):format(prof.label or 'Loot', math.ceil(left / 60))
                     elseif HP_InRound() then
-                        text = 'Üldözés/verseny közben nem lehet széfet törni.'
+                        text = 'Üldözés/verseny közben nem lehet feltörni.'
                     else
-                        text = '~INPUT_CONTEXT~ Széf feltörése'
+                        text = ('~INPUT_CONTEXT~ %s feltörése'):format(prof.label or 'Loot')
                         if IsControlJustPressed(0, 38) then TriggerServerEvent('hp:loot:crack:start', i) end
                     end
                     BeginTextCommandDisplayHelp('STRING')
