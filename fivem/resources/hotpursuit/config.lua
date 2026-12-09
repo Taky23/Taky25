@@ -770,8 +770,8 @@ Config.ShopCars = {
 }
 
 -- A bolti eladó (NPC). E gombbal (vagy /bolt paranccsal) nyílik.
-Config.LootShop = { ped = 's_m_m_dockwork_01', x = -47.8, y = -1098.0, z = 26.4, heading = 160.0,
-                    spawn = { x = -56.5, y = -1096.0, z = 25.4, heading = 160.0 } }   -- Premium Deluxe Motorsport előtt
+Config.LootShop = { ped = 's_m_m_dockwork_01', x = -56.6, y = -1102.5, z = 26.4, heading = 148.8,
+                    spawn = { x = -63.8, y = -1108.8, z = 26.3, heading = 58.2 } }   -- Premium Deluxe Motorsport előtt
 
 -- ───────────── OP arcade-kényszer (a bolti autókhoz) ─────────────
 -- A HandlingFor ezt húzza rá az 'op = true' autókra (felülírja a tapadást/féket/
