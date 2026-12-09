@@ -12,6 +12,7 @@ ui_page 'html/tuning.html'
 files {
     'html/tuning.html',
     'html/sounds/*',
+    'html/lockpick/*',
 }
 
 shared_scripts {

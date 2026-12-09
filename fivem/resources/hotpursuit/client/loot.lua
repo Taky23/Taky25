@@ -5,6 +5,7 @@ local sProps, sBlips = {}, {}
 local sLocs = {}             -- [i] = aktuális hely indexe (szervertől)
 local cracking = nil
 local shopPed = nil
+local refreshInv            -- előre deklarálva (a NUI frissítéshez; lentebb kap értéket)
 
 -- az i. loot-pont aktuális helye
 local function locOf(i)
@@ -27,6 +28,12 @@ RegisterNetEvent('hp:loot:data', function(d)
     LootData.inv   = d.inv or {}
     LootData.cd    = d.cd or {}
     LootData.easy  = d.easy and true or false
+    if refreshInv then refreshInv() end   -- ha nyitva a NUI, élőben frissül
+end)
+
+-- vásárlás után az OP-autó „MEGVAN” állapota a HP_Owned-ból jön → frissítsük a boltot is
+AddEventHandler('hp:owned:all', function()
+    if refreshInv then SetTimeout(50, refreshInv) end
 end)
 
 RegisterNetEvent('hp:loot:locs', function(l)
@@ -45,24 +52,60 @@ RegisterNetEvent('hp:loot:denied', function(text) Notify(text) end)
 -- más kliens-fájlok (arsenal.lua) lekérhetik az egyenleget
 function HP_Money() return LootData.money or 0 end
 
--- ───────────── feltörő minijáték ─────────────
+-- ───────────── feltörő minijáték (lockpick NUI) ─────────────
+local lpDict, lpAnim = 'mini@repair', 'fixing_a_ped'   -- térdeplő „szerelő” loop
+
+local function startCrackAnim()
+    local ped = PlayerPedId()
+    RequestAnimDict(lpDict)
+    local t = GetGameTimer()
+    while not HasAnimDictLoaded(lpDict) and GetGameTimer() - t < 1000 do Wait(10) end
+    if HasAnimDictLoaded(lpDict) then
+        TaskPlayAnim(ped, lpDict, lpAnim, 4.0, -4.0, -1, 1, 0.0, false, false, false)
+    end
+end
+
+-- robosztus leállítás: SOHA ne ragadjon animba (ez volt a régi scenario baja)
+local function stopCrackAnim()
+    local ped = PlayerPedId()
+    ClearPedTasks(ped)
+    ClearPedSecondaryTask(ped)
+    if HasAnimDictLoaded(lpDict) then RemoveAnimDict(lpDict) end
+end
+
+-- a lockpick lezárása egy helyen (fókusz + anim + állapot)
+local function endCrack()
+    local i = cracking and cracking.i
+    cracking = nil
+    SetNuiFocus(false, false)
+    stopCrackAnim()
+    return i
+end
+
 RegisterNetEvent('hp:loot:crack:go', function(i, easy)
     local prof = profOf(i)
+    if not prof then return end
     local ped = PlayerPedId()
-    TaskStartScenarioInPlace(ped, 'PROP_HUMAN_BUM_BIN', 0, true)
-    local zw = prof.zoneW or 0.12
-    local sp = prof.speed or 1.2
+    local tries   = prof.tries or 4
+    local padding = prof.padding or 5
+    local dmg     = prof.pinDamage or 20
     if easy then
-        zw = zw * (Config.CrackEasyZoneMult or 1.6)
-        sp = sp * (Config.CrackEasySpeedMult or 0.6)
+        tries   = tries + (Config.CrackEasyTriesAdd or 1)
+        padding = padding + (Config.CrackEasyPadAdd or 5)
+        dmg     = dmg * (Config.CrackEasyDamageMult or 0.6)
     end
-    cracking = {
-        i = i, label = prof.label or 'Feltörés', step = 1, steps = prof.steps or 3,
-        pos = 0.0, dir = 1, speed = sp, zw = zw, zone = 0.05 + math.random() * (0.9 - zw),
-        speedUp = prof.speedUp or 1.28, shrink = prof.shrink or 0.82, origin = GetEntityCoords(ped),
-    }
-    Notify((easy and 'Feltörés (lockpickkel, könnyebb) – ' or 'Feltörés – ')
-        .. (prof.label or '') .. (': SPACE a zöld mezőnél (%d×)!'):format(prof.steps or 3))
+    cracking = { i = i, origin = GetEntityCoords(ped) }
+    startCrackAnim()
+    SetNuiFocus(true, true)
+    SendNUIMessage({ action = 'lp', type = 'start', cfg = {
+        picks   = prof.picks or 1,
+        tries   = math.floor(tries + 0.5),
+        padding = padding,
+        maxDist = prof.maxDist or 45,
+        pinDamage = dmg,
+        cylSpeed  = prof.cylSpeed or 3,
+        label   = (easy and 'Lockpick · ' or '') .. (prof.label or 'Feltörés'),
+    }})
 end)
 
 RegisterNetEvent('hp:loot:reward', function(d)
@@ -77,137 +120,125 @@ RegisterNetEvent('hp:loot:reward', function(d)
     Notify('Feltörve! Zsákmány: ' .. table.concat(parts, ', '))
 end)
 
-local function stopCracking(failed)
-    ClearPedTasks(PlayerPedId())
-    if failed and cracking then
-        TriggerServerEvent('hp:loot:crack:fail', cracking.i)
-        Notify('A zár nem engedett. Próbáld újra!')
+-- NUI visszahívások a lockpick minijátékból
+RegisterNUICallback('lpSucceed', function(_, cb)
+    cb({})
+    local i = endCrack()
+    if i then TriggerServerEvent('hp:loot:crack:done', i) end
+end)
+RegisterNUICallback('lpFailed', function(_, cb)
+    cb({})
+    local i = endCrack()
+    if i then
+        TriggerServerEvent('hp:loot:crack:fail', i)
+        Notify('Eltörtek a lockpickek. Próbáld újra!')
         PlaySoundFrontend(-1, 'LOSER', 'HUD_AWARDS', true)
     end
-    cracking = nil
-end
+end)
+RegisterNUICallback('lpClose', function(_, cb)
+    cb({})
+    local i = endCrack()
+    if i then TriggerServerEvent('hp:loot:crack:fail', i) end
+end)
 
+-- biztonsági figyelő: ha feltörés közben kör indul vagy meghalsz, lezárjuk a minijátékot
 CreateThread(function()
     while true do
-        if not cracking then
-            Wait(200)
-        else
-            Wait(0)
-            local ped = PlayerPedId()
-            DisableControlAction(0, 22, true)  -- ugrás tiltva (SPACE a minijátéké)
-            local dt = GetFrameTime()
-            local c = cracking
-            c.pos = c.pos + c.dir * c.speed * dt
-            if c.pos >= 1.0 then c.pos, c.dir = 1.0, -1 elseif c.pos <= 0.0 then c.pos, c.dir = 0.0, 1 end
-
-            local x, y, w, h = 0.5, 0.82, 0.32, 0.028
-            DrawRect(x, y, w + 0.006, h + 0.01, 0, 0, 0, 190)
-            DrawRect(x - w / 2 + (c.zone + c.zw / 2) * w, y, c.zw * w, h, 60, 220, 110, 230)
-            DrawRect(x - w / 2 + c.pos * w, y, 0.004, h + 0.012, 255, 255, 255, 255)
-            DrawTxt(0.5, 0.765, 0.45, ('%s feltörése  %d / %d  –  SPACE a zöld mezőnél'):format(c.label or 'Loot', c.step, c.steps), 255, 255, 255, 255, true, 4)
-
-            if IsDisabledControlJustPressed(0, 22) then
-                if c.pos >= c.zone and c.pos <= c.zone + c.zw then
-                    PlaySoundFrontend(-1, 'CHECKPOINT_NORMAL', 'HUD_MINI_GAME_SOUNDSET', true)
-                    c.step = c.step + 1
-                    if c.step > c.steps then
-                        local i = c.i
-                        stopCracking(false)
-                        TriggerServerEvent('hp:loot:crack:done', i)
-                    else
-                        c.zw = c.zw * (c.shrink or 0.82)
-                        c.speed = c.speed * (c.speedUp or 1.28)
-                        c.zone = 0.05 + math.random() * (0.9 - c.zw)
-                    end
-                else
-                    stopCracking(true)
-                end
-            end
-            if cracking and (IsEntityDead(ped) or #(GetEntityCoords(ped) - c.origin) > 4.0 or HP_InRound()) then
-                stopCracking(true)
-            end
+        Wait(500)
+        if cracking and (HP_InRound() or IsEntityDead(PlayerPedId())) then
+            local i = endCrack()
+            SendNUIMessage({ action = 'lp', type = 'stop' })
+            if i then TriggerServerEvent('hp:loot:crack:fail', i) end
         end
     end
 end)
 
--- ───────────── inventory UI (/cucc) ─────────────
-local function openInventory()
-    if HP_InRound() then return Notify('Kör közben nem elérhető.') end
-    local items = { { label = ('Egyenleg: %d $'):format(LootData.money) } }
-    local any = false
-    for key, def in pairs(Config.Items) do
-        local count = LootData.inv[key] or 0
-        if count > 0 then
-            any = true
-            local usable = def.use ~= nil
-            items[#items + 1] = {
-                label = ('%s x%d'):format(def.label, count),
-                value = function()
-                    if usable then return 'Használ' end
-                    return (def.value or 0) > 0 and ('elad: %d $/db'):format(def.value) or '—'
-                end,
-                select = function()
-                    if usable then
-                        TriggerServerEvent('hp:loot:use', key)
-                    else
-                        TriggerServerEvent('hp:loot:sell', key)
-                    end
-                    MenuClose()
-                    SetTimeout(250, function() TriggerServerEvent('hp:loot:data:get'); SetTimeout(120, openInventory) end)
-                end,
-            }
-        end
-    end
-    if not any then
-        items[#items + 1] = { label = '(üres – törj fel egy széfet!)' }
-    else
-        items[#items + 1] = {
-            label = '» Mindent elad',
-            select = function()
-                TriggerServerEvent('hp:loot:sellall')
-                MenuClose()
-                SetTimeout(250, function() TriggerServerEvent('hp:loot:data:get'); SetTimeout(120, openInventory) end)
-            end,
-        }
-    end
-    MenuOpen('INVENTORY', items)
-end
+-- ───────────── inventory + bolt UI (NUI) ─────────────
+local invOpen = false
+local invTab = 'items'
 
-RegisterCommand('cucc', function() openInventory() end, false)
-RegisterKeyMapping('cucc', 'Hot Pursuit: Inventory', 'keyboard', 'I')
-
--- ───────────── bolt UI (OP autók) ─────────────
-local function openShop()
-    if HP_InRound() then return Notify('Kör közben nem elérhető.') end
-    local items = { { label = ('Egyenleg: %d $'):format(LootData.money) } }
-    -- rendezett kulcslista ár szerint
+-- NUI-nak szánt adatcsomag (pénz, tárgyak, OP autók)
+local function buildInvPayload()
+    local items = {}
+    -- rendezett tárgylista érték szerint (lockpick a végére)
     local keys = {}
-    for k in pairs(Config.ShopCars) do keys[#keys + 1] = k end
-    table.sort(keys, function(a, b) return (Config.ShopCars[a].price or 0) < (Config.ShopCars[b].price or 0) end)
+    for k in pairs(Config.Items) do keys[#keys + 1] = k end
+    table.sort(keys, function(a, b)
+        local da, db = Config.Items[a], Config.Items[b]
+        local ua, ub = da.use and 1 or 0, db.use and 1 or 0
+        if ua ~= ub then return ua < ub end
+        return (da.value or 0) > (db.value or 0)
+    end)
     for _, key in ipairs(keys) do
-        local car = Config.ShopCars[key]
-        local owned = HP_Owned and HP_Owned[key]
+        local def = Config.Items[key]
         items[#items + 1] = {
-            label = car.label,
-            value = function()
-                if owned then return 'MEGVAN' end
-                return ('%d $'):format(car.price or 0)
-            end,
-            select = function()
-                if owned then return Notify('Ez az autó már a tiéd (garázs).') end
-                if LootData.money < (car.price or 0) then
-                    return Notify(('Nincs elég pénzed. Ár: %d $, nálad: %d $'):format(car.price or 0, LootData.money))
-                end
-                TriggerServerEvent('hp:shop:buy', key)
-                MenuClose()
-                SetTimeout(350, function() TriggerServerEvent('hp:loot:data:get'); SetTimeout(150, openShop) end)
-            end,
+            key = key, label = def.label, emoji = def.emoji,
+            value = def.value or 0, use = def.use ~= nil,
+            count = LootData.inv[key] or 0,
         }
     end
-    MenuOpen('BOLT – OP AUTÓK', items)
+    -- OP autók ár szerint
+    local cars = {}
+    local ck = {}
+    for k in pairs(Config.ShopCars) do ck[#ck + 1] = k end
+    table.sort(ck, function(a, b) return (Config.ShopCars[a].price or 0) < (Config.ShopCars[b].price or 0) end)
+    for _, key in ipairs(ck) do
+        local car = Config.ShopCars[key]
+        cars[#cars + 1] = {
+            key = key, label = car.label, price = car.price or 0,
+            owned = (HP_Owned and HP_Owned[key]) and true or false,
+        }
+    end
+    return { money = LootData.money or 0, items = items, cars = cars }
 end
 
-RegisterCommand('bolt', function() openShop() end, false)
+function refreshInv()
+    if not invOpen then return end
+    local p = buildInvPayload()
+    p.action = 'inv'; p.type = 'data'
+    SendNUIMessage(p)
+end
+
+local function openInv(tab)
+    if HP_InRound() then return Notify('Kör közben nem elérhető.') end
+    if (HP_TuningOpen and HP_TuningOpen()) or (MenuIsOpen and MenuIsOpen()) then return end
+    invOpen = true
+    invTab = tab or 'items'
+    local p = buildInvPayload()
+    p.action = 'inv'; p.type = 'open'; p.tab = invTab
+    SendNUIMessage(p)
+    SetNuiFocus(true, true)
+    -- biztos, ami biztos: friss adat a szervertől
+    TriggerServerEvent('hp:loot:data:get')
+end
+
+local function closeInv()
+    if not invOpen then return end
+    invOpen = false
+    SetNuiFocus(false, false)
+    SendNUIMessage({ action = 'inv', type = 'close' })
+end
+
+RegisterCommand('cucc', function() if invOpen then closeInv() else openInv('items') end end, false)
+RegisterKeyMapping('cucc', 'Hot Pursuit: Zsebek / inventory', 'keyboard', 'I')
+RegisterCommand('bolt', function() if invOpen then closeInv() else openInv('shop') end end, false)
+
+-- NUI visszahívások
+RegisterNUICallback('invClose', function(_, cb) cb({}) closeInv() end)
+RegisterNUICallback('invSell', function(d, cb) cb({}) if d and d.key then TriggerServerEvent('hp:loot:sell', d.key) end end)
+RegisterNUICallback('invSellAll', function(_, cb) cb({}) TriggerServerEvent('hp:loot:sellall') end)
+RegisterNUICallback('invUse', function(d, cb) cb({}) if d and d.key then TriggerServerEvent('hp:loot:use', d.key) end end)
+RegisterNUICallback('invBuy', function(d, cb)
+    cb({})
+    if not (d and d.key) then return end
+    local car = Config.ShopCars[d.key]
+    if not car then return end
+    if HP_Owned and HP_Owned[d.key] then return Notify('Ez az autó már a tiéd (garázs).') end
+    if (LootData.money or 0) < (car.price or 0) then
+        return Notify(('Nincs elég pénzed. Ár: %d $, nálad: %d $'):format(car.price or 0, LootData.money or 0))
+    end
+    TriggerServerEvent('hp:shop:buy', d.key)
+end)
 
 -- ───────────── bolti NPC ─────────────
 local function groundZ(x, y, z)
@@ -294,7 +325,7 @@ CreateThread(function()
                     BeginTextCommandDisplayHelp('STRING')
                     AddTextComponentSubstringPlayerName(HuFix('~INPUT_CONTEXT~ Bolt megnyitása (OP autók)'))
                     EndTextCommandDisplayHelp(0, false, true, -1)
-                    if IsControlJustPressed(0, 38) then openShop() end
+                    if IsControlJustPressed(0, 38) then openInv('shop') end
                 elseif d < 15.0 then sleep = math.min(sleep, 100) end
             end
         end

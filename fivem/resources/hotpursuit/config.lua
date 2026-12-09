@@ -677,7 +677,9 @@ Config.CrackLevels = {
     lada = {
         label = 'Értékláda',
         prop = 'prop_mil_crate_01', blipSprite = 478, blipColour = 47, cooldown = 300,
-        steps = 3, zoneW = 0.115, speed = 1.25, speedUp = 1.22, shrink = 0.85,
+        -- lockpick minigame (feszítővas): picks = hány zárat kell kinyitni, tries = hány lockpick törhet el
+        -- padding = sweet-spot szélesség (nagyobb = könnyebb), maxDist = érzékenység, pinDamage = törékenység (nagyobb = gyorsabban törik)
+        picks = 1, tries = 4, padding = 9, maxDist = 55, pinDamage = 12, cylSpeed = 3,
         moneyMin = 150, moneyMax = 800, rolls = 1,
         table = {
             { item = 'telefon',  weight = 34 },
@@ -691,7 +693,8 @@ Config.CrackLevels = {
     szef = {
         label = 'Széf',
         prop = 'p_v_43_safe_s', blipSprite = 500, blipColour = 5, cooldown = 900,
-        steps = 5, zoneW = 0.075, speed = 1.75, speedUp = 1.34, shrink = 0.80,
+        -- NEHÉZ: 3 zárat kell kinyitni egymás után, keskeny sweet-spot, törékeny tűk
+        picks = 3, tries = 3, padding = 4, maxDist = 40, pinDamage = 22, cylSpeed = 3.2,
         moneyMin = 2000, moneyMax = 6000, rolls = 3,
         table = {
             { item = 'ora',      weight = 20 },
@@ -706,9 +709,10 @@ Config.CrackLevels = {
 }
 Config.CrackLevelDefault = 'szef'   -- ha egy loot-pontnál nincs megadva level
 
--- Lockpick-könnyítés mértéke (a megadott szint paramétereihez képest)
-Config.CrackEasyZoneMult  = 1.6   -- ennyiszer szélesebb zöld mező
-Config.CrackEasySpeedMult = 0.6   -- ennyiszer lassabb jelölő
+-- Lockpick-könnyítés mértéke, ha a játékos elhasznál egy Lockpick tárgyat a feltörés előtt
+Config.CrackEasyPadAdd     = 5     -- ennyivel szélesebb a sweet-spot (fok)
+Config.CrackEasyTriesAdd   = 1     -- ennyivel több lockpick (eltörhet)
+Config.CrackEasyDamageMult = 0.6   -- ennyiszer kevesebb tű-sérülés (lassabban törik)
 
 Config.SafeMoveInterval = 5400   -- mp: a loot-pontok ennyi időnként új helyre kerülnek (1,5 óra)
 Config.SafeBlips        = true    -- true = a loot-pontok látszanak a térképen
@@ -866,7 +870,8 @@ Config.GunShops = {
 Config.CrackLevels.fegyver = {
     label = 'Fegyverláda',
     prop = 'prop_box_ammo04a', blipSprite = 110, blipColour = 1, cooldown = 1200,
-    steps = 5, zoneW = 0.075, speed = 1.7, speedUp = 1.33, shrink = 0.80,
+    -- KÖZEPES-NEHÉZ: 2 zár, mérsékelt sweet-spot
+    picks = 2, tries = 3, padding = 5, maxDist = 45, pinDamage = 20, cylSpeed = 3,
 }
 Config.WeaponStashes = {
     -- Humane Labs környéke → AP Pistol (több hely). Ha belső pontot akarsz: /koord → átteszem.

@@ -774,5 +774,348 @@
 })();
 </script>
 </div>
+
+<!-- ═══════════ Inventory / Zsebek + Bolt (NUI) ═══════════ -->
+<style>
+  #inv { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+    font-family: "Segoe UI", Roboto, Arial, sans-serif; color: #eef2f6; background: rgba(0,0,0,.45); backdrop-filter: blur(2px); }
+  #inv[hidden] { display: none; }
+  #inv .iw { width: min(980px, 94vw); max-height: 86vh; display: flex; flex-direction: column;
+    background: linear-gradient(180deg, rgba(18,20,28,.97), rgba(12,14,20,.97));
+    border: 1px solid rgba(255,255,255,.09); border-radius: 18px; overflow: hidden;
+    box-shadow: 0 30px 90px rgba(0,0,0,.65); }
+  #inv .ih { display: flex; align-items: center; gap: 16px; padding: 20px 24px 16px; border-bottom: 1px solid rgba(255,255,255,.07);
+    background: radial-gradient(1200px 120px at 0% 0%, rgba(255,46,126,.12), transparent 70%); }
+  #inv .ih .brand small { display: block; font-size: 10px; letter-spacing: .3em; color: #ff2e7e; font-weight: 800; }
+  #inv .ih .brand h1 { font-size: 23px; font-weight: 800; margin-top: 3px; }
+  #inv .wallet { margin-left: auto; display: flex; align-items: center; gap: 10px; padding: 10px 18px; border-radius: 12px;
+    background: linear-gradient(135deg, rgba(46,197,110,.16), rgba(46,197,110,.06)); border: 1px solid rgba(46,197,110,.35); }
+  #inv .wallet .wl { font-size: 10px; letter-spacing: .18em; color: #7fe0a0; font-weight: 800; }
+  #inv .wallet b { font-size: 24px; font-weight: 800; color: #b9ffd0; font-variant-numeric: tabular-nums; }
+  #inv .wallet b::after { content: " $"; font-size: 15px; color: #6fcf97; }
+  #inv .ix { width: 42px; height: 42px; border-radius: 11px; border: 1px solid rgba(255,255,255,.1); background: rgba(255,255,255,.05);
+    color: #eef2f6; font-size: 17px; cursor: pointer; flex-shrink: 0; }
+  #inv .ix:hover { filter: brightness(1.3); border-color: #ff2e7e; }
+  #inv nav { display: flex; gap: 6px; padding: 12px 24px 0; }
+  #inv nav button { padding: 10px 18px; border-radius: 10px 10px 0 0; border: 1px solid transparent; border-bottom: 0;
+    background: transparent; color: #8c97a5; font: 700 14px inherit; cursor: pointer; }
+  #inv nav button:hover { color: #eef2f6; }
+  #inv nav button.on { color: #fff; background: rgba(255,46,126,.12); border-color: rgba(255,46,126,.4); }
+  #inv .ibody { flex: 1; overflow-y: auto; padding: 18px 24px 24px; }
+  #inv .ibody::-webkit-scrollbar { width: 7px; } #inv .ibody::-webkit-scrollbar-thumb { background: rgba(255,255,255,.15); border-radius: 4px; }
+  #inv .ig { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); }
+  #inv .card { position: relative; border-radius: 14px; border: 1px solid rgba(255,255,255,.08); background: rgba(255,255,255,.035);
+    padding: 16px; display: flex; flex-direction: column; gap: 10px; transition: transform .1s, border-color .1s, background .1s; }
+  #inv .card:hover { transform: translateY(-2px); border-color: rgba(255,46,126,.5); background: rgba(255,46,126,.06); }
+  #inv .card .ico { font-size: 40px; line-height: 1; filter: drop-shadow(0 4px 10px rgba(0,0,0,.5)); }
+  #inv .card .cnt { position: absolute; top: 12px; right: 12px; min-width: 30px; text-align: center; padding: 4px 9px; border-radius: 999px;
+    background: rgba(46,197,255,.18); border: 1px solid rgba(46,197,255,.45); color: #bfeaff; font-size: 13px; font-weight: 800; }
+  #inv .card .nm { font-size: 16px; font-weight: 700; }
+  #inv .card .vl { font-size: 12.5px; color: #8c97a5; }
+  #inv .card .vl b { color: #b9ffd0; font-weight: 700; }
+  #inv .card .act { margin-top: auto; padding: 10px; border-radius: 10px; border: 1px solid rgba(255,255,255,.12);
+    background: rgba(255,255,255,.05); color: #eef2f6; font: 700 13.5px inherit; cursor: pointer; }
+  #inv .card .act:hover { filter: brightness(1.2); }
+  #inv .card .act.sell { background: rgba(46,197,110,.16); border-color: rgba(46,197,110,.4); color: #b9ffd0; }
+  #inv .card .act.use { background: rgba(46,197,255,.14); border-color: rgba(46,197,255,.4); color: #bfeaff; }
+  #inv .card.car .ico { font-size: 34px; }
+  #inv .card.car .price { font-size: 19px; font-weight: 800; color: #fff; }
+  #inv .card .act.buy { background: #ff2e7e; border-color: #ff2e7e; color: #fff; }
+  #inv .card .act.owned { background: rgba(255,204,77,.14); border-color: rgba(255,204,77,.4); color: #ffd97a; cursor: default; }
+  #inv .card .act.cant { opacity: .45; cursor: not-allowed; }
+  #inv .card.car .tag { position: absolute; top: 12px; right: 12px; font-size: 10px; font-weight: 800; letter-spacing: .1em;
+    padding: 4px 8px; border-radius: 6px; background: rgba(255,46,126,.2); color: #ff9dc2; }
+  #inv .bar { display: flex; align-items: center; gap: 14px; margin-top: 16px; padding-top: 16px; border-top: 1px solid rgba(255,255,255,.07); }
+  #inv .bar .tot { color: #8c97a5; font-size: 13.5px; } #inv .bar .tot b { color: #b9ffd0; font-weight: 800; }
+  #inv .bar .sellall { margin-left: auto; padding: 12px 20px; border-radius: 11px; border: 1px solid rgba(46,197,110,.4);
+    background: rgba(46,197,110,.16); color: #b9ffd0; font: 800 14px inherit; cursor: pointer; }
+  #inv .bar .sellall:hover { filter: brightness(1.2); } #inv .bar .sellall[disabled] { opacity: .4; cursor: not-allowed; }
+  #inv .empty { text-align: center; color: #8c97a5; padding: 60px 20px; font-size: 15px; }
+  #inv .empty .big { font-size: 46px; margin-bottom: 12px; filter: grayscale(1) opacity(.6); }
+  #inv .ifoot { padding: 11px 24px; border-top: 1px solid rgba(255,255,255,.07); font-size: 12px; color: #8c97a5; }
+</style>
+<div id="inv" hidden>
+  <div class="iw">
+    <div class="ih">
+      <div class="brand"><small>HOT PURSUIT</small><h1 id="iTitle">Zsebek</h1></div>
+      <div class="wallet"><div><div class="wl">EGYENLEG</div><b id="iMoney">0</b></div></div>
+      <button class="ix" id="iClose" title="Bezárás (Esc)">✕</button>
+    </div>
+    <nav id="iTabs">
+      <button data-tab="items" class="on">🎒 Tárgyak</button>
+      <button data-tab="shop">🚗 Bolt · OP autók</button>
+    </nav>
+    <div class="ibody" id="iBody"></div>
+    <div class="ifoot" id="iFoot">Esc: bezárás</div>
+  </div>
+</div>
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const RES = (typeof GetParentResourceName === 'function') ? GetParentResourceName() : 'hotpursuit';
+  const post = (n, d) => fetch(`https://${RES}/${n}`, { method: 'POST',
+    headers: { 'Content-Type': 'application/json; charset=UTF-8' }, body: JSON.stringify(d || {}) }).catch(() => {});
+  const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const fmt = (n) => (n || 0).toLocaleString('hu-HU');
+  const root = $('inv'), body = $('iBody');
+  let data = { money: 0, items: [], cars: [] }, tab = 'items';
+
+  function renderItems() {
+    const have = data.items.filter((it) => it.count > 0);
+    if (!have.length) {
+      body.innerHTML = `<div class="empty"><div class="big">🎒</div>A zsebeid üresek.<br>Törj fel egy ládát vagy széfet a térképen!</div>`;
+      return;
+    }
+    let total = 0;
+    const cards = have.map((it) => {
+      const unit = it.value || 0; total += it.use ? 0 : unit * it.count;
+      const act = it.use
+        ? `<button class="act use" data-use="${esc(it.key)}">Használ</button>`
+        : (unit > 0 ? `<button class="act sell" data-sell="${esc(it.key)}">Elad · ${fmt(unit)} $</button>` : `<span class="vl">nem eladható</span>`);
+      return `<div class="card"><span class="cnt">${it.count}×</span><div class="ico">${esc(it.emoji || '📦')}</div>
+        <div class="nm">${esc(it.label)}</div>
+        <div class="vl">${it.use ? 'könnyíti a következő feltörést' : (unit > 0 ? `<b>${fmt(unit)} $</b> / db` : '—')}</div>${act}</div>`;
+    }).join('');
+    body.innerHTML = `<div class="ig">${cards}</div>
+      <div class="bar"><div class="tot">Eladható érték összesen: <b>${fmt(total)} $</b></div>
+      <button class="sellall" id="iSellAll" ${total > 0 ? '' : 'disabled'}>Mindent elad</button></div>`;
+  }
+
+  function renderShop() {
+    if (!data.cars.length) { body.innerHTML = `<div class="empty">Nincs elérhető autó.</div>`; return; }
+    const cards = data.cars.map((c) => {
+      let act;
+      if (c.owned) act = `<button class="act owned" disabled>✓ MEGVAN</button>`;
+      else if (data.money < c.price) act = `<button class="act buy cant" disabled>${fmt(c.price)} $</button>`;
+      else act = `<button class="act buy" data-buy="${esc(c.key)}">Megveszem · ${fmt(c.price)} $</button>`;
+      return `<div class="card car"><span class="tag">⚡ OP</span><div class="ico">🚗</div>
+        <div class="nm">${esc(c.label)}</div>
+        <div class="price">${fmt(c.price)} $</div>${act}</div>`;
+    }).join('');
+    body.innerHTML = `<div class="ig">${cards}</div>
+      <div class="bar"><div class="tot">A megvett autók a garázsban (F7) is elérhetők lesznek.</div></div>`;
+  }
+
+  function render() {
+    $('iMoney').textContent = fmt(data.money);
+    $('iTitle').textContent = tab === 'shop' ? 'Bolt' : 'Zsebek';
+    document.querySelectorAll('#iTabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === tab));
+    $('iFoot').textContent = tab === 'shop'
+      ? 'Kattints egy autóra a vásárláshoz · Esc: bezárás'
+      : 'Add el a zsákmányt pénzért · Esc: bezárás';
+    (tab === 'shop' ? renderShop : renderItems)();
+  }
+
+  $('iTabs').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-tab]'); if (!b) return;
+    tab = b.dataset.tab; render();
+  });
+  body.addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.sell) post('invSell', { key: b.dataset.sell });
+    else if (b.dataset.use) post('invUse', { key: b.dataset.use });
+    else if (b.dataset.buy) post('invBuy', { key: b.dataset.buy });
+    else if (b.id === 'iSellAll') post('invSellAll');
+  });
+  $('iClose').onclick = () => post('invClose');
+  window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !root.hidden) { e.preventDefault(); post('invClose'); } });
+
+  window.addEventListener('message', (e) => {
+    const d = e.data || {};
+    if (d.action !== 'inv') return;
+    if (d.type === 'open') {
+      data = { money: d.money || 0, items: d.items || [], cars: d.cars || [] };
+      tab = d.tab || 'items';
+      root.hidden = false; render();
+    } else if (d.type === 'data') {
+      data = { money: d.money || 0, items: d.items || [], cars: d.cars || [] };
+      render();
+    } else if (d.type === 'close') {
+      root.hidden = true;
+    }
+  });
+})();
+</script>
+
+<!-- ═══════════ Lockpick minigame (feszítővas, NUI) ═══════════ -->
+<style>
+  #lp { position: fixed; inset: 0; display: none; font-family: "Lato","Segoe UI",sans-serif; pointer-events: auto;
+    background: radial-gradient(ellipse at center, rgba(0,0,0,.35), rgba(0,0,0,.72)); cursor: crosshair; }
+  #lp.on { display: block; }
+  #lp-wrap { position: relative; width: 170px; margin: 13vh auto 0; overflow: visible; }
+  #lp-collar { display: block; width: 100%; height: 100%; }
+  #lp-cyl { display: block; background: url('lockpick/cylinder.png'); background-size: cover;
+    width: 69.914%; height: 69.914%; position: absolute; top: 14.9%; left: 15%; }
+  #lp-driver { display: block; width: 172.1739%; height: 84%; background: url('lockpick/driver.png'); background-size: cover;
+    position: absolute; top: 57%; left: 46%; transform-origin: 3% -3%; }
+  #lp-pin { display: block; background-size: cover; width: 7.1304%; height: 146.4347%;
+    position: absolute; left: 47.4%; top: -98%; transform-origin: 50% 99%; }
+  #lp-pin .top, #lp-pin .bott { display: block; width: 100%; height: 50%; position: absolute; left: 0; background-size: cover;
+    transition: transform .6s cubic-bezier(.3,.8,.5,1), opacity .6s ease; }
+  #lp-pin .top { top: 0; background: url('lockpick/pinTop.png'); }
+  #lp-pin .bott { top: 50%; background: url('lockpick/pinBott.png'); }
+  #lp-pin.broke .top { transform: rotateZ(-400deg) translate(-200px,-100px); opacity: 0; }
+  #lp-pin.broke .bott { transform: rotateZ(400deg) translate(200px,100px); opacity: 0; }
+  #lp-hud { position: absolute; top: 4vh; left: 50%; transform: translateX(-50%); text-align: center; }
+  #lp-hud .pill { display: inline-flex; gap: 22px; padding: 12px 24px; border-radius: 14px;
+    background: rgba(12,14,20,.82); border: 1px solid rgba(255,255,255,.1); box-shadow: 0 14px 40px rgba(0,0,0,.5); }
+  #lp-hud .pill > div { text-align: center; }
+  #lp-hud small { display: block; font-size: 10px; letter-spacing: .2em; color: #8c97a5; font-weight: 800; }
+  #lp-hud b { font-size: 24px; font-weight: 800; color: #fff; font-variant-numeric: tabular-nums; }
+  #lp-hud .locks b { color: #2ec5ff; } #lp-hud .picks b { color: #ffcc4d; }
+  #lp-hint { position: absolute; bottom: 7vh; left: 50%; transform: translateX(-50%); text-align: center;
+    color: #cfe8d0; font-size: 15px; text-shadow: 0 2px 8px #000; }
+  #lp-hint b { color: #7CFC66; } #lp-hint .k { display: inline-block; padding: 2px 8px; margin: 0 2px; border-radius: 6px;
+    background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.2); font-weight: 800; color: #fff; font-size: 13px; }
+  #lp-title { position: absolute; top: 4vh; left: 50%; transform: translate(calc(-50% ), -46px); font-size: 13px;
+    letter-spacing: .25em; font-weight: 800; color: #ff2e7e; width: max-content; text-align: center; }
+</style>
+<div id="lp">
+  <div id="lp-title">FELTÖRÉS</div>
+  <div id="lp-hud"><div class="pill">
+    <div class="locks"><small>ZÁR</small><b id="lp-lock">1 / 1</b></div>
+    <div class="picks"><small>LOCKPICK</small><b id="lp-pins">5</b></div>
+  </div></div>
+  <div id="lp-wrap">
+    <img id="lp-collar" src="lockpick/collar.png" alt="">
+    <div id="lp-cyl"></div>
+    <div id="lp-driver"></div>
+    <div id="lp-pin"><div class="top"></div><div class="bott"></div></div>
+  </div>
+  <div id="lp-hint"><span class="k">W A S D</span> nyomva a hengert feszíted · <b>mozgasd az egeret</b> a tű beállításához</div>
+</div>
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const RES = (typeof GetParentResourceName === 'function') ? GetParentResourceName() : 'hotpursuit';
+  const post = (n, d) => fetch(`https://${RES}/${n}`, { method: 'POST',
+    headers: { 'Content-Type': 'application/json; charset=UTF-8' }, body: JSON.stringify(d || {}) }).catch(() => {});
+  const clamp = (v, max, min) => Math.min(Math.max(v, min), max);
+  const conv = (v, oMin, oMax, nMin, nMax) => ((v - oMin) * (nMax - nMin)) / (oMax - oMin) + nMin;
+
+  const root = $('lp'), pin = $('lp-pin'), cyl = $('lp-cyl'), driver = $('lp-driver');
+  const top = pin.querySelector('.top'), bott = pin.querySelector('.bott');
+
+  const minRot = -90, maxRot = 90, mouseSmoothing = 2, keyRepeatRate = 25, pinDamageInterval = 150;
+  let solveDeg = 0, solvePadding = 5, maxDist = 45, cylSpeed = 3, pinDamage = 20;
+  let pinRot = 0, cylRot = 0, lastMouse = 0, pinHealth = 100;
+  let pinsLeft = 5, locksTotal = 1, lockIndex = 1;
+  let active = false, pushing = false, over = false, paused = false;
+  let rotTimer = null, lastDmg = 0;
+
+  const setPin = () => { pin.style.transform = 'rotateZ(' + pinRot + 'deg)'; };
+  const setCyl = () => { const t = 'rotateZ(' + cylRot + 'deg)'; cyl.style.transform = t; driver.style.transform = t; };
+  const upd = () => { $('lp-lock').textContent = lockIndex + ' / ' + locksTotal; $('lp-pins').textContent = pinsLeft; };
+
+  function newLock() {
+    solveDeg = Math.random() * (maxRot - minRot) + minRot;
+    cylRot = 0; pinRot = 0; pinHealth = 100; pushing = false; paused = false;
+    clearInterval(rotTimer); rotTimer = null;
+    pin.classList.remove('broke');
+    top.style.transition = bott.style.transition = 'none';
+    top.style.transform = bott.style.transform = 'rotateZ(0) translate(0,0)'; top.style.opacity = bott.style.opacity = '1';
+    void pin.offsetWidth;
+    top.style.transition = bott.style.transition = '';
+    setPin(); setCyl(); upd();
+  }
+
+  function pushCyl() {
+    if (over || paused) return;
+    clearInterval(rotTimer);
+    pushing = true;
+    let dist = clamp(Math.abs(pinRot - solveDeg) - solvePadding, maxDist, 0);
+    let allow = conv(dist, 0, maxDist, 1, 0.02) * maxRot;
+    rotTimer = setInterval(() => {
+      cylRot += cylSpeed;
+      if (cylRot >= maxRot) { cylRot = maxRot; clearInterval(rotTimer); rotTimer = null; setCyl(); unlockOne(); return; }
+      else if (cylRot >= allow) { cylRot = allow; damagePin(); }
+      setCyl();
+    }, keyRepeatRate);
+  }
+  function unpushCyl() {
+    pushing = false;
+    clearInterval(rotTimer);
+    rotTimer = setInterval(() => {
+      cylRot = Math.max(0, cylRot - cylSpeed); setCyl();
+      if (cylRot <= 0) { clearInterval(rotTimer); rotTimer = null; }
+    }, keyRepeatRate);
+  }
+  function damagePin() {
+    if (Date.now() - lastDmg < pinDamageInterval) return;
+    lastDmg = Date.now();
+    pinHealth -= pinDamage;
+    // kis rándulás
+    pin.style.transform = 'rotateZ(' + (pinRot - 2) + 'deg)';
+    setTimeout(() => { if (!pin.classList.contains('broke')) setPin(); }, pinDamageInterval / 3);
+    if (pinHealth <= 0) breakPin();
+  }
+  function breakPin() {
+    paused = true; clearInterval(rotTimer); rotTimer = null;
+    pinsLeft--; upd();
+    pin.classList.add('broke');
+    setTimeout(() => {
+      if (pinsLeft > 0) newLock();
+      else finish(false);
+    }, 680);
+  }
+  function unlockOne() {
+    if (lockIndex >= locksTotal) { finish(true); return; }
+    lockIndex++; upd();
+    // rövid "kész" villanás, majd új zár
+    paused = true;
+    setTimeout(() => newLock(), 220);
+  }
+  function finish(success) {
+    if (over) return;
+    over = true; active = false; pushing = false;
+    clearInterval(rotTimer); rotTimer = null;
+    root.classList.remove('on');
+    post(success ? 'lpSucceed' : 'lpFailed');
+  }
+
+  document.addEventListener('mousemove', (e) => {
+    if (!active || over || paused) { lastMouse = e.clientX; return; }
+    if (lastMouse) { pinRot = clamp(pinRot + (e.clientX - lastMouse) / mouseSmoothing, maxRot, minRot); setPin(); }
+    lastMouse = e.clientX;
+  });
+  const isKey = (e) => ['KeyW','KeyA','KeyS','KeyD','ArrowLeft','ArrowRight'].includes(e.code);
+  document.addEventListener('keydown', (e) => {
+    if (!active) return;
+    if (e.code === 'Escape') { finishCancel(); return; }
+    if (isKey(e) && !pushing && !over && !paused) pushCyl();
+  });
+  document.addEventListener('keyup', (e) => {
+    if (!active || over) return;
+    if (isKey(e)) unpushCyl();
+  });
+  function finishCancel() {
+    if (over) return;
+    over = true; active = false; pushing = false;
+    clearInterval(rotTimer); rotTimer = null;
+    root.classList.remove('on');
+    post('lpClose');
+  }
+
+  window.addEventListener('message', (e) => {
+    const d = e.data || {};
+    if (d.action !== 'lp') return;
+    if (d.type === 'start') {
+      const c = d.cfg || {};
+      locksTotal = Math.max(1, c.picks || 1); lockIndex = 1;
+      pinsLeft = Math.max(1, c.tries || 5);
+      solvePadding = c.padding || 5; maxDist = c.maxDist || 45;
+      cylSpeed = c.cylSpeed || 3; pinDamage = c.pinDamage || 20;
+      $('lp-title').textContent = (c.label || 'FELTÖRÉS').toUpperCase();
+      over = false; active = true; lastMouse = 0;
+      root.classList.add('on');
+      newLock();
+    } else if (d.type === 'stop') {
+      over = true; active = false; pushing = false;
+      clearInterval(rotTimer); rotTimer = null;
+      root.classList.remove('on');
+    }
+  });
+})();
+</script>
 </body>
 </html>
