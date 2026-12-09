@@ -780,7 +780,7 @@
   #inv { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
     font-family: "Segoe UI", Roboto, Arial, sans-serif; color: #eef2f6; background: rgba(0,0,0,.45); backdrop-filter: blur(2px); }
   #inv[hidden] { display: none; }
-  #inv .iw { width: min(980px, 94vw); max-height: 86vh; display: flex; flex-direction: column;
+  #inv .iw { width: min(980px, 94vw); max-height: 86vh; display: flex; flex-direction: column; position: relative;
     background: linear-gradient(180deg, rgba(18,20,28,.97), rgba(12,14,20,.97));
     border: 1px solid rgba(255,255,255,.09); border-radius: 18px; overflow: hidden;
     box-shadow: 0 30px 90px rgba(0,0,0,.65); }
@@ -833,6 +833,28 @@
   #inv .empty { text-align: center; color: #8c97a5; padding: 60px 20px; font-size: 15px; }
   #inv .empty .big { font-size: 46px; margin-bottom: 12px; filter: grayscale(1) opacity(.6); }
   #inv .ifoot { padding: 11px 24px; border-top: 1px solid rgba(255,255,255,.07); font-size: 12px; color: #8c97a5; }
+  #inv .acts { margin-top: auto; display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  #inv .acts .act { padding: 9px 8px; border-radius: 9px; border: 1px solid rgba(255,255,255,.12);
+    background: rgba(255,255,255,.05); color: #eef2f6; font: 700 12.5px inherit; cursor: pointer; }
+  #inv .acts .act:hover { filter: brightness(1.2); }
+  #inv .acts .act.full { grid-column: 1 / -1; }
+  #inv .acts .act.use  { background: rgba(46,197,255,.14); border-color: rgba(46,197,255,.4); color: #bfeaff; }
+  #inv .acts .act.sell { background: rgba(46,197,110,.16); border-color: rgba(46,197,110,.4); color: #b9ffd0; }
+  #inv .acts .act.give { background: rgba(124,160,255,.14); border-color: rgba(124,160,255,.4); color: #cdd9ff; }
+  #inv .acts .act.drop { background: rgba(255,120,120,.12); border-color: rgba(255,120,120,.35); color: #ffc0c0; }
+  #inv .sheet { position: absolute; left: 0; right: 0; bottom: 0; z-index: 5; padding: 16px 24px 20px;
+    background: rgba(14,16,22,.985); border-top: 1px solid rgba(255,255,255,.12); box-shadow: 0 -16px 40px rgba(0,0,0,.5);
+    transform: translateY(115%); transition: transform .18s ease; }
+  #inv .sheet.on { transform: translateY(0); }
+  #inv .sheet h4 { font-size: 13px; letter-spacing: .14em; color: #ff9dc2; font-weight: 800; margin-bottom: 12px; text-transform: uppercase; }
+  #inv .sheet .ppl { display: flex; flex-wrap: wrap; gap: 8px; }
+  #inv .sheet .ppl button { padding: 11px 15px; border-radius: 10px; border: 1px solid rgba(124,160,255,.4);
+    background: rgba(124,160,255,.12); color: #cdd9ff; font: 700 13px inherit; cursor: pointer; }
+  #inv .sheet .ppl button:hover { filter: brightness(1.2); }
+  #inv .sheet .ppl .none { color: #8c97a5; font-size: 13.5px; padding: 6px 0; }
+  #inv .sheet .cx { margin-top: 14px; background: transparent; border: 1px solid rgba(255,255,255,.15);
+    color: #8c97a5; padding: 9px 16px; border-radius: 9px; cursor: pointer; font: 700 12.5px inherit; }
+  #inv .sheet .cx:hover { color: #eef2f6; }
 </style>
 <div id="inv" hidden>
   <div class="iw">
@@ -841,12 +863,13 @@
       <div class="wallet"><div><div class="wl">EGYENLEG</div><b id="iMoney">0</b></div></div>
       <button class="ix" id="iClose" title="Bezárás (Esc)">✕</button>
     </div>
-    <nav id="iTabs">
-      <button data-tab="items" class="on">🎒 Tárgyak</button>
-      <button data-tab="shop">🚗 Bolt · OP autók</button>
-    </nav>
     <div class="ibody" id="iBody"></div>
     <div class="ifoot" id="iFoot">Esc: bezárás</div>
+    <div class="sheet" id="iSheet">
+      <h4 id="iSheetTitle">Kinek adod?</h4>
+      <div class="ppl" id="iPpl"></div>
+      <button class="cx" id="iSheetCancel">Mégse</button>
+    </div>
   </div>
 </div>
 <script>
@@ -857,8 +880,13 @@
     headers: { 'Content-Type': 'application/json; charset=UTF-8' }, body: JSON.stringify(d || {}) }).catch(() => {});
   const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const fmt = (n) => (n || 0).toLocaleString('hu-HU');
-  const root = $('inv'), body = $('iBody');
-  let data = { money: 0, items: [], cars: [] }, tab = 'items';
+  const root = $('inv'), body = $('iBody'), sheet = $('iSheet');
+  let data = { money: 0, items: [], cars: [], players: [] }, mode = 'items', giveKey = null;
+
+  const ask = (n, d) => fetch(`https://${RES}/${n}`, { method: 'POST',
+    headers: { 'Content-Type': 'application/json; charset=UTF-8' }, body: JSON.stringify(d || {}) })
+    .then((r) => r.json()).catch(() => ({}));
+  const itemLabel = (k) => { const it = data.items.find((x) => x.key === k); return it ? it.label : ''; };
 
   function renderItems() {
     const have = data.items.filter((it) => it.count > 0);
@@ -869,12 +897,15 @@
     let total = 0;
     const cards = have.map((it) => {
       const unit = it.value || 0; total += it.use ? 0 : unit * it.count;
-      const act = it.use
-        ? `<button class="act use" data-use="${esc(it.key)}">Használ</button>`
-        : (unit > 0 ? `<button class="act sell" data-sell="${esc(it.key)}">Elad · ${fmt(unit)} $</button>` : `<span class="vl">nem eladható</span>`);
+      const primary = it.use
+        ? `<button class="act use full" data-use="${esc(it.key)}">Használ</button>`
+        : (unit > 0 ? `<button class="act sell full" data-sell="${esc(it.key)}">Elad · ${fmt(unit)} $</button>` : '');
       return `<div class="card"><span class="cnt">${it.count}×</span><div class="ico">${esc(it.emoji || '📦')}</div>
         <div class="nm">${esc(it.label)}</div>
-        <div class="vl">${it.use ? 'könnyíti a következő feltörést' : (unit > 0 ? `<b>${fmt(unit)} $</b> / db` : '—')}</div>${act}</div>`;
+        <div class="vl">${it.use ? 'könnyíti a következő feltörést' : (unit > 0 ? `<b>${fmt(unit)} $</b> / db` : '—')}</div>
+        <div class="acts">${primary}
+          <button class="act give" data-give="${esc(it.key)}">Átad</button>
+          <button class="act drop" data-drop="${esc(it.key)}">Lerak</button></div></div>`;
     }).join('');
     body.innerHTML = `<div class="ig">${cards}</div>
       <div class="bar"><div class="tot">Eladható érték összesen: <b>${fmt(total)} $</b></div>
@@ -898,40 +929,61 @@
 
   function render() {
     $('iMoney').textContent = fmt(data.money);
-    $('iTitle').textContent = tab === 'shop' ? 'Bolt' : 'Zsebek';
-    document.querySelectorAll('#iTabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === tab));
-    $('iFoot').textContent = tab === 'shop'
+    $('iTitle').textContent = mode === 'shop' ? 'Bolt' : 'Zsebek';
+    $('iFoot').textContent = mode === 'shop'
       ? 'Kattints egy autóra a vásárláshoz · Esc: bezárás'
-      : 'Add el a zsákmányt pénzért · Esc: bezárás';
-    (tab === 'shop' ? renderShop : renderItems)();
+      : 'Használ · Elad · Átad másiknak · Lerak a földre · Esc: bezárás';
+    (mode === 'shop' ? renderShop : renderItems)();
+    if (giveKey && !data.items.find((x) => x.key === giveKey && x.count > 0)) closeGive();
   }
 
-  $('iTabs').addEventListener('click', (e) => {
-    const b = e.target.closest('button[data-tab]'); if (!b) return;
-    tab = b.dataset.tab; render();
-  });
+  function renderGive(players) {
+    $('iSheetTitle').textContent = 'Kinek adod: ' + itemLabel(giveKey);
+    $('iPpl').innerHTML = (players && players.length)
+      ? players.map((p) => `<button data-to="${p.id}">${esc(p.name)} <span style="opacity:.6">· ${p.dist} m</span></button>`).join('')
+      : '<div class="none">Nincs játékos a közelben (12 m).</div>';
+  }
+  function openGive(key) {
+    giveKey = key;
+    renderGive(data.players || []);
+    sheet.classList.add('on');
+    ask('invNearby').then((j) => { if (giveKey === key) { data.players = j.players || []; renderGive(data.players); } });
+  }
+  function closeGive() { giveKey = null; sheet.classList.remove('on'); }
+
   body.addEventListener('click', (e) => {
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.sell) post('invSell', { key: b.dataset.sell });
     else if (b.dataset.use) post('invUse', { key: b.dataset.use });
     else if (b.dataset.buy) post('invBuy', { key: b.dataset.buy });
+    else if (b.dataset.give) openGive(b.dataset.give);
+    else if (b.dataset.drop) post('invDrop', { key: b.dataset.drop });
     else if (b.id === 'iSellAll') post('invSellAll');
   });
+  sheet.addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.id === 'iSheetCancel') { closeGive(); return; }
+    if (b.dataset.to && giveKey) { post('invGive', { target: +b.dataset.to, key: giveKey }); closeGive(); }
+  });
   $('iClose').onclick = () => post('invClose');
-  window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !root.hidden) { e.preventDefault(); post('invClose'); } });
+  window.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || root.hidden) return;
+    e.preventDefault();
+    if (giveKey) closeGive(); else post('invClose');
+  });
 
   window.addEventListener('message', (e) => {
     const d = e.data || {};
     if (d.action !== 'inv') return;
     if (d.type === 'open') {
-      data = { money: d.money || 0, items: d.items || [], cars: d.cars || [] };
-      tab = d.tab || 'items';
+      data = { money: d.money || 0, items: d.items || [], cars: d.cars || [], players: d.players || [] };
+      mode = d.tab || 'items'; closeGive();
       root.hidden = false; render();
     } else if (d.type === 'data') {
-      data = { money: d.money || 0, items: d.items || [], cars: d.cars || [] };
+      data = { money: d.money || 0, items: d.items || [], cars: d.cars || [], players: d.players || [] };
       render();
     } else if (d.type === 'close') {
-      root.hidden = true;
+      closeGive(); root.hidden = true;
     }
   });
 })();
@@ -943,6 +995,10 @@
     background: radial-gradient(ellipse at center, rgba(0,0,0,.35), rgba(0,0,0,.72)); cursor: crosshair; }
   #lp.on { display: block; }
   #lp-wrap { position: relative; width: 170px; margin: 13vh auto 0; overflow: visible; }
+  #lp-wrap.ok { animation: lpok .45s ease-out; }
+  @keyframes lpok { 0% { filter: drop-shadow(0 0 0 rgba(124,252,102,0)); transform: scale(1); }
+    35% { filter: drop-shadow(0 0 26px rgba(124,252,102,.95)); transform: scale(1.06); }
+    100% { filter: drop-shadow(0 0 0 rgba(124,252,102,0)); transform: scale(1); } }
   #lp-collar { display: block; width: 100%; height: 100%; }
   #lp-cyl { display: block; background: url('lockpick/cylinder.png'); background-size: cover;
     width: 69.914%; height: 69.914%; position: absolute; top: 14.9%; left: 15%; }
@@ -999,13 +1055,20 @@
   const minRot = -90, maxRot = 90, mouseSmoothing = 2, keyRepeatRate = 25, pinDamageInterval = 150;
   let solveDeg = 0, solvePadding = 5, maxDist = 45, cylSpeed = 3, pinDamage = 20;
   let pinRot = 0, cylRot = 0, lastMouse = 0, pinHealth = 100;
-  let pinsLeft = 5, locksTotal = 1, lockIndex = 1;
+  let pinsLeft = 5, locksTotal = 1, lockIndex = 1, canBreak = false;
   let active = false, pushing = false, over = false, paused = false;
   let rotTimer = null, lastDmg = 0;
 
   const setPin = () => { pin.style.transform = 'rotateZ(' + pinRot + 'deg)'; };
   const setCyl = () => { const t = 'rotateZ(' + cylRot + 'deg)'; cyl.style.transform = t; driver.style.transform = t; };
-  const upd = () => { $('lp-lock').textContent = lockIndex + ' / ' + locksTotal; $('lp-pins').textContent = pinsLeft; };
+  const upd = () => {
+    $('lp-lock').textContent = lockIndex + ' / ' + locksTotal;
+    $('lp-pins').textContent = pinsLeft;
+    $('lp-pins').parentElement.style.display = canBreak ? '' : 'none';
+  };
+  function flashOk() {
+    const w = $('lp-wrap'); w.classList.remove('ok'); void w.offsetWidth; w.classList.add('ok');
+  }
 
   function newLock() {
     solveDeg = Math.random() * (maxRot - minRot) + minRot;
@@ -1041,6 +1104,7 @@
     }, keyRepeatRate);
   }
   function damagePin() {
+    if (!canBreak) return;                 // ha nem törhet: nyugodtan keresgélhetsz
     if (Date.now() - lastDmg < pinDamageInterval) return;
     lastDmg = Date.now();
     pinHealth -= pinDamage;
@@ -1059,11 +1123,12 @@
     }, 680);
   }
   function unlockOne() {
+    flashOk();
     if (lockIndex >= locksTotal) { finish(true); return; }
     lockIndex++; upd();
     // rövid "kész" villanás, majd új zár
     paused = true;
-    setTimeout(() => newLock(), 220);
+    setTimeout(() => newLock(), 260);
   }
   function finish(success) {
     if (over) return;
@@ -1102,6 +1167,7 @@
     if (d.type === 'start') {
       const c = d.cfg || {};
       locksTotal = Math.max(1, c.picks || 1); lockIndex = 1;
+      canBreak = c.canBreak === true;
       pinsLeft = Math.max(1, c.tries || 5);
       solvePadding = c.padding || 5; maxDist = c.maxDist || 45;
       cylSpeed = c.cylSpeed || 3; pinDamage = c.pinDamage || 20;

@@ -238,6 +238,71 @@ RegisterNetEvent('hp:loot:use', function(key)
     sendData(src)
 end)
 
+-- ───────────── átadás másik játékosnak ─────────────
+RegisterNetEvent('hp:inv:give', function(targetId, key)
+    local src = source
+    local lic = HP_License(src)
+    local item = key and Config.Items[key]
+    targetId = tonumber(targetId)
+    if not lic or not item or not targetId then return end
+    if targetId == src then return deny(src, 'Magadnak nem adhatsz.') end
+    local tlic = HP_License(targetId)
+    if not tlic then return deny(src, 'A másik játékos nem elérhető.') end
+    local inv = getInv(lic)
+    if (inv[key] or 0) <= 0 then return deny(src, 'Nincs ilyen tárgyad.') end
+    addItem(lic, key, -1)
+    addItem(tlic, key, 1)
+    msg(src, ('Átadtál: 1× %s → %s'):format(item.label, GetPlayerName(targetId) or ('#' .. targetId)))
+    msg(targetId, ('Kaptál: 1× %s ← %s'):format(item.label, GetPlayerName(src) or ('#' .. src)))
+    sendData(src)
+    sendData(targetId)
+end)
+
+-- ───────────── földre rakás (drop) + felvétel ─────────────
+local drops = {}       -- drops[id] = { key, x, y, z }
+local dropSeq = 0
+
+RegisterNetEvent('hp:inv:drop', function(key, x, y, z)
+    local src = source
+    local lic = HP_License(src)
+    local item = key and Config.Items[key]
+    if not lic or not item then return end
+    x, y, z = tonumber(x), tonumber(y), tonumber(z)
+    if not x or not y or not z then return end
+    local inv = getInv(lic)
+    if (inv[key] or 0) <= 0 then return deny(src, 'Nincs ilyen tárgyad.') end
+    addItem(lic, key, -1)
+    dropSeq = dropSeq + 1
+    local id = dropSeq
+    drops[id] = { key = key, x = x, y = y, z = z }
+    TriggerClientEvent('hp:inv:drop:spawn', -1, id, key, x, y, z)
+    msg(src, ('Leraktál: 1× %s'):format(item.label))
+    sendData(src)
+end)
+
+RegisterNetEvent('hp:inv:pickup', function(id)
+    local src = source
+    local lic = HP_License(src)
+    id = tonumber(id)
+    if not lic or not id then return end
+    local d = drops[id]
+    if not d then return end          -- már felvette valaki más
+    drops[id] = nil                   -- azonnal lefoglaljuk (dupla felvétel ellen)
+    addItem(lic, d.key, 1)
+    TriggerClientEvent('hp:inv:drop:remove', -1, id)
+    local item = Config.Items[d.key]
+    msg(src, ('Felvettél: 1× %s'):format(item and item.label or d.key))
+    sendData(src)
+end)
+
+-- belépéskor a kliens lekéri a már földön heverő dropokat
+RegisterNetEvent('hp:inv:drops:get', function()
+    local src = source
+    for id, d in pairs(drops) do
+        TriggerClientEvent('hp:inv:drop:spawn', src, id, d.key, d.x, d.y, d.z)
+    end
+end)
+
 -- ───────────── bolt: OP-autó vásárlás ─────────────
 RegisterNetEvent('hp:shop:buy', function(key)
     local src = source

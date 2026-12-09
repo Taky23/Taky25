@@ -104,6 +104,7 @@ RegisterNetEvent('hp:loot:crack:go', function(i, easy)
         maxDist = prof.maxDist or 45,
         pinDamage = dmg,
         cylSpeed  = prof.cylSpeed or 3,
+        canBreak = (Config.LockpickCanBreak == true),
         label   = (easy and 'Lockpick · ' or '') .. (prof.label or 'Feltörés'),
     }})
 end)
@@ -157,6 +158,26 @@ end)
 local invOpen = false
 local invTab = 'items'
 
+-- közeli játékosok (átadáshoz)
+local function nearbyPlayers()
+    local list = {}
+    local me = PlayerId()
+    local mp = GetEntityCoords(PlayerPedId())
+    for _, pl in ipairs(GetActivePlayers()) do
+        if pl ~= me then
+            local ped = GetPlayerPed(pl)
+            if ped and ped ~= 0 and DoesEntityExist(ped) then
+                local d = #(mp - GetEntityCoords(ped))
+                if d < 12.0 then
+                    list[#list + 1] = { id = GetPlayerServerId(pl), name = GetPlayerName(pl) or '???', dist = math.floor(d * 10) / 10 }
+                end
+            end
+        end
+    end
+    table.sort(list, function(a, b) return a.dist < b.dist end)
+    return list
+end
+
 -- NUI-nak szánt adatcsomag (pénz, tárgyak, OP autók)
 local function buildInvPayload()
     local items = {}
@@ -189,7 +210,7 @@ local function buildInvPayload()
             owned = (HP_Owned and HP_Owned[key]) and true or false,
         }
     end
-    return { money = LootData.money or 0, items = items, cars = cars }
+    return { money = LootData.money or 0, items = items, cars = cars, players = nearbyPlayers() }
 end
 
 function refreshInv()
@@ -228,6 +249,19 @@ RegisterNUICallback('invClose', function(_, cb) cb({}) closeInv() end)
 RegisterNUICallback('invSell', function(d, cb) cb({}) if d and d.key then TriggerServerEvent('hp:loot:sell', d.key) end end)
 RegisterNUICallback('invSellAll', function(_, cb) cb({}) TriggerServerEvent('hp:loot:sellall') end)
 RegisterNUICallback('invUse', function(d, cb) cb({}) if d and d.key then TriggerServerEvent('hp:loot:use', d.key) end end)
+RegisterNUICallback('invNearby', function(_, cb) cb({ players = nearbyPlayers() }) end)
+RegisterNUICallback('invGive', function(d, cb)
+    cb({})
+    if d and d.key and d.target then TriggerServerEvent('hp:inv:give', tonumber(d.target), d.key) end
+end)
+RegisterNUICallback('invDrop', function(d, cb)
+    cb({})
+    if not (d and d.key) then return end
+    local ped = PlayerPedId()
+    local p = GetEntityCoords(ped)
+    local f = GetEntityForwardVector(ped)
+    TriggerServerEvent('hp:inv:drop', d.key, p.x + f.x * 1.0, p.y + f.y * 1.0, p.z)
+end)
 RegisterNUICallback('invBuy', function(d, cb)
     cb({})
     if not (d and d.key) then return end
@@ -238,6 +272,82 @@ RegisterNUICallback('invBuy', function(d, cb)
         return Notify(('Nincs elég pénzed. Ár: %d $, nálad: %d $'):format(car.price or 0, LootData.money or 0))
     end
     TriggerServerEvent('hp:shop:buy', d.key)
+end)
+
+-- ───────────── földre rakott tárgyak (drop) + felvétel ─────────────
+local dropProps = {}                 -- [id] = { obj, key, x, y, z }
+local DROP_MODEL = GetHashKey('prop_money_bag_01')
+
+local function DrawText3D(x, y, z, text)
+    SetDrawOrigin(x, y, z, 0)
+    SetTextScale(0.35, 0.35)
+    SetTextFont(4)
+    SetTextColour(255, 255, 255, 215)
+    SetTextOutline()
+    SetTextCentre(true)
+    BeginTextCommandDisplayText('STRING')
+    AddTextComponentSubstringPlayerName(text)
+    EndTextCommandDisplayText(0.0, 0.0)
+    ClearDrawOrigin()
+end
+
+RegisterNetEvent('hp:inv:drop:spawn', function(id, key, x, y, z)
+    id = tonumber(id)
+    if not id or dropProps[id] then return end
+    dropProps[id] = { obj = nil, key = key, x = x, y = y, z = z }  -- előjegyzés (dupla spawn ellen)
+    CreateThread(function()
+        RequestModel(DROP_MODEL)
+        local t = GetGameTimer()
+        while not HasModelLoaded(DROP_MODEL) and GetGameTimer() - t < 5000 do Wait(20) end
+        if not dropProps[id] then return end   -- időközben felvették
+        local gz = z
+        local ok, gg = GetGroundZFor_3dCoord(x, y, z + 1.0, false)
+        if ok then gz = gg end
+        local obj = CreateObject(DROP_MODEL, x, y, gz, false, false, false)
+        PlaceObjectOnGroundProperly(obj)
+        FreezeEntityPosition(obj, true)
+        SetModelAsNoLongerNeeded(DROP_MODEL)
+        if dropProps[id] then dropProps[id].obj = obj; dropProps[id].z = gz
+        elseif DoesEntityExist(obj) then DeleteEntity(obj) end
+    end)
+end)
+
+RegisterNetEvent('hp:inv:drop:remove', function(id)
+    id = tonumber(id)
+    local d = dropProps[id]
+    if d then
+        if d.obj and DoesEntityExist(d.obj) then DeleteEntity(d.obj) end
+        dropProps[id] = nil
+    end
+end)
+
+CreateThread(function()
+    TriggerServerEvent('hp:inv:drops:get')   -- belépéskor a meglévő dropok
+    while true do
+        local sleep = 700
+        if not invOpen and not cracking and next(dropProps) then
+            local p = GetEntityCoords(PlayerPedId())
+            local showPrompt = false
+            for id, d in pairs(dropProps) do
+                local dist = #(p - vector3(d.x, d.y, d.z))
+                if dist < 10.0 then
+                    sleep = 0
+                    local item = Config.Items[d.key]
+                    DrawText3D(d.x, d.y, d.z + 0.35, (item and item.emoji or '📦') .. ' ' .. (item and item.label or d.key))
+                    if dist < 1.8 and not IsPedInAnyVehicle(PlayerPedId(), false) then
+                        showPrompt = true
+                        if IsControlJustPressed(0, 38) then TriggerServerEvent('hp:inv:pickup', id) end
+                    end
+                end
+            end
+            if showPrompt then
+                BeginTextCommandDisplayHelp('STRING')
+                AddTextComponentSubstringPlayerName(HuFix('~INPUT_CONTEXT~ Tárgy felvétele'))
+                EndTextCommandDisplayHelp(0, false, true, -1)
+            end
+        end
+        Wait(sleep)
+    end
 end)
 
 -- ───────────── bolti NPC ─────────────
@@ -378,6 +488,7 @@ end)
 AddEventHandler('onResourceStop', function(res)
     if res ~= GetCurrentResourceName() then return end
     for _, o in pairs(sProps) do if DoesEntityExist(o) then DeleteEntity(o) end end
+    for _, d in pairs(dropProps) do if d.obj and DoesEntityExist(d.obj) then DeleteEntity(d.obj) end end
     if shopPed and DoesEntityExist(shopPed) then DeleteEntity(shopPed) end
-    if cracking then ClearPedTasks(PlayerPedId()) end
+    if cracking then SetNuiFocus(false, false); ClearPedTasks(PlayerPedId()) end
 end)

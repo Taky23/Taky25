@@ -709,9 +709,13 @@ Config.CrackLevels = {
 }
 Config.CrackLevelDefault = 'szef'   -- ha egy loot-pontnál nincs megadva level
 
+-- Eltörhet-e a lockpick? false = SOHA nem törik, nyugodtan keresgélheted a nyitó pontot
+-- (a lényeg a megfelelő szög megtalálása, nem a kopás). Ekkor a tries/pinDamage nem számít.
+Config.LockpickCanBreak = false
+
 -- Lockpick-könnyítés mértéke, ha a játékos elhasznál egy Lockpick tárgyat a feltörés előtt
 Config.CrackEasyPadAdd     = 5     -- ennyivel szélesebb a sweet-spot (fok)
-Config.CrackEasyTriesAdd   = 1     -- ennyivel több lockpick (eltörhet)
+Config.CrackEasyTriesAdd   = 1     -- ennyivel több lockpick (ha egyáltalán törhet)
 Config.CrackEasyDamageMult = 0.6   -- ennyiszer kevesebb tű-sérülés (lassabban törik)
 
 Config.SafeMoveInterval = 5400   -- mp: a loot-pontok ennyi időnként új helyre kerülnek (1,5 óra)
