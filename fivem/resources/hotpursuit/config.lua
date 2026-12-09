@@ -557,6 +557,8 @@ function Config.HandlingFor(car)
     elseif car.class == 'cop' then lock = Config.Arcade.cop
     elseif car.class == 'bike' then lock = Config.Arcade.bike end
     for k, v in pairs(lock) do h[k] = v end
+    -- per-autó finomhangolás, ami MINDENT felülír (op autók egyedi beállítása)
+    if car.opTune then for k, v in pairs(car.opTune) do h[k] = v end end
     return h
 end
 
@@ -777,12 +779,51 @@ Config.LootShop = { ped = 's_m_m_dockwork_01', x = -56.6, y = -1102.5, z = 26.4,
 -- A HandlingFor ezt húzza rá az 'op = true' autókra (felülírja a tapadást/féket/
 -- gyorsulást/végsebességet). Itt hangolhatod, mennyire legyen "isten" az autó.
 Config.Arcade.op = {
-    fInitialDriveForce = 0.95, fInitialDriveMaxFlatVel = 400.0,
+    -- hajtás / gyorsulás (brutál, de kezelhető)
+    fInitialDriveForce = 1.0, fInitialDriveMaxFlatVel = 400.0, fDriveInertia = 1.0,
     fClutchChangeRateScaleUpShift = 8.0, fClutchChangeRateScaleDownShift = 8.0,
-    fTractionCurveMax = 6.5, fTractionCurveMin = 6.0, fTractionCurveLateral = 55.0,
-    fLowSpeedTractionLossMult = 0.0, fTractionLossMult = 0.0,
-    fBrakeForce = 5.0, fBrakeBiasFront = 0.5,
-    topSpeedKmh = 340.0,
+    fDriveBiasFront = 0.35,                       -- enyhe összkerék → kigyorsul, nem pörög el
+    -- tapadás: nagyon erős, DE éles turn-in (NEM kamion). A 'lateral' a csúcstapadás
+    -- csúszásszöge fokban: alacsony = azonnal fog, magas = kamionos/alulkormányzott.
+    fTractionCurveMax = 4.6, fTractionCurveMin = 4.3, fTractionCurveLateral = 20.5,
+    fLowSpeedTractionLossMult = 0.0, fTractionLossMult = 0.0, fTractionBiasFront = 0.49,
+    -- STABILITÁS: alacsony súlypont + merev stabilizátor + magas dőlésközéppont → NEM borul
+    vecCentreOfMassOffset = { 0.0, 0.0, -0.17 },
+    fAntiRollBarForce = 1.6, fAntiRollBarBiasFront = 0.5,
+    fRollCentreHeightFront = 0.5, fRollCentreHeightRear = 0.5,
+    fSuspensionForce = 3.2, fSuspensionCompDamp = 1.6, fSuspensionReboundDamp = 2.4,
+    -- kormányzás: nagyobb kormányszög → fürge, nem hajó
+    fSteeringLock = 42.0,
+    -- fék: erős, de nem bukfencel tőle
+    fBrakeForce = 2.0, fBrakeBiasFront = 0.5, fHandBrakeForce = 0.7,
+    topSpeedKmh = 345.0,
+}
+
+-- Per-autó felülírás (opTune) – csak amit külön kértél. Minden mást a közös op visz.
+Config.ShopCars.op_deveste.opTune = {   -- gyorsabb + nagy sebességnél is fog
+    topSpeedKmh = 360.0, fInitialDriveForce = 1.08,
+    fTractionCurveMax = 4.9, fTractionCurveMin = 4.7, fTractionCurveLateral = 19.5,
+}
+Config.ShopCars.op_krieger.opTune = {   -- mint a deveste (nem borul, fog, gyorsabb)
+    topSpeedKmh = 358.0, fInitialDriveForce = 1.08,
+    fTractionCurveMax = 4.9, fTractionCurveMin = 4.7, fTractionCurveLateral = 19.5,
+}
+Config.ShopCars.op_nero2.opTune = {     -- gyorsabb végsebesség + gyorsulás + fék + nagy sebességű kanyar
+    topSpeedKmh = 365.0, fInitialDriveForce = 1.12, fBrakeForce = 2.4,
+    fTractionCurveMax = 4.9, fTractionCurveMin = 4.7, fTractionCurveLateral = 19.5,
+}
+Config.ShopCars.op_t20.opTune = {       -- mint a nero
+    topSpeedKmh = 362.0, fInitialDriveForce = 1.10, fBrakeForce = 2.3,
+    fTractionCurveMax = 4.9, fTractionCurveMin = 4.7, fTractionCurveLateral = 19.5,
+}
+Config.ShopCars.op_vagner.opTune = {    -- mint a nero + még élesebb kormány (semmi kamion)
+    topSpeedKmh = 362.0, fInitialDriveForce = 1.10, fBrakeForce = 2.3,
+    fTractionCurveMax = 4.9, fTractionCurveMin = 4.7, fTractionCurveLateral = 18.5,
+    fSteeringLock = 44.0,
+}
+Config.ShopCars.op_adder.opTune = {     -- sokkal jobb handling, extra alacsony súlypont (ne boruljon)
+    vecCentreOfMassOffset = { 0.0, 0.0, -0.24 },
+    fTractionCurveLateral = 19.5, fSteeringLock = 43.0,
 }
 
 
