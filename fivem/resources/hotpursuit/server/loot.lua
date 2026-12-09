@@ -78,6 +78,9 @@ end
 
 RegisterNetEvent('hp:loot:data:get', function() sendData(source) end)
 
+-- más fájlok (arsenal.lua) is frissíthetik a pénz/egyenleg kijelzőt
+function HP_SendLootData(src) sendData(src) end
+
 -- ───────────── széf feltörése ─────────────
 local function deny(src, text) TriggerClientEvent('hp:loot:denied', src, text) end
 
@@ -134,7 +137,20 @@ RegisterNetEvent('hp:loot:crack:done', function(i)
     started[lic][i] = nil
     if cdLeft(lic, i) > 0 then return end
 
+    local entry = Config.Safes[i]
     local prof = profFor(i)
+
+    -- FEGYVER-STASH: konkrét fegyvert ad (pénz/tárgy helyett)
+    if entry and entry.weapon then
+        local wdef = Config.Weapons and Config.Weapons[entry.weapon]
+        cooldown[lic] = cooldown[lic] or {}
+        cooldown[lic][i] = os.time() + (prof.cooldown or 1200)
+        if HP_ArsenalAdd then HP_ArsenalAdd(src, entry.weapon) end
+        if HP_Award then HP_Award(src, 20, { safes = 1 }) end
+        TriggerClientEvent('hp:loot:reward', src, { weapon = (wdef and wdef.label) or entry.weapon })
+        sendData(src)
+        return
+    end
 
     -- pénz (szint szerint)
     local money = math.random(prof.moneyMin or 0, prof.moneyMax or 0)
@@ -282,8 +298,9 @@ local function saveLocs() SetResourceKvp('safe:locs', json.encode({ locs = locs,
 local function sendLocs(target) TriggerClientEvent('hp:loot:locs', target, locs) end
 
 local function reroll(i)
+    local s = Config.Safes[i]
     local n = numLocs(i)
-    if n <= 1 then locs[i] = 1 return end
+    if (s and s.fixed) or n <= 1 then locs[i] = 1 return end   -- fix stash (pl. fegyver) nem mozog
     local new = locs[i]
     while new == locs[i] do new = math.random(n) end
     locs[i] = new

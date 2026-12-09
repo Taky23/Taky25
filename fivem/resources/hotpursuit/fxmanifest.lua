@@ -38,6 +38,7 @@ client_scripts {
     'client/admin.lua',
     'client/rcrace.lua',
     'client/loot.lua',
+    'client/arsenal.lua',
 }
 
 server_scripts {
@@ -48,6 +49,7 @@ server_scripts {
     'server/admin.lua',
     'server/rc_results.lua',
     'server/loot.lua',
+    'server/arsenal.lua',
 }
 
 dependencies {

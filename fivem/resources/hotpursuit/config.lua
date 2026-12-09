@@ -776,3 +776,114 @@ Config.Arcade.op = {
     fBrakeForce = 5.0, fBrakeBiasFront = 0.5,
     topSpeedKmh = 340.0,
 }
+
+
+-- ═══════════════════════════════════════════════════════════════
+--  FEGYVER-ARZENÁL (loot + Ammu-Nation bolt)
+--    - Fegyver-stasheket törsz fel → konkrét fegyvert adnak (AP, UFO, sniper…)
+--    - Ammu-Nationben pénzért alap fegyvereket + modokat/festést veszel
+--    - A fegyverek szerverre mentve (owned), a szabad világban nálad vannak
+--    - ÜLDÖZÉS/VERSENY közben a fegyverek letiltva (ott a menekülés a lényeg)
+-- ═══════════════════════════════════════════════════════════════
+
+Config.WeaponDisableInRound = true   -- true = üldözés/verseny közben nincs fegyver (FFA-ban van!)
+Config.WeaponTints = {               -- festések (kinézet), amiket a boltban lehet venni
+    { idx = 0, label = 'Alap',        price = 0 },
+    { idx = 1, label = 'Zöld',        price = 500 },
+    { idx = 2, label = 'Arany',       price = 3000 },
+    { idx = 3, label = 'Rózsaszín',   price = 800 },
+    { idx = 4, label = 'Army',        price = 500 },
+    { idx = 5, label = 'LSPD',        price = 500 },
+    { idx = 6, label = 'Narancs',     price = 500 },
+    { idx = 7, label = 'Platina',     price = 5000 },
+}
+
+-- Minden fegyver. price = Ammu-ár ($); ha nincs price → csak loottal szerezhető.
+-- mods = (nem kötelező) vehető kiegészítők { label, comp = komponens-név, price }.
+Config.Weapons = {
+    knife    = { label = 'Kés',           hash = 'WEAPON_KNIFE',        ammo = 1,    price = 500 },
+    bat      = { label = 'Baseball ütő',  hash = 'WEAPON_BAT',          ammo = 1,    price = 300 },
+    pistol   = { label = 'Pisztoly',      hash = 'WEAPON_PISTOL',       ammo = 250,  price = 2000,
+        mods = {
+            { label = 'Hangtompító', comp = 'COMPONENT_AT_PI_SUPP_02',   price = 1500 },
+            { label = 'Zseblámpa',   comp = 'COMPONENT_AT_PI_FLSH',      price = 800 },
+            { label = 'Bővített tár', comp = 'COMPONENT_PISTOL_CLIP_02',  price = 1200 },
+        } },
+    combat   = { label = 'Harci pisztoly', hash = 'WEAPON_COMBATPISTOL', ammo = 250, price = 3500,
+        mods = {
+            { label = 'Hangtompító', comp = 'COMPONENT_AT_PI_SUPP',      price = 1500 },
+            { label = 'Bővített tár', comp = 'COMPONENT_COMBATPISTOL_CLIP_02', price = 1200 },
+        } },
+    microsmg = { label = 'Micro SMG',     hash = 'WEAPON_MICROSMG',     ammo = 400,  price = 6000,
+        mods = {
+            { label = 'Hangtompító',  comp = 'COMPONENT_AT_AR_SUPP_02',  price = 2000 },
+            { label = 'Bővített tár', comp = 'COMPONENT_MICROSMG_CLIP_02', price = 1800 },
+        } },
+    smg      = { label = 'SMG',           hash = 'WEAPON_SMG',          ammo = 400,  price = 9000,
+        mods = {
+            { label = 'Hangtompító',  comp = 'COMPONENT_AT_AR_SUPP_02',  price = 2000 },
+            { label = 'Céltávcső',    comp = 'COMPONENT_AT_SCOPE_MACRO', price = 2500 },
+            { label = 'Bővített tár', comp = 'COMPONENT_SMG_CLIP_02',    price = 1800 },
+        } },
+    pump     = { label = 'Sörétes',       hash = 'WEAPON_PUMPSHOTGUN',  ammo = 120,  price = 7000,
+        mods = {
+            { label = 'Zseblámpa',    comp = 'COMPONENT_AT_AR_FLSH',     price = 800 },
+        } },
+    assault  = { label = 'Assault Rifle', hash = 'WEAPON_ASSAULTRIFLE', ammo = 450,  price = 14000,
+        mods = {
+            { label = 'Hangtompító',  comp = 'COMPONENT_AT_AR_SUPP_02',  price = 3000 },
+            { label = 'Céltávcső',    comp = 'COMPONENT_AT_SCOPE_MACRO', price = 3000 },
+            { label = 'Markolat',     comp = 'COMPONENT_AT_AR_AFGRIP',   price = 1500 },
+            { label = 'Bővített tár', comp = 'COMPONENT_ASSAULTRIFLE_CLIP_02', price = 2500 },
+        } },
+    carbine  = { label = 'Gépkarabély',   hash = 'WEAPON_CARBINERIFLE', ammo = 450,  price = 18000,
+        mods = {
+            { label = 'Hangtompító',  comp = 'COMPONENT_AT_AR_SUPP_02',  price = 3000 },
+            { label = 'Céltávcső',    comp = 'COMPONENT_AT_SCOPE_MEDIUM',price = 3500 },
+            { label = 'Markolat',     comp = 'COMPONENT_AT_AR_AFGRIP',   price = 1500 },
+            { label = 'Bővített tár', comp = 'COMPONENT_CARBINERIFLE_CLIP_02', price = 2500 },
+        } },
+    -- Csak loottal szerezhetők (nincs price):
+    appistol = { label = 'AP Pistol',     hash = 'WEAPON_APPISTOL',     ammo = 250 },
+    marksman = { label = 'Marksman Rifle', hash = 'WEAPON_MARKSMANRIFLE', ammo = 120 },
+    heavy    = { label = 'Heavy Sniper',  hash = 'WEAPON_HEAVYSNIPER',   ammo = 50 },
+    heavymk2 = { label = 'Heavy Sniper .50 (Mk2)', hash = 'WEAPON_HEAVYSNIPER_MK2', ammo = 50 },
+    raypistol = { label = 'Up-n-Atomizer (UFO)', hash = 'WEAPON_RAYPISTOL', ammo = 9999 },
+}
+
+-- Ammu-Nation boltok (eladó NPC + E / a bolt /ammu paranccsal is nyílik)
+Config.GunShopPed = 'mp_m_shopkeep_01'
+Config.GunShops = {
+    { name = 'Ammu-Nation – Little Seoul', x = 21.7,    y = -1107.3, z = 29.8,  heading = 160.0 },
+    { name = 'Ammu-Nation – Hawick',       x = 844.3,   y = -1033.4, z = 28.2,  heading = 0.0 },
+    { name = 'Ammu-Nation – Sandy Shores', x = 1692.4,  y = 3759.5,  z = 34.7,  heading = 230.0 },
+    { name = 'Ammu-Nation – Paleto Bay',   x = -330.6,  y = 6083.3,  z = 31.5,  heading = 225.0 },
+}
+
+-- Feltörhető fegyver-stashek. Minden stash EGY konkrét fegyvert ad.
+--   weapon = a Config.Weapons kulcsa;  level = feltörési nehézség (lada/szef);  loc = hol van
+--   A stashek FIXEK (nem mozognak). /koord-dal adhatsz pontosabb/belső helyet.
+Config.CrackLevels.fegyver = {
+    label = 'Fegyverláda',
+    prop = 'prop_box_ammo04a', blipSprite = 110, blipColour = 1, cooldown = 1200,
+    steps = 5, zoneW = 0.075, speed = 1.7, speedUp = 1.33, shrink = 0.80,
+}
+Config.WeaponStashes = {
+    -- Humane Labs környéke → AP Pistol (több hely). Ha belső pontot akarsz: /koord → átteszem.
+    { weapon = 'appistol', level = 'fegyver', loc = { x = 3537.0, y = 3675.0, z = 28.1,  heading = 160.0 } },
+    { weapon = 'appistol', level = 'fegyver', loc = { x = 3618.0, y = 3741.0, z = 28.1,  heading = 300.0 } },
+    { weapon = 'appistol', level = 'fegyver', loc = { x = 3488.0, y = 3717.0, z = 28.1,  heading = 90.0 } },
+    -- Kortz Center → Up-n-Atomizer (UFO-s pisztoly), eldugva
+    { weapon = 'raypistol', level = 'szef',  loc = { x = -2243.0, y = 264.0,  z = 174.6, heading = 290.0 } },
+    -- Sniperek magaslati/eldugott helyeken
+    { weapon = 'heavy',    level = 'szef',   loc = { x = 501.0,   y = 5604.0, z = 797.9, heading = 200.0 } },  -- Chiliad csúcs
+    { weapon = 'heavymk2', level = 'fegyver', loc = { x = -1330.0, y = -3044.0, z = 13.9, heading = 330.0 } }, -- reptéri hangár
+    { weapon = 'marksman', level = 'szef',   loc = { x = 2490.0,  y = 2606.0, z = 38.0,  heading = 10.0 } },   -- börtön környéke
+}
+-- Fegyver-stashek hozzáfűzése a loot-pontokhoz (fix, egy hely, konkrét fegyver)
+for _, ws in ipairs(Config.WeaponStashes) do
+    Config.Safes[#Config.Safes + 1] = {
+        level = ws.level or 'fegyver', weapon = ws.weapon, fixed = true,
+        locations = { ws.loc },
+    }
+end

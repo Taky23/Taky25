@@ -42,6 +42,9 @@ end)
 
 RegisterNetEvent('hp:loot:denied', function(text) Notify(text) end)
 
+-- más kliens-fájlok (arsenal.lua) lekérhetik az egyenleget
+function HP_Money() return LootData.money or 0 end
+
 -- ───────────── feltörő minijáték ─────────────
 RegisterNetEvent('hp:loot:crack:go', function(i, easy)
     local prof = profOf(i)
@@ -65,9 +68,13 @@ end)
 RegisterNetEvent('hp:loot:reward', function(d)
     if type(d) ~= 'table' then return end
     PlaySoundFrontend(-1, 'CHECKPOINT_PERFECT', 'HUD_MINI_GAME_SOUNDSET', true)
+    if d.weapon then
+        Notify(('Fegyver megszerezve: %s! (Szabad világban nálad van.)'):format(d.weapon))
+        return
+    end
     local parts = { ('+%d $'):format(d.money or 0) }
     for _, it in ipairs(d.items or {}) do parts[#parts + 1] = it.label end
-    Notify('Széf feltörve! Zsákmány: ' .. table.concat(parts, ', '))
+    Notify('Feltörve! Zsákmány: ' .. table.concat(parts, ', '))
 end)
 
 local function stopCracking(failed)
