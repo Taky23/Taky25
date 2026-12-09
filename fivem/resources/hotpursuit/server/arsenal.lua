@@ -139,6 +139,33 @@ RegisterNetEvent('hp:gunshop:tint', function(key, idx)
     if HP_SendLootData then HP_SendLootData(src) end
 end)
 
+-- ───────────── lőszer vásárlás ─────────────
+-- Egy csomag = a fegyver alap ammo-mennyisége (wdef.ammo). Ár: wdef.ammoPrice,
+-- vagy ha nincs megadva, a fegyver árának ~5%-a (min. 200 $).
+local function ammoPackPrice(wdef)
+    if wdef.ammoPrice then return wdef.ammoPrice end
+    return math.max(200, math.floor((wdef.price or 2000) * 0.05))
+end
+
+RegisterNetEvent('hp:gunshop:buyammo', function(key)
+    local src = source
+    local lic = HP_License(src)
+    local wdef = key and Config.Weapons[key]
+    if not lic or not wdef then return end
+    if not owns(lic, key) then return deny(src, 'Előbb vedd meg / szerezd meg a fegyvert.') end
+    if (wdef.ammo or 0) <= 1 then return deny(src, 'Ehhez a fegyverhez nem kell lőszer.') end
+    local rounds = wdef.ammo
+    local price  = ammoPackPrice(wdef)
+    local money  = getMoney(lic)
+    if money < price then
+        return deny(src, ('Nincs elég pénzed. Ár: %d $, nálad: %d $'):format(price, money))
+    end
+    setMoney(lic, money - price)
+    msg(src, ('Lőszer: %s +%d db (-%d $)'):format(wdef.label, rounds, price))
+    TriggerClientEvent('hp:arsenal:addammo', src, wdef.hash, rounds)
+    if HP_SendLootData then HP_SendLootData(src) end
+end)
+
 -- ───────────── admin: fegyver adása / elvétele ─────────────
 local function adminReply(src, text)
     if src == 0 then print('[hotpursuit] ' .. text) else msg(src, text) end

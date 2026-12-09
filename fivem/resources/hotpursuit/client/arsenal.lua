@@ -16,6 +16,23 @@ RegisterNetEvent('hp:arsenal:list', function(d)
     if refreshInv then refreshInv() end   -- inventory (ha nyitva) mutassa az új fegyvert
 end)
 
+-- szerver → kliens: lőszer hozzáadása a nálad lévő fegyverhez (bolt)
+RegisterNetEvent('hp:arsenal:addammo', function(hashName, rounds)
+    local ped = PlayerPedId()
+    local h = GetHashKey(hashName)
+    if not HasPedGotWeapon(ped, h, false) then
+        GiveWeaponToPed(ped, h, 0, false, false)   -- ha nincs kézben, add oda üresen
+    end
+    AddAmmoToPed(ped, h, math.floor(rounds or 0))
+    if Notify then Notify(('Lőszer: +%d'):format(math.floor(rounds or 0))) end
+end)
+
+-- egy lőszercsomag ára (meg kell egyeznie a szerver ammoPackPrice-szal)
+local function ammoPrice(wdef)
+    if wdef.ammoPrice then return wdef.ammoPrice end
+    return math.max(200, math.floor((wdef.price or 2000) * 0.05))
+end
+
 local function isOwned(key)
     for _, k in ipairs(Arsenal.weapons) do if k == key then return true end end
     return false
@@ -139,6 +156,22 @@ local function openWeaponMods(key)
     local wdef = Config.Weapons[key]
     if not wdef then return end
     local items = { { label = ('%s – modok (egyenleg: %d $)'):format(wdef.label, HP_Money and HP_Money() or 0) } }
+    -- lőszervétel (csak lőfegyverre, ütőre/késre nem)
+    if (wdef.ammo or 0) > 1 then
+        local ap = ammoPrice(wdef)
+        items[#items + 1] = {
+            label = ('🔫 Lőszer (+%d)'):format(wdef.ammo),
+            value = function() return ('%d $'):format(ap) end,
+            select = function()
+                if (HP_Money and HP_Money() or 0) < ap then
+                    return Notify(('Nincs elég pénzed. Ár: %d $'):format(ap))
+                end
+                TriggerServerEvent('hp:gunshop:buyammo', key)
+                MenuClose()
+                SetTimeout(350, function() openWeaponMods(key) end)
+            end,
+        }
+    end
     if wdef.mods and #wdef.mods > 0 then
         for _, m in ipairs(wdef.mods) do
             local has = hasComp(key, m.comp)

@@ -808,54 +808,78 @@ Config.WeaponTints = {               -- festések (kinézet), amiket a boltban l
 
 -- Minden fegyver. price = Ammu-ár ($); ha nincs price → csak loottal szerezhető.
 -- mods = (nem kötelező) vehető kiegészítők { label, comp = komponens-név, price }.
+-- ammo = alap lőszermennyiség (ennyit kapsz vétel/kézbevétel után).
+-- ammoPrice = egy lőszercsomag ára ($); ha nincs, a motor automatikusan számol
+--             egyet (lásd server/arsenal.lua). ammo<=1 (ütő/kés) → nincs lőszervétel.
 Config.Weapons = {
     knife    = { label = 'Kés',           hash = 'WEAPON_KNIFE',        ammo = 1,    price = 500 },
     bat      = { label = 'Baseball ütő',  hash = 'WEAPON_BAT',          ammo = 1,    price = 300 },
-    pistol   = { label = 'Pisztoly',      hash = 'WEAPON_PISTOL',       ammo = 250,  price = 2000,
+    pistol   = { label = 'Pisztoly',      hash = 'WEAPON_PISTOL',       ammo = 250,  price = 2000, ammoPrice = 300,
         mods = {
-            { label = 'Hangtompító', comp = 'COMPONENT_AT_PI_SUPP_02',   price = 1500 },
-            { label = 'Zseblámpa',   comp = 'COMPONENT_AT_PI_FLSH',      price = 800 },
-            { label = 'Bővített tár', comp = 'COMPONENT_PISTOL_CLIP_02',  price = 1200 },
+            { label = 'Hangtompító',  comp = 'COMPONENT_AT_PI_SUPP_02',   price = 1500 },
+            { label = 'Zseblámpa',    comp = 'COMPONENT_AT_PI_FLSH',      price = 800 },
+            { label = 'Bővített tár',  comp = 'COMPONENT_PISTOL_CLIP_02',  price = 1200 },
         } },
-    combat   = { label = 'Harci pisztoly', hash = 'WEAPON_COMBATPISTOL', ammo = 250, price = 3500,
+    combat   = { label = 'Harci pisztoly', hash = 'WEAPON_COMBATPISTOL', ammo = 250, price = 3500, ammoPrice = 350,
         mods = {
-            { label = 'Hangtompító', comp = 'COMPONENT_AT_PI_SUPP',      price = 1500 },
-            { label = 'Bővített tár', comp = 'COMPONENT_COMBATPISTOL_CLIP_02', price = 1200 },
+            { label = 'Hangtompító',  comp = 'COMPONENT_AT_PI_SUPP',      price = 1500 },
+            { label = 'Zseblámpa',    comp = 'COMPONENT_AT_PI_FLSH',      price = 800 },
+            { label = 'Bővített tár',  comp = 'COMPONENT_COMBATPISTOL_CLIP_02', price = 1200 },
         } },
-    microsmg = { label = 'Micro SMG',     hash = 'WEAPON_MICROSMG',     ammo = 400,  price = 6000,
-        mods = {
-            { label = 'Hangtompító',  comp = 'COMPONENT_AT_AR_SUPP_02',  price = 2000 },
-            { label = 'Bővített tár', comp = 'COMPONENT_MICROSMG_CLIP_02', price = 1800 },
-        } },
-    smg      = { label = 'SMG',           hash = 'WEAPON_SMG',          ammo = 400,  price = 9000,
+    microsmg = { label = 'Micro SMG',     hash = 'WEAPON_MICROSMG',     ammo = 400,  price = 6000, ammoPrice = 600,
         mods = {
             { label = 'Hangtompító',  comp = 'COMPONENT_AT_AR_SUPP_02',  price = 2000 },
             { label = 'Céltávcső',    comp = 'COMPONENT_AT_SCOPE_MACRO', price = 2500 },
-            { label = 'Bővített tár', comp = 'COMPONENT_SMG_CLIP_02',    price = 1800 },
+            { label = 'Bővített tár',  comp = 'COMPONENT_MICROSMG_CLIP_02', price = 1800 },
         } },
-    pump     = { label = 'Sörétes',       hash = 'WEAPON_PUMPSHOTGUN',  ammo = 120,  price = 7000,
+    smg      = { label = 'SMG',           hash = 'WEAPON_SMG',          ammo = 400,  price = 9000, ammoPrice = 800,
         mods = {
+            { label = 'Hangtompító',  comp = 'COMPONENT_AT_AR_SUPP_02',  price = 2000 },
+            { label = 'Zseblámpa',    comp = 'COMPONENT_AT_AR_FLSH',     price = 800 },
+            { label = 'Céltávcső',    comp = 'COMPONENT_AT_SCOPE_MACRO', price = 2500 },
+            { label = 'Bővített tár',  comp = 'COMPONENT_SMG_CLIP_02',    price = 1800 },
+        } },
+    pump     = { label = 'Sörétes',       hash = 'WEAPON_PUMPSHOTGUN',  ammo = 120,  price = 7000, ammoPrice = 700,
+        mods = {
+            { label = 'Hangtompító',  comp = 'COMPONENT_AT_SR_SUPP',     price = 2000 },
             { label = 'Zseblámpa',    comp = 'COMPONENT_AT_AR_FLSH',     price = 800 },
         } },
-    assault  = { label = 'Assault Rifle', hash = 'WEAPON_ASSAULTRIFLE', ammo = 450,  price = 14000,
+    assault  = { label = 'Assault Rifle', hash = 'WEAPON_ASSAULTRIFLE', ammo = 450,  price = 14000, ammoPrice = 1000,
         mods = {
             { label = 'Hangtompító',  comp = 'COMPONENT_AT_AR_SUPP_02',  price = 3000 },
+            { label = 'Zseblámpa',    comp = 'COMPONENT_AT_AR_FLSH',     price = 800 },
             { label = 'Céltávcső',    comp = 'COMPONENT_AT_SCOPE_MACRO', price = 3000 },
             { label = 'Markolat',     comp = 'COMPONENT_AT_AR_AFGRIP',   price = 1500 },
-            { label = 'Bővített tár', comp = 'COMPONENT_ASSAULTRIFLE_CLIP_02', price = 2500 },
+            { label = 'Bővített tár',  comp = 'COMPONENT_ASSAULTRIFLE_CLIP_02', price = 2500 },
         } },
-    carbine  = { label = 'Gépkarabély',   hash = 'WEAPON_CARBINERIFLE', ammo = 450,  price = 18000,
+    carbine  = { label = 'Gépkarabély',   hash = 'WEAPON_CARBINERIFLE', ammo = 450,  price = 18000, ammoPrice = 1200,
         mods = {
             { label = 'Hangtompító',  comp = 'COMPONENT_AT_AR_SUPP_02',  price = 3000 },
+            { label = 'Zseblámpa',    comp = 'COMPONENT_AT_AR_FLSH',     price = 800 },
             { label = 'Céltávcső',    comp = 'COMPONENT_AT_SCOPE_MEDIUM',price = 3500 },
             { label = 'Markolat',     comp = 'COMPONENT_AT_AR_AFGRIP',   price = 1500 },
-            { label = 'Bővített tár', comp = 'COMPONENT_CARBINERIFLE_CLIP_02', price = 2500 },
+            { label = 'Bővített tár',  comp = 'COMPONENT_CARBINERIFLE_CLIP_02', price = 2500 },
         } },
-    -- Csak loottal szerezhetők (nincs price):
-    appistol = { label = 'AP Pistol',     hash = 'WEAPON_APPISTOL',     ammo = 250 },
-    marksman = { label = 'Marksman Rifle', hash = 'WEAPON_MARKSMANRIFLE', ammo = 120 },
-    heavy    = { label = 'Heavy Sniper',  hash = 'WEAPON_HEAVYSNIPER',   ammo = 50 },
-    heavymk2 = { label = 'Heavy Sniper .50 (Mk2)', hash = 'WEAPON_HEAVYSNIPER_MK2', ammo = 50 },
+    -- Csak loottal szerezhetők (nincs price) – de modot/lőszert itt is lehet venni rájuk:
+    appistol = { label = 'AP Pistol',     hash = 'WEAPON_APPISTOL',     ammo = 250, ammoPrice = 400,
+        mods = {
+            { label = 'Hangtompító',  comp = 'COMPONENT_AT_PI_SUPP',      price = 1500 },
+            { label = 'Zseblámpa',    comp = 'COMPONENT_AT_PI_FLSH',      price = 800 },
+            { label = 'Bővített tár',  comp = 'COMPONENT_APPISTOL_CLIP_02', price = 1200 },
+        } },
+    marksman = { label = 'Marksman Rifle', hash = 'WEAPON_MARKSMANRIFLE', ammo = 120, ammoPrice = 900,
+        mods = {
+            { label = 'Hangtompító',  comp = 'COMPONENT_AT_AR_SUPP',      price = 3000 },
+            { label = 'Zseblámpa',    comp = 'COMPONENT_AT_AR_FLSH',     price = 800 },
+            { label = 'Markolat',     comp = 'COMPONENT_AT_AR_AFGRIP',   price = 1500 },
+            { label = 'Bővített tár',  comp = 'COMPONENT_MARKSMANRIFLE_CLIP_02', price = 2500 },
+        } },
+    heavy    = { label = 'Heavy Sniper',  hash = 'WEAPON_HEAVYSNIPER',   ammo = 50, ammoPrice = 1500 },
+    heavymk2 = { label = 'Heavy Sniper .50 (Mk2)', hash = 'WEAPON_HEAVYSNIPER_MK2', ammo = 50, ammoPrice = 1800,
+        mods = {
+            { label = 'Céltávcső+',   comp = 'COMPONENT_AT_SCOPE_MAX',   price = 4000 },
+            { label = 'Bővített tár',  comp = 'COMPONENT_HEAVYSNIPER_MK2_CLIP_02', price = 3500 },
+        } },
     raypistol = { label = 'Up-n-Atomizer (UFO)', hash = 'WEAPON_RAYPISTOL', ammo = 9999 },
 }
 
