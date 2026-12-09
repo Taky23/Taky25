@@ -262,6 +262,11 @@ RegisterNUICallback('invGiveMoney', function(d, cb)
     cb({})
     if d and d.target and d.amount then TriggerServerEvent('hp:inv:givemoney', tonumber(d.target), tonumber(d.amount)) end
 end)
+RegisterNUICallback('invHolster', function(_, cb)
+    cb({})
+    if HP_HolsterWeapon then HP_HolsterWeapon() end
+    closeInv()
+end)
 RegisterNUICallback('invEquip', function(d, cb)
     cb({})
     if not (d and d.key) then return end

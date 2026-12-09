@@ -920,10 +920,16 @@
           <button class="act drop" data-drop="${esc(it.key)}">Lerak</button></div></div>`;
     }).join('');
 
-    const wpnCards = wpns.map((w) => `<div class="card wpn"><div class="ico">🔫</div>
+    let wpnCards = wpns.map((w) => `<div class="card wpn"><div class="ico">🔫</div>
       <div class="nm">${esc(w.label)}</div>
       <div class="vl">birtokolt fegyver</div>
       <div class="acts"><button class="act use full" data-equip="${esc(w.key)}">Kézbe vesz</button></div></div>`).join('');
+    if (wpns.length) {
+      wpnCards += `<div class="card wpn"><div class="ico">✊</div>
+        <div class="nm">Üres kéz</div>
+        <div class="vl">fegyver elrakása (U)</div>
+        <div class="acts"><button class="act drop full" data-holster="1">Elrak</button></div></div>`;
+    }
 
     const emptyNote = (!have.length && !wpns.length)
       ? `<div class="empty" style="padding:26px 20px"><div class="big">🎒</div>Nincs zsákmányod még.<br>Törj fel egy ládát vagy széfet a térképen!</div>` : '';
@@ -989,6 +995,7 @@
     else if (b.dataset.use) post('invUse', { key: b.dataset.use });
     else if (b.dataset.buy) post('invBuy', { key: b.dataset.buy });
     else if (b.dataset.equip) post('invEquip', { key: b.dataset.equip });
+    else if (b.dataset.holster) post('invHolster');
     else if (b.dataset.givemoney) openGiveMoney();
     else if (b.dataset.give) openGive(b.dataset.give);
     else if (b.dataset.drop) post('invDrop', { key: b.dataset.drop });

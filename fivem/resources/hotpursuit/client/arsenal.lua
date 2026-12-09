@@ -83,6 +83,14 @@ function HP_EquipWeapon(key)
     return true
 end
 
+-- fegyver elrakása (üres kéz) – a kerék tiltva van, ezért ez kell
+function HP_HolsterWeapon()
+    SetCurrentPedWeapon(PlayerPedId(), GetHashKey('WEAPON_UNARMED'), true)
+    return true
+end
+RegisterCommand('elrak', function() HP_HolsterWeapon() end, false)
+RegisterKeyMapping('elrak', 'Hot Pursuit: Fegyver elrakása (üres kéz)', 'keyboard', 'U')
+
 -- a TAB-os alap GTA fegyverkerék letiltva – fegyvereket az inventoryból (I) kezelünk
 CreateThread(function()
     while true do
