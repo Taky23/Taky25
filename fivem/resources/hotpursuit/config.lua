@@ -553,7 +553,8 @@ function Config.HandlingFor(car)
     if car.tune then for k, v in pairs(car.tune) do h[k] = v end end
     -- szerep: cop = zsaru, bike = motor, minden más = menekülő
     local lock = Config.Arcade.racer
-    if car.class == 'cop' then lock = Config.Arcade.cop
+    if car.op and Config.Arcade.op then lock = Config.Arcade.op
+    elseif car.class == 'cop' then lock = Config.Arcade.cop
     elseif car.class == 'bike' then lock = Config.Arcade.bike end
     for k, v in pairs(lock) do h[k] = v end
     return h
@@ -636,4 +637,101 @@ Config.RCRace = {
     cpRadius  = 4.5,      -- ekkora közelségre számít a checkpoint
     gateHalf  = 3.2,      -- a bója-kapuk fél szélessége
     countdown = 4,        -- indulás előtti visszaszámlálás (mp)
+}
+
+
+-- ═══════════════════════════════════════════════════════════════
+--  ZSÁKMÁNY & INVENTORY (széfek feltörése → tárgy + pénz → OP autók)
+--    - Széfeket törsz fel a térképen (ügyességi minijáték)
+--    - Kapsz random TÁRGYAKAT + PÉNZT (minden szerver-oldalon mentve, license alapján)
+--    - A tárgyakat eladod pénzért a boltban
+--    - A pénzből OP-handlingű autókat veszel, amik a garázsodba kerülnek
+-- ═══════════════════════════════════════════════════════════════
+
+-- Tárgyak. value = eladási ár ($). use = (nem kötelező) speciális használat.
+--   'easycrack' = a következő széf-feltörést könnyíti (nagyobb zöld mező, lassabb jelölő)
+Config.Items = {
+    telefon  = { label = 'Lopott telefon', emoji = '📱', value = 400 },
+    ora      = { label = 'Luxusóra',       emoji = '⌚', value = 1200 },
+    usb      = { label = 'Titkos USB',     emoji = '💽', value = 800 },
+    arany    = { label = 'Aranyrúd',       emoji = '🪙', value = 2500 },
+    festmeny = { label = 'Festmény',       emoji = '🖼', value = 3500 },
+    gyemant  = { label = 'Gyémánt',        emoji = '💎', value = 5000 },
+    lockpick = { label = 'Lockpick',       emoji = '🔓', value = 150, use = 'easycrack' },
+}
+
+-- Loot-beállítások (egy széf feltörésekor)
+Config.LootMoneyMin  = 500     -- minimum pénz egy feltörésből ($)
+Config.LootMoneyMax  = 3000    -- maximum pénz ($)
+Config.LootItemRolls = 2       -- hány tárgy-húzás feltörésenként (lehet "semmi" is)
+
+-- Súlyozott loot-tábla: nagyobb weight = gyakoribb. item = nil -> "semmi" (csak pénz).
+Config.LootTable = {
+    { item = 'telefon',  weight = 30 },
+    { item = 'lockpick', weight = 18 },
+    { item = 'ora',      weight = 20 },
+    { item = 'usb',      weight = 14 },
+    { item = 'arany',    weight = 12 },
+    { item = 'festmeny', weight = 7 },
+    { item = 'gyemant',  weight = 4 },
+    { item = nil,        weight = 22 },   -- semmi
+}
+
+-- Széfek (loot-pontok). Mint a konténerek: mindegyiknek több helye van,
+-- és időnként máshova kerül. Játékosonkénti cooldown (nem zárja ki a többieket).
+Config.SafeProp         = 'p_v_43_safe_s'   -- a széf prop modellje
+Config.SafeCooldown     = 600               -- mp: feltörés után ennyi ideig NEKED zárva az a széf (10 perc)
+Config.SafeMoveInterval = 5400              -- mp: a széfek ennyi időnként új helyre kerülnek (1,5 óra)
+Config.SafeBlips        = true              -- true = a széfek látszanak a térképen (sárga jel)
+Config.Safes = {
+    { locations = {
+        { x = 25.6,    y = -1347.4, z = 29.5,  heading = 270.0 },   -- 24/7 bolt, Strawberry
+        { x = -47.5,   y = -1757.5, z = 29.4,  heading = 50.0 },    -- Grove Street bolt
+        { x = 1163.0,  y = -323.0,  z = 69.2,  heading = 100.0 },   -- Mirror Park bolt
+        { x = 1135.0,  y = -982.0,  z = 46.4,  heading = 275.0 },   -- Mission Row környéke
+        { x = -707.5,  y = -914.3,  z = 19.2,  heading = 90.0 },    -- Little Seoul
+    } },
+    { locations = {
+        { x = -1222.0, y = -908.0,  z = 12.3,  heading = 30.0 },    -- Del Perro bolt
+        { x = -2967.5, y = 390.0,   z = 15.0,  heading = 85.0 },    -- Great Ocean Hwy bolt
+        { x = 1728.0,  y = 6416.5,  z = 35.0,  heading = 240.0 },   -- Paleto bolt
+        { x = 1961.5,  y = 3740.0,  z = 32.3,  heading = 300.0 },   -- Sandy Shores bolt
+        { x = 548.0,   y = 2671.0,  z = 42.1,  heading = 95.0 },    -- Harmony bolt
+    } },
+    { locations = {
+        { x = -1393.0, y = -606.5,  z = 30.3,  heading = 30.0 },    -- Morningwood bank környéke
+        { x = 253.0,   y = 225.0,   z = 101.7, heading = 160.0 },   -- Alta bolt
+        { x = -3042.0, y = 585.0,   z = 7.6,   heading = 15.0 },    -- Banham Canyon bolt
+        { x = 2557.0,  y = 382.0,   z = 108.6, heading = 357.0 },   -- Tataviam bolt
+        { x = 373.0,   y = 326.0,   z = 103.6, heading = 255.0 },   -- Vinewood bolt
+    } },
+}
+
+-- ───────────── BOLT: OP-handlingű autók pénzért ─────────────
+-- A megvett autó bekerül a garázsba (mint a konténeres autók).
+-- Ezek 'op = true' autók: brutál tapadás/gyorsulás/fék + magas végsebesség
+-- (lásd Config.Arcade.op lentebb). A `class` csak a handling-alaphoz kell.
+Config.ShopCars = {
+    op_adder    = { label = 'Adder ⚡OP',      model = 'adder',    class = 'hyper', op = true, price = 35000, fallback = 'adder' },
+    op_t20      = { label = 'T20 ⚡OP',        model = 't20',      class = 'hyper', op = true, price = 42000, fallback = 'adder' },
+    op_nero2    = { label = 'Nero Custom ⚡OP', model = 'nero2',   class = 'hyper', op = true, price = 48000, fallback = 'adder' },
+    op_vagner   = { label = 'Vagner ⚡OP',     model = 'vagner',   class = 'hyper', op = true, price = 52000, fallback = 'adder' },
+    op_deveste  = { label = 'Deveste Eight ⚡OP', model = 'deveste', class = 'hyper', op = true, price = 60000, fallback = 'adder' },
+    op_krieger  = { label = 'Krieger ⚡OP',    model = 'krieger',  class = 'hyper', op = true, price = 75000, fallback = 'adder' },
+}
+
+-- A bolti eladó (NPC). E gombbal (vagy /bolt paranccsal) nyílik.
+Config.LootShop = { ped = 's_m_m_dockwork_01', x = -47.8, y = -1098.0, z = 26.4, heading = 160.0,
+                    spawn = { x = -56.5, y = -1096.0, z = 25.4, heading = 160.0 } }   -- Premium Deluxe Motorsport előtt
+
+-- ───────────── OP arcade-kényszer (a bolti autókhoz) ─────────────
+-- A HandlingFor ezt húzza rá az 'op = true' autókra (felülírja a tapadást/féket/
+-- gyorsulást/végsebességet). Itt hangolhatod, mennyire legyen "isten" az autó.
+Config.Arcade.op = {
+    fInitialDriveForce = 0.95, fInitialDriveMaxFlatVel = 400.0,
+    fClutchChangeRateScaleUpShift = 8.0, fClutchChangeRateScaleDownShift = 8.0,
+    fTractionCurveMax = 6.5, fTractionCurveMin = 6.0, fTractionCurveLateral = 55.0,
+    fLowSpeedTractionLossMult = 0.0, fTractionLossMult = 0.0,
+    fBrakeForce = 5.0, fBrakeBiasFront = 0.5,
+    topSpeedKmh = 340.0,
 }

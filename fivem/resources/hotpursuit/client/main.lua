@@ -353,6 +353,15 @@ function HP_OpenGarage(spawnAt)
     if #mine > 0 then
         for _, it in ipairs(garageItems(mine, 'Saját konténeres autók', spawnAt)) do items[#items + 1] = it end
     end
+    -- boltban vett OP autók (ugyanaz az owned-lista)
+    local opMine = {}
+    for key, car in pairs(Config.ShopCars or {}) do
+        if HP_Owned and HP_Owned[key] then opMine[#opMine + 1] = car end
+    end
+    table.sort(opMine, function(a, b) return a.label < b.label end)
+    if #opMine > 0 then
+        for _, it in ipairs(garageItems(opMine, 'Boltban vett OP autók', spawnAt)) do items[#items + 1] = it end
+    end
     MenuOpen('GARÁZS', items)
 end
 
