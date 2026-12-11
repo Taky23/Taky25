@@ -330,3 +330,19 @@ RegisterCommand('rablastop', function(src)
     end
     if #list == 0 then msg(src, 'Még senki sem rabolt sikeresen. Legyél te az első!') end
 end, false)
+
+-- ───────────── admin: bank-cooldownok nullázása (teszthez) ─────────────
+local function isAdmin(src)
+    return src and src > 0 and (IsPlayerAceAllowed(src, 'command') or IsPlayerAceAllowed(src, 'hotpursuit.admin'))
+end
+RegisterCommand('rablasreset', function(src)
+    if src ~= 0 and not isAdmin(src) then return msg(src, 'Nincs jogod ehhez.') end
+    for _, b in ipairs(HE.banks) do
+        DeleteResourceKvp('hbank:' .. b.key)
+        busy[b.key] = nil
+    end
+    active = {}
+    sendStates(-1)
+    if src ~= 0 then msg(src, 'Minden bank cooldownja nullázva, kassza feltöltve. Rabolható!') end
+    print('[heist] bank cooldownok nullázva (rablasreset)')
+end, false)
