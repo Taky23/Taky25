@@ -2,7 +2,7 @@
 --  client/heist.lua – Bankrablás (kliens oldal)
 -- =====================================================================
 --  Blipek + terminál, fegyveres ŐR és ZSARU NPC-k, riadó-időzítő,
---  crack-lánc a meglévő lockpick minijátékkal (HP_StartExternalCrack),
+--  crack-lánc az EGYEDI páncélterem-feltörő minijátékkal (forgó tárcsa),
 --  menekülő zóna, HUD. A pénzről a szerver dönt (server/heist.lua).
 
 if not (Config.Heist and Config.Heist.enabled) then return end
@@ -47,6 +47,55 @@ local function reqModel(hash)
     return HasModelLoaded(hash)
 end
 
+-- ───────────── EGYEDI páncélterem-feltörő minijáték (forgó tárcsa) ─────────────
+-- Nem a régi lockpick! Forgó széf-tárcsa: időzítésre kell lelőni a zöld zónát,
+-- több tárcsa (gyorsul + irányt vált + szűkül), limitált hibával.
+local vaultCrack = nil
+local function endVaultCrack()
+    local v = vaultCrack; vaultCrack = nil
+    SetNuiFocus(false, false)
+    ClearPedTasks(PlayerPedId())
+    return v
+end
+local function vaultBusy() return vaultCrack ~= nil end
+
+local function startVaultCrack(cfg, onDone, onFail)
+    if vaultCrack or HP_IsCracking() then return false end
+    local ped = PlayerPedId()
+    if HP_InRound() or IsEntityDead(ped) then return false end
+    vaultCrack = { onDone = onDone, onFail = onFail }
+    RequestAnimDict('mini@repair')
+    local t = GetGameTimer()
+    while not HasAnimDictLoaded('mini@repair') and GetGameTimer() - t < 800 do Wait(10) end
+    if HasAnimDictLoaded('mini@repair') then
+        TaskPlayAnim(ped, 'mini@repair', 'fixing_a_ped', 4.0, -4.0, -1, 1, 0.0, false, false, false)
+    end
+    SetNuiFocus(true, true)
+    SendNUIMessage({ action = 'vault', type = 'start', cfg = {
+        dials   = cfg.picks or 2,
+        strikes = cfg.tries or 3,
+        width   = (cfg.padding or 6) * 3.0,    -- zóna fél-szélesség fokban
+        speed   = (cfg.cylSpeed or 3) * 55.0,  -- tárcsa sebesség (fok/mp)
+        label   = cfg.label or 'Feltörés',
+    }})
+    return true
+end
+
+RegisterNUICallback('vaultSucceed', function(_, cb)
+    cb({}); local v = endVaultCrack()
+    PlaySoundFrontend(-1, 'CHECKPOINT_PERFECT', 'HUD_MINI_GAME_SOUNDSET', true)
+    if v and v.onDone then v.onDone() end
+end)
+RegisterNUICallback('vaultFail', function(_, cb)
+    cb({}); local v = endVaultCrack()
+    PlaySoundFrontend(-1, 'LOSER', 'HUD_AWARDS', true)
+    if v and v.onFail then v.onFail(true) end
+end)
+RegisterNUICallback('vaultClose', function(_, cb)
+    cb({}); local v = endVaultCrack()
+    if v and v.onFail then v.onFail(false) end
+end)
+
 -- ───────────── bank blipek + terminálok ─────────────
 local bankStates = {}   -- key → { cdLeft, repReq, potNow, busy }
 
@@ -75,6 +124,7 @@ local H = nil   -- { bank, deposits={}, vault={}, guards={}, cops={}, endTime, p
 
 local function cleanupHeist()
     if not H then return end
+    if vaultBusy() then SendNUIMessage({ action = 'vault', type = 'stop' }); endVaultCrack() end
     for _, p in ipairs(H.guards or {}) do
         if HP_ProtectedPeds then HP_ProtectedPeds[p] = nil end
         if DoesEntityExist(p) then SetEntityAsMissionEntity(p, true, true); DeleteEntity(p) end
@@ -307,7 +357,7 @@ CreateThread(function()
                     local g = canCrack and 170 or 90
                     DrawMarker(1, dp.x, dp.y, dp.z - 0.95, 0,0,0, 0,0,0, 0.7,0.7,0.5, r, g, 60, 120, false, false, 2, false, nil, nil, false)
                     local dist = #(pc - vector3(dp.x, dp.y, dp.z))
-                    if dist < 1.5 and not HP_IsCracking() then
+                    if dist < 1.5 and not HP_IsCracking() and not vaultBusy() then
                         if not canCrack then
                             help(HuFix('Előbb likvidáld az összes őrt!'))
                         else
@@ -315,11 +365,11 @@ CreateThread(function()
                             if IsControlJustReleased(0, 38) then
                                 local cfg = bank.deposits.crack
                                 local idx = i
-                                HP_StartExternalCrack(cfg, function()
+                                startVaultCrack(cfg, function()
                                     if H and H.deposits[idx] then H.deposits[idx].done = true end
                                     TriggerServerEvent('hp:heist:crack', { dep = idx })
                                 end, function(broke)
-                                    if broke then Notify(HuFix('Eltört a lockpick – próbáld újra!')) end
+                                    if broke then Notify(HuFix('Bezárt a tárcsa – túl sok hiba. Próbáld újra!')) end
                                 end)
                             end
                         end
@@ -332,17 +382,17 @@ CreateThread(function()
                 local r = canCrack and 230 or 90
                 DrawMarker(1, H.vault.x, H.vault.y, H.vault.z - 0.95, 0,0,0, 0,0,0, 0.9,0.9,0.6, r, 150, 20, 140, false, false, 2, false, nil, nil, false)
                 local dist = #(pc - vector3(H.vault.x, H.vault.y, H.vault.z))
-                if dist < 1.7 and not HP_IsCracking() then
+                if dist < 1.7 and not HP_IsCracking() and not vaultBusy() then
                     if not canCrack then
                         help(HuFix('A páncélterem az őrök likvidálása után törhető!'))
                     else
                         help(HuFix('~INPUT_CONTEXT~ Páncélterem feltörése'))
                         if IsControlJustReleased(0, 38) then
-                            HP_StartExternalCrack(bank.vault.crack, function()
+                            startVaultCrack(bank.vault.crack, function()
                                 if H then H.vault.done = true end
                                 TriggerServerEvent('hp:heist:crack', 'vault')
                             end, function(broke)
-                                if broke then Notify(HuFix('Eltört a lockpick – próbáld újra!')) end
+                                if broke then Notify(HuFix('Bezárt a páncélterem – túl sok hiba. Próbáld újra!')) end
                             end)
                         end
                     end

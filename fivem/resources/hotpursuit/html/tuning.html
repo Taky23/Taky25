@@ -1306,5 +1306,140 @@
   });
 })();
 </script>
+
+<!-- ============ PÁNCÉLTEREM-FELTÖRŐ (forgó széf-tárcsa) ============ -->
+<style>
+  #vault { position: fixed; inset: 0; display: none; align-items: center; justify-content: center;
+    background: rgba(4,6,10,.55); z-index: 80; font-family: 'Segoe UI', system-ui, sans-serif; }
+  #vault.on { display: flex; }
+  #vault .vwrap { width: 340px; background: rgba(14,16,22,.96); border: 1px solid rgba(255,255,255,.08);
+    border-radius: 16px; padding: 20px; box-shadow: 0 20px 60px rgba(0,0,0,.6); text-align: center; }
+  #vault .vtitle { color:#fff; font-weight:800; letter-spacing:.5px; font-size:15px; text-transform:uppercase; }
+  #vault .vsub { color:#8fa0b4; font-size:11px; margin:4px 0 14px; }
+  #vault .dialbox { position: relative; width: 240px; height: 240px; margin: 0 auto; }
+  #vault svg { width:240px; height:240px; transform: rotate(-90deg); }
+  #vault .ring { fill:none; stroke: rgba(255,255,255,.08); stroke-width: 14; }
+  #vault .zone { fill:none; stroke:#2fd96a; stroke-width: 14; stroke-linecap: round;
+    filter: drop-shadow(0 0 6px #2fd96a); transition: stroke .1s; }
+  #vault .needle { position:absolute; left:50%; top:50%; width:4px; height:104px;
+    background: linear-gradient(#ff5a5a,#ffd25a); border-radius:3px; transform-origin: 50% 100%;
+    transform: translate(-50%,-100%) rotate(0deg); box-shadow:0 0 8px rgba(255,120,120,.8); }
+  #vault .needle.hot { background: linear-gradient(#2fd96a,#bfffd0); box-shadow:0 0 12px #2fd96a; }
+  #vault .vcenter { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);
+    color:#fff; font-weight:800; font-size:26px; text-shadow:0 2px 8px #000; }
+  #vault .vcenter small { display:block; font-size:10px; color:#8fa0b4; font-weight:600; letter-spacing:1px; }
+  #vault .vrow { display:flex; justify-content:space-between; margin:14px 4px 0; color:#cfd8e3; font-size:12px; }
+  #vault .vrow b { color:#fff; }
+  #vault .vhint { margin-top:12px; color:#9fb0c3; font-size:11px; }
+  #vault .vhint k { background:rgba(255,255,255,.12); border-radius:4px; padding:1px 7px; color:#fff; font-weight:700; }
+  #vault .vwrap.shake { animation: vshake .25s; }
+  @keyframes vshake { 0%,100%{transform:none} 25%{transform:translateX(-8px)} 75%{transform:translateX(8px)} }
+  #vault .vwrap.good .zone { stroke:#bfffd0; }
+</style>
+<div id="vault">
+  <div class="vwrap" id="v-wrap">
+    <div class="vtitle" id="v-title">PÁNCÉLTEREM</div>
+    <div class="vsub">Nyomd a <b>SPACE</b>-t, amikor a tű a ZÖLD zónában van</div>
+    <div class="dialbox">
+      <svg viewBox="0 0 240 240">
+        <circle class="ring" cx="120" cy="120" r="100"></circle>
+        <circle class="zone" id="v-zone" cx="120" cy="120" r="100"></circle>
+      </svg>
+      <div class="needle" id="v-needle"></div>
+      <div class="vcenter"><span id="v-dialnum">1</span><small>TÁRCSA</small></div>
+    </div>
+    <div class="vrow"><span>Tárcsa: <b id="v-dials">1 / 3</b></span><span>Hiba: <b id="v-strikes">0 / 3</b></span></div>
+    <div class="vhint"><k>SPACE</k> lövés · <k>ESC</k> mégse</div>
+  </div>
+</div>
+<script>
+(() => {
+  const RES = (typeof GetParentResourceName === 'function') ? GetParentResourceName() : 'hotpursuit';
+  const post = (n, d) => fetch(`https://${RES}/${n}`, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(d||{}) }).catch(()=>{});
+  const $ = id => document.getElementById(id);
+  const root = $('vault'), wrap = $('v-wrap'), zoneEl = $('v-zone'), needle = $('v-needle');
+  const C = 2 * Math.PI * 100;  // kör kerülete (r=100)
+  let st = null, raf = null;
+
+  function angDist(a, b){ let d = Math.abs(((a - b + 540) % 360) - 180); return d; }
+
+  function drawZone(){
+    const span = st.width * 2;                  // teljes zóna fok
+    const len = C * (span / 360);
+    zoneEl.style.strokeDasharray = `${len} ${C - len}`;
+    zoneEl.style.strokeDashoffset = -C * (((st.target - st.width) % 360) / 360);
+  }
+  function render(){
+    needle.style.transform = `translate(-50%,-100%) rotate(${st.angle}deg)`;
+    const d = angDist(st.angle, st.target);
+    const hot = d <= st.width;
+    needle.classList.toggle('hot', hot);
+  }
+  function loop(now){
+    raf = requestAnimationFrame(loop);
+    if(!st || st.done) return;
+    const dt = (now - st.last) / 1000; st.last = now;
+    st.angle = (st.angle + st.dir * st.speed * dt) % 360; if(st.angle < 0) st.angle += 360;
+    render();
+  }
+  function nextDial(){
+    st.idx++;
+    $('v-dialnum').textContent = Math.min(st.idx + 1, st.dials);
+    $('v-dials').textContent = `${Math.min(st.idx+1, st.dials)} / ${st.dials}`;
+    if(st.idx >= st.dials){ finish(true); return; }
+    st.target = Math.random() * 360;
+    st.speed *= 1.14;          // minden tárcsa gyorsabb
+    st.dir *= -1;              // irányt vált
+    st.width = Math.max(10, st.width * 0.92);  // és kicsit szűkebb
+    drawZone();
+    wrap.classList.add('good'); setTimeout(()=>wrap.classList.remove('good'), 180);
+  }
+  function lock(){
+    if(!st || st.done) return;
+    const d = angDist(st.angle, st.target);
+    if(d <= st.width){
+      try{ const a=new Audio(); }catch(e){}
+      nextDial();
+    } else {
+      st.strikes++;
+      $('v-strikes').textContent = `${st.strikes} / ${st.maxStrikes}`;
+      wrap.classList.add('shake'); setTimeout(()=>wrap.classList.remove('shake'), 260);
+      if(st.strikes >= st.maxStrikes) finish(false);
+    }
+  }
+  function stop(){ cancelAnimationFrame(raf); raf=null; root.classList.remove('on'); st=null; }
+  function finish(ok){ if(!st||st.done) return; st.done=true; const o=ok; stop(); post(o?'vaultSucceed':'vaultFail'); }
+
+  document.addEventListener('keydown', (e) => {
+    if(!st || st.done) return;
+    if(e.code === 'Space' || e.key === ' '){ e.preventDefault(); lock(); }
+    else if(e.code === 'Escape' || e.key === 'Escape'){ e.preventDefault(); stop(); post('vaultClose'); }
+  });
+
+  window.addEventListener('message', (e) => {
+    const m = e.data || {};
+    if(m.action !== 'vault') return;
+    if(m.type === 'start'){
+      const c = m.cfg || {};
+      st = {
+        dials: Math.max(1, c.dials || 2), idx: 0,
+        strikes: 0, maxStrikes: Math.max(1, c.strikes || 3),
+        width: Math.max(10, c.width || 18), speed: Math.max(60, c.speed || 150),
+        angle: Math.random()*360, target: Math.random()*360, dir: 1,
+        last: performance.now(), done: false
+      };
+      $('v-title').textContent = (c.label || 'PÁNCÉLTEREM').toUpperCase();
+      $('v-dialnum').textContent = '1';
+      $('v-dials').textContent = `1 / ${st.dials}`;
+      $('v-strikes').textContent = `0 / ${st.maxStrikes}`;
+      drawZone(); render();
+      root.classList.add('on');
+      cancelAnimationFrame(raf); raf = requestAnimationFrame(loop);
+    } else if(m.type === 'stop'){
+      stop();
+    }
+  });
+})();
+</script>
 </body>
 </html>
