@@ -76,9 +76,11 @@ local H = nil   -- { bank, deposits={}, vault={}, guards={}, cops={}, endTime, p
 local function cleanupHeist()
     if not H then return end
     for _, p in ipairs(H.guards or {}) do
+        if HP_ProtectedPeds then HP_ProtectedPeds[p] = nil end
         if DoesEntityExist(p) then SetEntityAsMissionEntity(p, true, true); DeleteEntity(p) end
     end
     for _, p in ipairs(H.cops or {}) do
+        if HP_ProtectedPeds then HP_ProtectedPeds[p] = nil end
         if DoesEntityExist(p) then SetEntityAsMissionEntity(p, true, true); DeleteEntity(p) end
     end
     if H.escapeBlip then RemoveBlip(H.escapeBlip) end
@@ -96,6 +98,8 @@ local function spawnCombatPed(model, x, y, z, heading, weapon, acc, hp, armour, 
     SetModelAsNoLongerNeeded(hash)
     if not DoesEntityExist(ped) then return nil end
     SetEntityAsMissionEntity(ped, true, true)
+    -- FONTOS: különben a hotpursuit NPC-takarítója (Config.NoNPCs) azonnal törli!
+    if HP_ProtectedPeds then HP_ProtectedPeds[ped] = true end
     if hp and hp > 0 then SetEntityMaxHealth(ped, hp); SetEntityHealth(ped, hp) end
     if armour and armour > 0 then SetPedArmour(ped, armour) end
     GiveWeaponToPed(ped, GetHashKey(weapon or 'WEAPON_PISTOL'), 999, false, true)
@@ -207,7 +211,18 @@ RegisterNetEvent('hp:heist:progress', function(p)
     H.pending = p.pending or H.pending
     H.cracked = p.crackedCount or H.cracked
     PlaySoundFrontend(-1, 'CHECKPOINT_PERFECT', 'HUD_MINI_GAME_SOUNDSET', true)
-    if H.phase ~= 'escape' then H.phase = 'escape' end  -- mostantól menekülhetsz
+    H.phase = 'escape'  -- mostantól menekülhetsz
+    -- Az ELSŐ feltörésnél jelöljük ki a menekülőpontot: GPS-útvonal + figyelmeztetés
+    if not H.escapePrompted then
+        H.escapePrompted = true
+        if H.escapeBlip then
+            SetBlipRoute(H.escapeBlip, true)
+            SetBlipRouteColour(H.escapeBlip, 2)
+            SetBlipFlashes(H.escapeBlip, true)
+        end
+        Notify(HuFix(('💰 Zsákmány a zsákban! MENEKÜLJ a zöld ponthoz (kint a térképen, GPS mutatja). Függőben: %d $'):format(H.pending or 0)))
+        PlaySoundFrontend(-1, 'WAYPOINT_SET', 'HUD_FRONTEND_DEFAULT_SOUNDSET', true)
+    end
 end)
 
 -- ───────────── szerver: vége (siker / bukás) ─────────────
