@@ -961,3 +961,127 @@ for _, ws in ipairs(Config.WeaponStashes) do
         locations = { ws.loc },
     }
 end
+
+-- =====================================================================
+--  BANKRABLÁS (heist) – NPC-k őrzik, likvidálni kell őket, aztán törni
+-- =====================================================================
+--  Hogyan működik:
+--   • A bank terminálnál E → indul a rablás (ha a hírneved elég + nincs cooldownon).
+--   • Megjelennek az ŐRÖK (guards). Amíg élnek, a páncélterem NEM törhető.
+--   • Közben RIADÓ: X perc múlva lejár, és jönnek a zsaru NPC hullámok (cops).
+--   • A széfeket/páncéltermet a megszokott lockpick minijátékkal töröd fel.
+--   • Minden feltört egység egy RÉSZESEDÉST tesz a "függő" zsákmányodhoz.
+--   • A pénzt CSAK akkor kapod meg, ha élve kijutsz a MENEKÜLŐ ZÓNÁba!
+--     Ha meghalsz / elkapnak / lejár a riadó → a függő zsákmány ELVÉSZ.
+--   • A bank kasszája IDŐVEL FELTÖLTŐDIK: minél régebben rabolták, annál több.
+--     Rablás után a bank cooldownra megy MINDENKINEK, és a kassza nullázódik.
+--   • Hírnév (rep) nyitja a nagyobb bankokat; ranglista a legnagyobb melóról.
+--   • Csapat-bónusz: ahány másik játékos a menekülő zónában van veled, annyiszor
+--     +teamBonus a kifizetés (vidd a haverokat, segítsenek az őrökkel/zsarukkal!).
+Config.Heist = {
+    enabled     = true,
+    teamBonus   = 0.15,   -- +15% / közeli társ a menekülésnél (max 4 társ számít)
+    teamMax     = 4,
+    escapeRadius = 30.0,  -- ekkora körben kell lenned a menekülőponttól a kifizetéshez
+    guardAlertDist = 8.0, -- ennyire közelednek az őrök a kezdőponthoz spawnkor
+
+    banks = {
+        ----------------------------------------------------------------
+        -- 1. TIER – Fleeca (Legion Square). Kezdő meló, hírnév 0.
+        ----------------------------------------------------------------
+        {
+            key = 'fleeca_legion', label = 'Fleeca Bank – Legion Sq.', tier = 1,
+            repReq = 0,
+            blip = { sprite = 108, colour = 2, scale = 0.9 },
+            -- INDÍTÓ PONT (ide állsz E-vel). /koord-dal pontosíthatod.
+            terminal = { x = 150.26, y = -1040.20, z = 29.37, heading = 160.0 },
+            -- ŐRÖK: a bank belsejét védik. count db, a center körül radius sugárban.
+            guards = {
+                model = 's_m_m_security_01', weapon = 'WEAPON_PISTOL', count = 2,
+                accuracy = 25, health = 150,
+                center = { x = 149.0, y = -1046.5, z = 29.37 }, radius = 4.0,
+            },
+            -- SZÉFEK (deposit): count db, a center körül körben kirakva.
+            deposits = {
+                count = 3, center = { x = 146.5, y = -1046.8, z = 29.37 }, radius = 2.2,
+                crack = { picks = 1, tries = 4, padding = 8, maxDist = 52, pinDamage = 13, cylSpeed = 2.5, label = 'Széf' },
+            },
+            -- PÁNCÉLTEREM (vault): 1 db, nehezebb törés, nagyobb részesedés.
+            vault = {
+                x = 147.1, y = -1049.6, z = 29.37, heading = 70.0,
+                crack = { picks = 2, tries = 3, padding = 5, maxDist = 44, pinDamage = 19, cylSpeed = 3.2, label = 'Páncélterem' },
+            },
+            -- MENEKÜLŐ PONT: ide érj vissza élve (autóval is).
+            escape = { x = 124.0, y = -1090.0, z = 29.0 },
+            -- KASSZA: base = minimum, óránként accrualPerHour-ral nő, max-ig.
+            cash = { base = 1500, accrualPerHour = 1000, max = 4000, vaultShare = 0.45 },
+            alarmSec = 240, cooldownSec = 2700, repReward = 4,
+            -- ZSARU HULLÁMOK a riadó után (NPC nyomás). waves db, egyenként perWave.
+            cops = { model = 's_m_y_cop_01', weapon = 'WEAPON_PISTOL', waves = 2, perWave = 2, accuracy = 20, firstWaveSec = 60, waveGapSec = 70 },
+        },
+
+        ----------------------------------------------------------------
+        -- 2. TIER – Fleeca (Hawick Ave). Közepes, hírnév 5.
+        ----------------------------------------------------------------
+        {
+            key = 'fleeca_hawick', label = 'Fleeca Bank – Hawick', tier = 2,
+            repReq = 5,
+            blip = { sprite = 108, colour = 5, scale = 0.9 },
+            terminal = { x = -351.5, y = -49.6, z = 49.04, heading = 70.0 },
+            guards = {
+                model = 's_m_m_security_01', weapon = 'WEAPON_COMBATPISTOL', count = 3,
+                accuracy = 35, health = 200,
+                center = { x = -353.5, y = -53.0, z = 49.04 }, radius = 4.5,
+            },
+            deposits = {
+                count = 4, center = { x = -356.0, y = -53.5, z = 49.04 }, radius = 2.4,
+                crack = { picks = 2, tries = 3, padding = 7, maxDist = 50, pinDamage = 16, cylSpeed = 2.9, label = 'Széf' },
+            },
+            vault = {
+                x = -356.8, y = -56.5, z = 49.04, heading = 250.0,
+                crack = { picks = 3, tries = 3, padding = 5, maxDist = 42, pinDamage = 22, cylSpeed = 3.6, label = 'Páncélterem' },
+            },
+            escape = { x = -330.0, y = -95.0, z = 48.5 },
+            cash = { base = 4500, accrualPerHour = 2500, max = 11000, vaultShare = 0.5 },
+            alarmSec = 300, cooldownSec = 4500, repReward = 7,
+            cops = { model = 's_m_y_cop_01', weapon = 'WEAPON_COMBATPISTOL', waves = 3, perWave = 2, accuracy = 30, firstWaveSec = 55, waveGapSec = 60 },
+        },
+
+        ----------------------------------------------------------------
+        -- 3. TIER – ÁLLAMI NAGYBANK (Pacific Standard). Hírnév 15.
+        --   Ez a nagy meló: sok őr, erős zsaru nyomás, 15–30k kassza.
+        ----------------------------------------------------------------
+        {
+            key = 'pacific_standard', label = 'Állami Nagybank – Pacific Std.', tier = 3,
+            repReq = 15,
+            blip = { sprite = 108, colour = 1, scale = 1.0 },
+            terminal = { x = 235.0, y = 216.0, z = 106.29, heading = 340.0 },
+            guards = {
+                model = 's_m_m_armoured_01', weapon = 'WEAPON_CARBINERIFLE', count = 5,
+                accuracy = 45, health = 320, armour = 100,
+                center = { x = 253.0, y = 223.5, z = 101.68 }, radius = 7.0,
+            },
+            deposits = {
+                count = 5, center = { x = 254.5, y = 225.0, z = 101.68 }, radius = 3.2,
+                crack = { picks = 3, tries = 3, padding = 6, maxDist = 46, pinDamage = 20, cylSpeed = 3.4, label = 'Betétfiók' },
+            },
+            vault = {
+                x = 257.0, y = 220.5, z = 101.68, heading = 160.0,
+                crack = { picks = 4, tries = 2, padding = 4, maxDist = 40, pinDamage = 25, cylSpeed = 4.0, label = 'Fő páncélterem' },
+            },
+            escape = { x = 213.0, y = 180.0, z = 104.5 },
+            cash = { base = 12000, accrualPerHour = 6000, max = 30000, vaultShare = 0.5 },
+            alarmSec = 420, cooldownSec = 7200, repReward = 12,
+            cops = { model = 's_m_y_swat_01', weapon = 'WEAPON_CARBINERIFLE', waves = 4, perWave = 3, accuracy = 40, health = 220, firstWaveSec = 50, waveGapSec = 55 },
+        },
+    },
+
+    -- Hírnév-szintek (csak kijelzéshez / üzenethez). A repReq a bankoknál dönt.
+    repTiers = {
+        { rep = 0,  name = 'Újonc' },
+        { rep = 5,  name = 'Betörő' },
+        { rep = 15, name = 'Profi' },
+        { rep = 30, name = 'Mester' },
+        { rep = 60, name = 'Legenda' },
+    },
+}

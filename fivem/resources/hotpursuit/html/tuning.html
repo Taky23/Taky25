@@ -1232,5 +1232,79 @@
   });
 })();
 </script>
+
+<!-- ============ BANKRABLÁS HUD ============ -->
+<style>
+  #heist {
+    position: fixed; top: 90px; right: 22px; width: 240px;
+    font-family: 'Segoe UI', system-ui, sans-serif; color: #fff;
+    background: rgba(12,14,20,.82); border: 1px solid rgba(255,255,255,.08);
+    border-left: 4px solid #e03c3c; border-radius: 10px; padding: 12px 14px;
+    box-shadow: 0 8px 28px rgba(0,0,0,.45); display: none; z-index: 50;
+    backdrop-filter: blur(4px);
+  }
+  #heist.on { display: block; animation: hsIn .25s ease; }
+  @keyframes hsIn { from { opacity:0; transform: translateX(16px);} to {opacity:1; transform:none;} }
+  #heist .hs-top { display:flex; align-items:center; gap:7px; font-weight:700; font-size:13px; letter-spacing:.3px; }
+  #heist .hs-top .dot { width:9px; height:9px; border-radius:50%; background:#e03c3c; box-shadow:0 0 8px #e03c3c; }
+  #heist .hs-label { font-size:11px; color:#9fb0c3; margin:2px 0 10px; }
+  #heist .hs-row { display:flex; justify-content:space-between; align-items:baseline; margin:5px 0; font-size:12px; }
+  #heist .hs-row small { color:#8fa0b4; }
+  #heist .hs-row b { font-size:14px; }
+  #heist .hs-cash { color:#5ad67d; }
+  #heist .hs-timer b { color:#ffd25a; font-variant-numeric: tabular-nums; }
+  #heist .hs-timer.hot b { color:#ff6b6b; }
+  #heist .hs-phase {
+    margin-top:9px; padding:6px 8px; border-radius:6px; font-size:11px; text-align:center;
+    background:rgba(255,255,255,.06); font-weight:600;
+  }
+  #heist .hs-phase.guards { color:#ff9a6b; }
+  #heist .hs-phase.crack  { color:#7fc7ff; }
+  #heist .hs-phase.escape { color:#5ad67d; }
+  #heist .hs-bar { height:5px; border-radius:3px; background:rgba(255,255,255,.1); margin-top:8px; overflow:hidden; }
+  #heist .hs-bar i { display:block; height:100%; background:linear-gradient(90deg,#e03c3c,#ff9a6b); width:0%; transition:width .3s; }
+</style>
+<div id="heist">
+  <div class="hs-top"><span class="dot"></span><span>BANKRABLÁS</span></div>
+  <div class="hs-label" id="hs-label">—</div>
+  <div class="hs-row hs-timer" id="hs-timer-row"><small>Riadó</small><b id="hs-timer">—</b></div>
+  <div class="hs-row"><small>Zsákmány (függő)</small><b class="hs-cash" id="hs-cash">0 $</b></div>
+  <div class="hs-row" id="hs-guards-row"><small>Őrök</small><b id="hs-guards">—</b></div>
+  <div class="hs-row"><small>Feltörve</small><b id="hs-cracked">0 / 0</b></div>
+  <div class="hs-bar"><i id="hs-bar"></i></div>
+  <div class="hs-phase guards" id="hs-phase">Likvidáld az őröket</div>
+</div>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const root = $('heist');
+  function fmt(s){ s=Math.max(0,s|0); return (s/60|0)+':'+('0'+(s%60)).slice(-2); }
+  function render(d){
+    $('hs-label').textContent = d.label || '';
+    const tl = d.timeLeft|0;
+    $('hs-timer').textContent = fmt(tl);
+    $('hs-timer-row').classList.toggle('hot', tl <= 30);
+    $('hs-cash').textContent = (d.pending|0).toLocaleString('hu-HU') + ' $';
+    const ga = d.guardsAlive|0;
+    $('hs-guards').textContent = ga > 0 ? ('élő: ' + ga) : 'likvidálva';
+    $('hs-cracked').textContent = (d.cracked|0) + ' / ' + (d.total|0);
+    const tot = Math.max(1, d.total|0);
+    $('hs-bar').style.width = Math.min(100, (d.cracked|0)/tot*100) + '%';
+    const ph = $('hs-phase');
+    ph.className = 'hs-phase ' + (d.phase || 'guards');
+    ph.textContent =
+      d.phase === 'escape' ? '➜ MENEKÜLJ a zöld ponthoz!' :
+      d.phase === 'crack'  ? 'Törd fel a széfeket!' :
+                             'Likvidáld az őröket' + (ga>0 ? ' ('+ga+')' : '');
+  }
+  window.addEventListener('message', (e) => {
+    const d = e.data || {};
+    if (d.action !== 'heist') return;
+    if (d.type === 'show') { render(d.data || {}); root.classList.add('on'); }
+    else if (d.type === 'update') { if (root.classList.contains('on')) render(d.data || {}); }
+    else if (d.type === 'hide') { root.classList.remove('on'); }
+  });
+})();
+</script>
 </body>
 </html>

@@ -81,6 +81,22 @@ RegisterNetEvent('hp:loot:data:get', function() sendData(source) end)
 -- más fájlok (arsenal.lua) is frissíthetik a pénz/egyenleg kijelzőt
 function HP_SendLootData(src) sendData(src) end
 
+-- Globális pénz-hozzáférés más fájloknak (heist.lua). A HUD is frissül.
+function HP_GiveMoney(src, amount)
+    local lic = HP_License(src)
+    if not lic then return false end
+    amount = math.floor(tonumber(amount) or 0)
+    if amount == 0 then return true end
+    addMoney(lic, amount)
+    sendData(src)
+    return true
+end
+function HP_GetMoneyFor(src)
+    local lic = HP_License(src)
+    if not lic then return 0 end
+    return getMoney(lic)
+end
+
 -- ───────────── széf feltörése ─────────────
 local function deny(src, text) TriggerClientEvent('hp:loot:denied', src, text) end
 

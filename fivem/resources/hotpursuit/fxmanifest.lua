@@ -40,6 +40,7 @@ client_scripts {
     'client/rcrace.lua',
     'client/loot.lua',
     'client/arsenal.lua',
+    'client/heist.lua',
 }
 
 server_scripts {
@@ -51,6 +52,7 @@ server_scripts {
     'server/rc_results.lua',
     'server/loot.lua',
     'server/arsenal.lua',
+    'server/heist.lua',
 }
 
 dependencies {

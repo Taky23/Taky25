@@ -74,13 +74,38 @@ local function stopCrackAnim()
 end
 
 -- a lockpick lezárása egy helyen (fókusz + anim + állapot)
+-- Visszaadja a RÉGI cracking állapotot (lehet .i loot-széf, vagy .ext=true heist).
 local function endCrack()
-    local i = cracking and cracking.i
+    local c = cracking
     cracking = nil
     SetNuiFocus(false, false)
     stopCrackAnim()
-    return i
+    return c
 end
+
+-- Külső (pl. heist) feltörés indítása UGYANAZZAL a lockpick minijátékkal.
+-- cfg = { picks, tries, padding, maxDist, pinDamage, cylSpeed, label }
+-- onDone / onFail = callback függvények (siker / bukás/mégse).
+function HP_StartExternalCrack(cfg, onDone, onFail)
+    if cracking then return false end
+    local ped = PlayerPedId()
+    if HP_InRound() or IsEntityDead(ped) then return false end
+    cracking = { ext = true, onDone = onDone, onFail = onFail, origin = GetEntityCoords(ped) }
+    startCrackAnim()
+    SetNuiFocus(true, true)
+    SendNUIMessage({ action = 'lp', type = 'start', cfg = {
+        picks     = cfg.picks or 2,
+        tries     = math.floor((cfg.tries or 3) + 0.5),
+        padding   = cfg.padding or 5,
+        maxDist   = cfg.maxDist or 45,
+        pinDamage = cfg.pinDamage or 20,
+        cylSpeed  = cfg.cylSpeed or 3,
+        canBreak  = (Config.LockpickCanBreak == true),
+        label     = cfg.label or 'Feltörés',
+    }})
+    return true
+end
+function HP_IsCracking() return cracking ~= nil end
 
 RegisterNetEvent('hp:loot:crack:go', function(i, easy)
     local prof = profOf(i)
@@ -121,25 +146,31 @@ RegisterNetEvent('hp:loot:reward', function(d)
     Notify('Feltörve! Zsákmány: ' .. table.concat(parts, ', '))
 end)
 
--- NUI visszahívások a lockpick minijátékból
+-- NUI visszahívások a lockpick minijátékból (loot-széf ÉS heist egyben)
 RegisterNUICallback('lpSucceed', function(_, cb)
     cb({})
-    local i = endCrack()
-    if i then TriggerServerEvent('hp:loot:crack:done', i) end
+    local c = endCrack()
+    if not c then return end
+    if c.ext then if c.onDone then c.onDone() end return end
+    if c.i then TriggerServerEvent('hp:loot:crack:done', c.i) end
 end)
 RegisterNUICallback('lpFailed', function(_, cb)
     cb({})
-    local i = endCrack()
-    if i then
-        TriggerServerEvent('hp:loot:crack:fail', i)
+    local c = endCrack()
+    if not c then return end
+    PlaySoundFrontend(-1, 'LOSER', 'HUD_AWARDS', true)
+    if c.ext then if c.onFail then c.onFail(true) end return end
+    if c.i then
+        TriggerServerEvent('hp:loot:crack:fail', c.i)
         Notify('Eltörtek a lockpickek. Próbáld újra!')
-        PlaySoundFrontend(-1, 'LOSER', 'HUD_AWARDS', true)
     end
 end)
 RegisterNUICallback('lpClose', function(_, cb)
     cb({})
-    local i = endCrack()
-    if i then TriggerServerEvent('hp:loot:crack:fail', i) end
+    local c = endCrack()
+    if not c then return end
+    if c.ext then if c.onFail then c.onFail(false) end return end
+    if c.i then TriggerServerEvent('hp:loot:crack:fail', c.i) end
 end)
 
 -- biztonsági figyelő: ha feltörés közben kör indul vagy meghalsz, lezárjuk a minijátékot
@@ -147,9 +178,12 @@ CreateThread(function()
     while true do
         Wait(500)
         if cracking and (HP_InRound() or IsEntityDead(PlayerPedId())) then
-            local i = endCrack()
+            local c = endCrack()
             SendNUIMessage({ action = 'lp', type = 'stop' })
-            if i then TriggerServerEvent('hp:loot:crack:fail', i) end
+            if c then
+                if c.ext then if c.onFail then c.onFail(false) end
+                elseif c.i then TriggerServerEvent('hp:loot:crack:fail', c.i) end
+            end
         end
     end
 end)
