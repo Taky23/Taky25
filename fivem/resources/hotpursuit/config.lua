@@ -861,6 +861,25 @@ Config.Weapons = {
             { label = 'Zseblámpa',    comp = 'COMPONENT_AT_PI_FLSH',      price = 800 },
             { label = 'Bővített tár',  comp = 'COMPONENT_PISTOL_CLIP_02',  price = 1200 },
         } },
+    -- Egyedi SKINNES fegyverek (hp_weaponskins resource adja a kinézetet):
+    pistolmk2 = { label = 'Pistol Mk2 (skin)', hash = 'WEAPON_PISTOL_MK2', ammo = 250, price = 5000, ammoPrice = 500,
+        mods = {
+            { label = 'Hangtompító',  comp = 'COMPONENT_AT_PI_SUPP_02',       price = 2000 },
+            { label = 'Zseblámpa',    comp = 'COMPONENT_AT_PI_FLSH_02',       price = 900 },
+            { label = 'Bővített tár',  comp = 'COMPONENT_PISTOL_MK2_CLIP_02',  price = 2200 },
+        } },
+    pistol50  = { label = 'Pistol .50 (skin)', hash = 'WEAPON_PISTOL50', ammo = 250, price = 4500, ammoPrice = 500,
+        mods = {
+            { label = 'Hangtompító',  comp = 'COMPONENT_AT_AR_SUPP_02',    price = 2000 },
+            { label = 'Zseblámpa',    comp = 'COMPONENT_AT_PI_FLSH',       price = 900 },
+            { label = 'Bővített tár',  comp = 'COMPONENT_PISTOL50_CLIP_02', price = 2000 },
+        } },
+    machinepistol = { label = 'Machine Pistol (Foxen skin)', hash = 'WEAPON_MACHINEPISTOL', ammo = 400, price = 5500, ammoPrice = 650,
+        mods = {
+            { label = 'Hangtompító',  comp = 'COMPONENT_AT_PI_SUPP',            price = 1800 },
+            { label = 'Zseblámpa',    comp = 'COMPONENT_AT_PI_FLSH',            price = 900 },
+            { label = 'Bővített tár',  comp = 'COMPONENT_MACHINEPISTOL_CLIP_02', price = 2200 },
+        } },
     combat   = { label = 'Harci pisztoly', hash = 'WEAPON_COMBATPISTOL', ammo = 250, price = 3500, ammoPrice = 350,
         mods = {
             { label = 'Hangtompító',  comp = 'COMPONENT_AT_PI_SUPP',      price = 1500 },
