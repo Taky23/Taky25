@@ -238,7 +238,7 @@ RegisterNetEvent('hp:heist:begin', function(info)
                     local ox = (math.random() - 0.5) * 14.0
                     local oy = (math.random() - 0.5) * 14.0
                     local ped = spawnCombatPed(c.model, bank.terminal.x + ox, bank.terminal.y + oy, bank.terminal.z,
-                        0.0, c.weapon, c.accuracy, c.health, nil, true)
+                        0.0, c.weapon, c.accuracy, c.health, c.armour, true)
                     if ped then H.cops[#H.cops + 1] = ped end
                     Wait(300)
                 end

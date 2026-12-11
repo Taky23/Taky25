@@ -1101,6 +1101,67 @@ Config.Heist = {
             alarmSec = 420, cooldownSec = 7200, repReward = 12,
             cops = { model = 's_m_y_swat_01', weapon = 'WEAPON_CARBINERIFLE', waves = 4, perWave = 3, accuracy = 40, health = 220, firstWaveSec = 50, waveGapSec = 55 },
         },
+
+        ----------------------------------------------------------------
+        -- 4. TIER – PALETO BAY (Blaine County Savings). A LEGDURVÁBB BANK.
+        --   Vidéki nagymeló: páncélos őrök karabéllyal, kemény NOOSE/SWAT
+        --   hullámok, 25–60k kassza. Hírnév 30 (Mester).
+        ----------------------------------------------------------------
+        {
+            key = 'paleto_savings', label = 'Paleto Bay – Blaine Co. Savings', tier = 4,
+            repReq = 30,
+            blip = { sprite = 108, colour = 1, scale = 1.0 },
+            -- Paleto Bay bank bejárata (a főút mellett). /koord-dal finomíthatod.
+            terminal = { x = -104.8, y = 6463.5, z = 31.63, heading = 45.0 },
+            guards = {
+                model = 's_m_m_armoured_01', weapon = 'WEAPON_CARBINERIFLE', count = 7,
+                accuracy = 55, health = 400, armour = 150,
+                center = { x = -109.0, y = 6466.5, z = 31.63 }, radius = 5.0,
+            },
+            deposits = {
+                count = 5, center = { x = -111.0, y = 6468.5, z = 31.63 }, radius = 3.0,
+                crack = { picks = 4, tries = 3, padding = 5, maxDist = 42, pinDamage = 23, cylSpeed = 3.8, label = 'Betétfiók' },
+            },
+            vault = {
+                x = -112.5, y = 6465.5, z = 31.63, heading = 250.0,
+                crack = { picks = 5, tries = 2, padding = 3, maxDist = 38, pinDamage = 28, cylSpeed = 4.5, label = 'Fő páncélterem' },
+            },
+            escape = { x = -146.0, y = 6366.0, z = 30.5 },
+            cash = { base = 25000, accrualPerHour = 10000, max = 60000, vaultShare = 0.55 },
+            alarmSec = 480, cooldownSec = 10800, repReward = 18,
+            cops = { model = 's_m_y_swat_01', weapon = 'WEAPON_CARBINERIFLE', waves = 5, perWave = 3, accuracy = 48, health = 260, armour = 100, firstWaveSec = 45, waveGapSec = 50 },
+        },
+
+        ----------------------------------------------------------------
+        -- 5. TIER – HUMANE LABS & RESEARCH. A LEGKEMÉNYEBB MELÓ.
+        --   Katonai kutatólabor: tengerészgyalogos őrök, folyamatos
+        --   hadsereg-hullámok, 40–100k zsákmány. Hírnév 60 (Legenda).
+        --   Ide csak csapattal érdemes menni.
+        ----------------------------------------------------------------
+        {
+            key = 'humane_labs', label = 'Humane Labs – Kutatólabor', tier = 5,
+            repReq = 60,
+            blip = { sprite = 108, colour = 6, scale = 1.1 },
+            -- Humane Labs komplexum (Blaine County). /koord-dal finomíthatod.
+            terminal = { x = 3619.5, y = 3739.0, z = 28.7, heading = 120.0 },
+            guards = {
+                model = 's_m_y_marine_01', weapon = 'WEAPON_SPECIALCARBINE', count = 8,
+                accuracy = 62, health = 500, armour = 200,
+                center = { x = 3612.0, y = 3733.0, z = 28.7 }, radius = 8.0,
+            },
+            deposits = {
+                count = 5, center = { x = 3607.0, y = 3729.0, z = 28.7 }, radius = 4.0,
+                crack = { picks = 4, tries = 2, padding = 4, maxDist = 38, pinDamage = 26, cylSpeed = 4.2, label = 'Biztonsági láda' },
+            },
+            vault = {
+                x = 3602.0, y = 3726.0, z = 28.7, heading = 210.0,
+                crack = { picks = 6, tries = 1, padding = 3, maxDist = 34, pinDamage = 32, cylSpeed = 5.0, label = 'Fő adatszéf' },
+            },
+            escape = { x = 3681.0, y = 3775.0, z = 28.6 },
+            cash = { base = 40000, accrualPerHour = 15000, max = 100000, vaultShare = 0.6 },
+            alarmSec = 600, cooldownSec = 14400, repReward = 25,
+            cops = { model = 's_m_y_marine_03', weapon = 'WEAPON_CARBINERIFLE', waves = 6, perWave = 4, accuracy = 55, health = 300, armour = 100, firstWaveSec = 40, waveGapSec = 45 },
+        },
     },
 
     -- Hírnév-szintek (csak kijelzéshez / üzenethez). A repReq a bankoknál dönt.
