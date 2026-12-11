@@ -1004,6 +1004,14 @@ Config.Heist = {
     escapeRadius = 30.0,  -- ekkora körben kell lenned a menekülőponttól a kifizetéshez
     guardAlertDist = 8.0, -- ennyire közelednek az őrök a kezdőponthoz spawnkor
 
+    -- Akik ace-jog NÉLKÜL is használhatják a /rablasreset parancsot (teszt).
+    -- Ide a SAJÁT licenszedet írd (license: előtag nélkül vagy azzal is jó).
+    -- A sima licenszed megjeleníti a /mylicense parancs, vagy a /rablasreset,
+    -- ha nincs jogod. Üres lista = csak ace-admin használhatja.
+    adminLicenses = {
+        -- 'ide_jon_a_licensz_karaktersorod',
+    },
+
     banks = {
         ----------------------------------------------------------------
         -- 1. TIER – Fleeca (Legion Square). Kezdő meló, hírnév 0.

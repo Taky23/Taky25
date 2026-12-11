@@ -332,11 +332,39 @@ RegisterCommand('rablastop', function(src)
 end, false)
 
 -- ───────────── admin: bank-cooldownok nullázása (teszthez) ─────────────
-local function isAdmin(src)
-    return src and src > 0 and (IsPlayerAceAllowed(src, 'command') or IsPlayerAceAllowed(src, 'hotpursuit.admin'))
+local function normLic(l)
+    if not l then return nil end
+    l = tostring(l)
+    if l:sub(1, 8) == 'license:' then l = l:sub(9) end
+    return l
 end
+local function licWhitelisted(src)
+    local mine = normLic(HP_License(src))
+    if not mine then return false end
+    for _, l in ipairs(HE.adminLicenses or {}) do
+        if normLic(l) == mine then return true end
+    end
+    return false
+end
+local function isAdmin(src)
+    if not (src and src > 0) then return false end
+    return IsPlayerAceAllowed(src, 'command') or IsPlayerAceAllowed(src, 'hotpursuit.admin') or licWhitelisted(src)
+end
+
+RegisterCommand('mylicense', function(src)
+    if src == 0 then return print('[heist] konzolból nincs licensz.') end
+    local l = HP_License(src)
+    msg(src, 'A te licenszed: ' .. (l or 'ismeretlen'))
+    print('[heist] /mylicense -> ' .. tostring(l))
+end, false)
+
 RegisterCommand('rablasreset', function(src)
-    if src ~= 0 and not isAdmin(src) then return msg(src, 'Nincs jogod ehhez.') end
+    if src ~= 0 and not isAdmin(src) then
+        local l = HP_License(src)
+        msg(src, 'Nincs jogod ehhez. A licenszed: ' .. (l or 'ismeretlen'))
+        msg(src, 'Tedd be a config.lua Config.Heist.adminLicenses listájába, majd restart hotpursuit.')
+        return
+    end
     for _, b in ipairs(HE.banks) do
         DeleteResourceKvp('hbank:' .. b.key)
         busy[b.key] = nil
