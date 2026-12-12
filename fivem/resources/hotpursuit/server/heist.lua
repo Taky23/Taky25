@@ -151,7 +151,7 @@ RegisterNetEvent('hp:heist:start', function(bankKey)
     end
 
     local pot = bankPot(bank)
-    local depCount = (bank.deposits and bank.deposits.count) or 0
+    local depCount = (bank.deposits and (bank.deposits.points and #bank.deposits.points or bank.deposits.count)) or 0
     local vaultShare = (bank.cash.vaultShare or 0.5)
     local depShareEach = depCount > 0 and ((pot * (1.0 - vaultShare)) / depCount) or 0
 

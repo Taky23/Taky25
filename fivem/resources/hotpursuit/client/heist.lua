@@ -178,15 +178,19 @@ RegisterNetEvent('hp:heist:begin', function(info)
 
     H = {
         bank = bank, phase = 'guards', pending = 0,
-        cracked = 0, total = (bank.deposits and bank.deposits.count or 0) + 1,
+        cracked = 0, total = (bank.deposits and (bank.deposits.points and #bank.deposits.points or bank.deposits.count) or 0) + 1,
         endTime = GetGameTimer() + (info.deadline or 240) * 1000,
         guards = {}, cops = {}, deposits = {}, vault = { done = false },
         escapeSent = false, guardsAlive = 0,
     }
 
-    -- SZÉFEK körben a center körül
+    -- SZÉFEK: ha vannak explicit pontok, azokat használjuk; különben körben a center körül
     local d = bank.deposits
-    if d and d.count and d.count > 0 then
+    if d and d.points and #d.points > 0 then
+        for i, p in ipairs(d.points) do
+            H.deposits[i] = { x = p.x, y = p.y, z = p.z, done = false, busy = false }
+        end
+    elseif d and d.count and d.count > 0 then
         for i = 1, d.count do
             local ang = (i - 1) * (2.0 * math.pi / d.count)
             H.deposits[i] = {

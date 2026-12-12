@@ -1142,19 +1142,26 @@ Config.Heist = {
             key = 'humane_labs', label = 'Humane Labs – Kutatólabor', tier = 5,
             repReq = 60,
             blip = { sprite = 108, colour = 6, scale = 1.1 },
-            -- Humane Labs komplexum (Blaine County). /koord-dal finomíthatod.
-            terminal = { x = 3619.5, y = 3739.0, z = 28.7, heading = 120.0 },
+            -- Humane Labs komplexum (Blaine County). Pontos /koord-ok beállítva.
+            terminal = { x = 3625.0, y = 3750.5, z = 28.5, heading = 43.7 },
             guards = {
                 model = 's_m_y_marine_01', weapon = 'WEAPON_SPECIALCARBINE', count = 8,
                 accuracy = 62, health = 500, armour = 200,
                 center = { x = 3612.0, y = 3733.0, z = 28.7 }, radius = 8.0,
             },
             deposits = {
-                count = 5, center = { x = 3607.0, y = 3729.0, z = 28.7 }, radius = 4.0,
+                -- Explicit koordináták (ha vannak points, a count/center/radius nem számít).
+                points = {
+                    { x = 3598.7, y = 3704.6, z = 29.7 },
+                    { x = 3598.9, y = 3717.9, z = 29.7 },
+                    { x = 3591.8, y = 3720.8, z = 29.7 },
+                    { x = 3596.6, y = 3714.4, z = 29.7 },
+                    { x = 3591.2, y = 3710.9, z = 29.7 },
+                },
                 crack = { picks = 4, tries = 2, padding = 4, maxDist = 38, pinDamage = 26, cylSpeed = 4.2, label = 'Biztonsági láda' },
             },
             vault = {
-                x = 3602.0, y = 3726.0, z = 28.7, heading = 210.0,
+                x = 3602.0, y = 3728.2, z = 29.7, heading = 97.2,
                 crack = { picks = 6, tries = 1, padding = 3, maxDist = 34, pinDamage = 32, cylSpeed = 5.0, label = 'Fő adatszéf' },
             },
             escape = { x = 3681.0, y = 3775.0, z = 28.6 },
